@@ -1,3 +1,4 @@
+import {spatialIssues,isExpansion} from './spatial'
 import {environmentValue,environmentOwners,type EnvironmentFrame} from './environment'
 import {checkCommunication,scopeChannels,modelInputs,type Provided} from './communication';
 import {resolveInteraction,checkNativeNesting} from './interactions';
@@ -107,6 +108,7 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
   if (!parts.size || parts.size !== d.parts.length) fail('parts', d.id, 'Provide parts with unique IDs');
   for (const p of d.parts) {
     checkItem(p, ctx, layer, fail);
+    for(const issue of spatialIssues(d,p,ctx))fail('INVALID_SPATIAL',p.id,issue)
     if (p.id === 'slot' || 'props' in p || 'slots' in p) fail('part', p.id, 'Use addressed overrides and slots');
     for (const [key, value] of Object.entries(p.settings ?? {})) {
       const target = address(p.id, key);
@@ -208,7 +210,7 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
       }
       result(f.compute.else, key + '/else');
     } else {
-      if (f.state && !f.interactionPart && f.choices.some(v => typeof v !== 'boolean')) fail('state', key, 'Expected a boolean state');
+      if (f.state && !f.interactionPart && !isExpansion(d,key) && f.choices.some(v => typeof v !== 'boolean')) fail('state', key, 'Expected a boolean state');
       literal(key, f, f.initial!);
     }
   }
@@ -337,6 +339,9 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
   for (const key of Object.keys(layer.overrides)) if (!get(layer.definitions, key)) problem('reference', key, 'Unknown override owner');
   for (const [name, def] of Object.entries(p.extends?.definitions ?? {})) {
     const current = layer.definitions[name];
+    for(const part of def.parts)for(const [id,region] of Object.entries(part.spatial?.regions??{}))
+      if(region.locked&&JSON.stringify(current.parts.find(p=>p.id===part.id)?.spatial?.regions[id])!==JSON.stringify(region))
+        problem('lock',name+'/'+id,'Cannot replace an inherited region lock')
     for (const [key, lock] of Object.entries(def.locks)) if (get(current.locks, key) !== lock ||
       get(p.overrides[name], key) !== undefined || JSON.stringify(current.bindings[key]) !== JSON.stringify(def.bindings[key]))
       problem('lock', name + '/' + key, 'Cannot replace a base lock', 'Edit the owning product');
@@ -634,7 +639,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       const selectionInherited = (incoming.material?.source === 'Inherited' || !incoming.material && props.material === undefined)
         && get(layer.defaults[item.component], 'material') === undefined;
       const material = partMaterials(ctx.surfaceMaterials ?? {}, ctx.catalog[item.component]?.name, effective, selectionInherited);
-      return visible ? [{ id: item.id, ...visibility, ...(Object.keys(models).length&&{models}), ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
+      return visible ? [{ id: item.id, ...visibility, ...(!external&&parts.get(item.id)?.spatial&&{spatial:parts.get(item.id)?.spatial}), ...(Object.keys(models).length&&{models}), ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
         ...(item.component === 'container' && p.layoutPresets ? { presets: p.layoutPresets } : {}),
         ...(material ? { material } : {}), slots: outlets,
         ...(item.label ? { label: item.label } : {}), ...(item.glyph ? { glyph: item.glyph } : {}),

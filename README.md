@@ -297,3 +297,7 @@ Some described capabilities are still being implemented. Cross-platform compatib
 Declare a read-only communication field with `kind: 'environment'`, a registry key such as `env.viewport.width`, a stable consumer part ID in `environment.consumer` and the domain returned by `environmentDomain(environmentRegistry[key])`. Bind the resulting `@fieldId` like any other typed source. Supply `initial` only for a deliberate fallback. Platform and Foundation are fixed by the build. Use `environmentManifest(product)` to inspect provider requirements.
 
 For SSR, pass a request-local `runtime` with phase `server` to `resolveComponent`. Transfer `environmentSnapshot(tree, product.base.revision)` with the framework payload. For JSON embedded in HTML use `serializeEnvironment`. Supply only transferable public preferences. Restore the same product and snapshot on the first client render. Activate measurement after hydration. Unknown backdrops require explicit bindings or review before making contrast claims.
+
+### Spatial compositions
+
+Use `appendSpatial(definition, 'IDE', 'main')` to add a layout with stable child slots. The state input `main-expansion` accepts `collapsed` or `expanded`. The `main-interaction` facet selects `overlay` or `container`. Preserve the part IDs when overriding a recipe. The region controls layout participation while the nested Container retains its own geometry and appearance. Store runtime expansion and resize preferences outside the design document. The exported layout references existing sizing and motion tokens.

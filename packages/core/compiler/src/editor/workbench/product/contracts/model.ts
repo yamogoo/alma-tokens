@@ -104,6 +104,7 @@ export interface Item {
   slots?: Record<string, Item[]>;
 }
 export interface Part extends Omit<Item, 'props' | 'slots'> {
+  spatial?:import('./spatial').SpatialLayout;
   name: string;
   visibleWhen?:Condition;
   settings?: Values;
@@ -181,6 +182,7 @@ export interface Node {
   hidden?:boolean;
   interaction?: import('./interactions').Interaction;
   identity?: import('./identity').Identity;
+  spatial?:import('./spatial').SpatialLayout;
   envVars?: { themes:import('../../../themeScopes').ThemeContext };
   presets?: Product['layoutPresets'];
   material?: ReturnType<typeof import('../../../materials').partMaterials>;

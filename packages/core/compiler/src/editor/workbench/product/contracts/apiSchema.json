@@ -25,7 +25,10 @@
     "kitOwner": { "$ref": "#/definitions/id" },
     "inheritedApi": { "$ref": "#/definitions/id" },
     "parts": { "type": "array", "items": { "type": "object", "required": ["id","component","name"],
-      "properties": { "interaction": { "$ref": "#/definitions/interaction" }, "identity": { "type": "object", "additionalProperties": false, "properties": {
+      "properties": { "spatial":{"type":"object","required":["recipe","regions"],"properties":{
+        "recipe":{"type":"string"},"type":{"enum":["flow","grid","split","dock","overlay"]},
+        "regions":{"type":"object","additionalProperties":{"type":"object"}},"transition":{"type":"object"},"overlay":{"type":"object"}
+      }}, "interaction": { "$ref": "#/definitions/interaction" }, "identity": { "type": "object", "additionalProperties": false, "properties": {
         "id": { "$ref": "#/definitions/id" },
         "addressable": { "type":"boolean" },
         "screenId": { "type":"string", "pattern":"^[a-zA-Z][a-zA-Z0-9_-]*([.][a-zA-Z][a-zA-Z0-9_-]*)*$" },
