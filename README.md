@@ -301,3 +301,7 @@ For SSR, pass a request-local `runtime` with phase `server` to `resolveComponent
 ### Spatial compositions
 
 Use `appendSpatial(definition, 'IDE', 'main')` to add a layout with stable child slots. The state input `main-expansion` accepts `collapsed` or `expanded`. The `main-interaction` facet selects `overlay` or `container`. Preserve the part IDs when overriding a recipe. The region controls layout participation while the nested Container retains its own geometry and appearance. Store runtime expansion and resize preferences outside the design document. The exported layout references existing sizing and motion tokens.
+
+### Composition tree
+
+Use `compositionIndex(componentRegistry(catalog, manifest), product)` to inspect allowed slot choices, anatomy, cardinality and parent paths. Omit the product for the original UI Kit. Expand a library row to inspect a branch. Search opens matching owner paths temporarily. Clearing search restores saved disclosures. Use Layers for the actual instance. A composition path grants no additional insertion rights.
