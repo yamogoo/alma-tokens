@@ -7,7 +7,7 @@ import { validId, componentApi, copy, get, sources, isPublic, mergeLayer, type C
   type Instance, type Product, type Value, type Values } from './model';
 import { combinations, dependencies, describe, groups } from './rules';
 import { publicContract } from './publication';
-import { resolve } from './resolve';
+import { effectiveSlot, resolve } from './resolve';
 
 export function decisionInputs(product: Product, ctx: Context, d: Definition, key: string) {
   const deps = new Set<string>();
@@ -167,10 +167,16 @@ export function instructions(p: Product, ctx: Context, d: Definition, input?: Ca
     for (const row of override.map) lines.push('- When ' + d.facets[override.source].name + ' = ' + row.from + ', override ' + name + ' → ' + row.to);
   }
   for (const [name, lock] of Object.entries(d.locks)) lines.push('- Lock ' + name + ' · ' + lock + ' · consumer changes forbidden');
-  for (const s of d.slots) {
+  for (const slot of d.slots) {
+    const s=effectiveSlot(d,slot,mergeLayer(p),ctx);
     lines.push('- Slot ' + (s.name ?? '(private)') + ' [' + s.id + '] → ' + s.owner + '.' + s.outlet +
       ' · ' + s.min + '–' + s.max + ' · fallback ' + format(s.fallback) + ' · content ' + format(s.content) +
       (s.when ? ' · Show when ' + describe(s.when) : ''));
+    for(const [key,source] of Object.entries(s.provide??{}))lines.push('  - Context '+key+' ← '+source);
+    if(s.constraints?.accept==='inherited'){
+      lines.push('  - Inherited from '+s.owner+'.'+s.outlet+' '+format(s.filter??{}));
+      continue;
+    }
     for (const rule of s.accept) lines.push('  - ' + rule.component + (rule.when ? ' only when ' + describe(rule.when) : '') +
       ' · ' + (rule.variants === 'all' ? 'all valid variants' : groups(rule, ctx).map(format).join(' OR ') || 'none') +
       (rule.preferred ? ' · preferred ' + format(rule.preferred) : ''));
@@ -197,7 +203,7 @@ export function agent(p: Product, ctx: Context) {
   const layer = mergeLayer(p);
   const docs = Object.values(layer.definitions).map(d => [d.id, instructions(p, ctx, d)] as const);
   const used = new Set([...Object.keys(effectiveMatrix(p).targets).map(id=>id.split('/')[0]),...Object.keys(layer.defaults), ...Object.values(layer.definitions).flatMap(d =>
-    [...d.parts, ...d.slots.flatMap(s => s.accept)].map(row => row.component))]);
+    [...d.parts, ...d.slots.flatMap(s => effectiveSlot(d,s,layer,ctx).accept)].map(row => row.component))]);
   const variants = new Set(Object.values(layer.definitions).flatMap(d => d.slots.flatMap(s => s.accept.flatMap(rule => rule.named ?? []))));
   const context = { ...ctx, catalog: Object.fromEntries(Object.entries(ctx.catalog).filter(([id]) => used.has(id))),
     variants: Object.fromEntries(Object.entries(ctx.variants).filter(([id]) => variants.has(id))) };

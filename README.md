@@ -304,7 +304,11 @@ Use `appendSpatial(definition, 'IDE', 'main')` to add a layout with stable child
 
 ### Composition tree
 
-Use `compositionIndex(componentRegistry(catalog, manifest), product)` to inspect allowed slot choices, anatomy, cardinality and parent paths. Omit the product for the original UI Kit. Expand a library row to inspect a branch. Search opens matching owner paths temporarily. Clearing search restores saved disclosures. Use Layers for the actual instance. A composition path grants no additional insertion rights.
+Use `compositionIndex(componentRegistry(catalog, manifest), product, context)` to inspect allowed slot choices, anatomy, cardinality and parent paths. Omit the product for the original UI Kit. Expand a library row to inspect a branch. Search opens matching owner paths temporarily. Clearing search restores saved disclosures. Use Layers for the actual instance. A composition path grants no additional insertion rights.
+
+Select a slot in **Layers** or **Inspector → Composition**. Paste appends content. Use **Replace** to change an occupied single slot. Slot context passes declared values to direct subscribers. Forward them explicitly at the next slot boundary.
+
+Core UIKit publishes both Field purposes in `fieldSlotContracts`. The ID `field.default.control` selects a single replaceable control. The ID `field.default.structural` selects ordered form content such as labels, controls and hints. Existing constraints with unknown origins retain their saved limits and accepted components. **Reset to UIKit** asks for a purpose only if the Field has no pinned ID. An incompatible choice leaves the slot and its children unchanged. Subsequent resets restore the pinned contract.
 
 ### Responsive sizing
 

@@ -10,7 +10,8 @@ import type {ThemeContext} from '../../../themeScopes';
 import { partMaterials } from '../../../materials';
 import { mapValue, projected } from './binding';
 import { checkProjections, routesFor } from './projection';
-import { accepts, address, axesFor, compatible, componentApi, core, exposed, get, glyphs, isPublic, mergeLayer,
+import { componentContract, fieldSlotContract } from './uiKit';
+import { unlimitedItems, accepts, address, axesFor, compatible, componentApi, core, exposed, get, glyphs, isPublic, mergeLayer,
   publicAxes, sources, validId, type Assignment, type Axis, type Call, type Condition, type Context, type Definition,
   type Diagnostic, type Instance, type Item, type Layer, type Node, type Part, type Product, type Result,
   type Slot, type Trace, type Value, type Values } from './model';
@@ -30,8 +31,46 @@ export function availableOutlets(component: string, layer: Layer, ctx: Context) 
         return roots.length > 0 && roots.every(p => allowed.includes(p.component));
       }).map(d => d.id)]])) as Record<string, string[]>;
   }
-  return Object.fromEntries(nested.slots.filter(s => s.name).map(s => [s.id, s.accept.map(rule => rule.component)]));
+  return Object.fromEntries(nested.slots.filter(s => s.name).map(s => [s.id, effectiveSlot(nested,s,layer,ctx).accept.map(rule => rule.component)]));
 }
+export function inheritedSlot(contractId?:Slot['contractId']): Pick<Slot,'contractId'|'constraints'|'max'|'accept'> {
+  return { ...(contractId && {contractId}), constraints: {max:'inherited', accept:'inherited'}, max:unlimitedItems, accept:[] };
+}
+
+// Read through to the current outlet. Stored occupants never participate in policy.
+export function effectiveSlot(d:Definition, slot:Slot, layer:Layer, ctx:Context, visited=new Set<Slot>()):Slot {
+  const origin = slot.constraints ?? {max:'legacyUnknown',accept:'legacyUnknown'} as const;
+  if(visited.has(slot))return {...slot,accept:[],max:0};
+  visited.add(slot);
+  const host=d.parts.find(part=>part.id===slot.owner)?.component ?? '';
+  const nested=get(layer.definitions,host);
+  const source=nested?.slots.find(s=>s.name && s.id===slot.outlet);
+  if(nested && !source)return {...slot,accept:[],max:0,constraints:origin};
+  const parent=nested && source && effectiveSlot(nested,source,layer,ctx,visited);
+  const min=parent?.min ?? (get(ctx.catalog,host)?.requiredOutlets?.includes(slot.outlet)?1:0);
+  const field=fieldSlotContract(host,slot.outlet,slot.contractId);
+  const max=field?.max ?? parent?.max ?? get(get(ctx.catalog,host)?.outletLimits,slot.outlet) ?? unlimitedItems;
+  let accept=slot.accept;
+  if(origin.accept==='inherited'){
+    accept=parent?.accept ?? (availableOutlets(host,layer,ctx)[slot.outlet]??[])
+      .filter(component=>!recursive(layer,d.id,component) && (!field || field.accept==='outlet' || field.accept.some(id=>id===component)))
+      .map(component=>({component,variants:'all' as const}));
+  }
+  if(slot.filter)accept=accept.filter(({component})=>{
+    const filter=slot.filter!;
+    const entry=get(ctx.catalog,component);
+    if(filter.content && filter.content!==(entry?'UIKit':'ProductDS'))return false;
+    if(!filter.category && !filter.archetype && !filter.capability)return true;
+    if(!entry?.structure)return false;
+    const contract=componentContract(component,entry);
+    return (!filter.category || filter.category===contract.category) &&
+      (!filter.capability || contract.capabilities.includes(filter.capability)) &&
+      (!filter.archetype || contract.archetype.some(type=>type===filter.archetype));
+  });
+  return {...slot,constraints:origin,accept,min:Math.max(min,slot.min),max:origin.max==='inherited'?max:slot.max,
+    ...(parent?.locked && {locked:true}),...(parent?.reorder===false && {reorder:false})};
+}
+
 export function recursive(layer: Layer, owner: string, component: string, seen = new Set<string>()): boolean {
   if (component === owner) return true;
   const def = get(layer.definitions, component);
@@ -133,6 +172,16 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
     if (!allowed || outlets.has(outlet) || !validId(s.id) || d.slots.filter(x => x.id === s.id).length !== 1)
       fail('outlet', key, 'Unknown, private or duplicated insertion point ' + outlet);
     outlets.add(outlet);
+    const hostDef=host&&get(layer.definitions,host.component);
+    const inherited=hostDef?.slots.find(slot=>slot.id===s.outlet&&slot.name);
+    const field=host && fieldSlotContract(host.component,s.outlet,s.contractId);
+    if(s.contractId!==undefined && !field)fail('outlet',key,'Unknown or misplaced Field contract');
+    const limit=field?.max ?? (hostDef&&inherited?effectiveSlot(hostDef,inherited,layer,ctx).max:
+      host && get(get(ctx.catalog,host.component)?.outletLimits,s.outlet));
+    if(limit!==undefined && s.max>limit)
+      fail('count',key,'Saved maximum exceeds the UIKit limit of '+limit,'Review the slot contract', [key],s.constraints?.max==='legacyUnknown');
+    if(s.constraints && ![s.constraints.max,s.constraints.accept].every(v=>['legacyUnknown','inherited','authored'].includes(v)))
+      fail('policy',key,'Unknown constraint origin');
     if (!Number.isSafeInteger(s.min) || s.min < 0 || !Number.isSafeInteger(s.max) || s.max < s.min)
       fail('count', key, 'Invalid slot limits');
     edge('?' + key, '?' + s.owner);
@@ -143,11 +192,15 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
       edge('?' + id, '?' + key);
       if (!s.accept.some(rule => rule.component === parts.get(id)?.component)) fail('type', key, 'Forbidden child ' + id);
     }
+    if(s.constraints?.accept==='inherited')continue;
+    const policies=new Set<string>();
     for (const rule of s.accept) {
       const component = rule.component;
       const where = key + '/' + component;
-      if (!allowed?.includes(component) || s.accept.filter(r => r.component === component).length !== 1)
+      if (!allowed?.includes(component) || policies.has(component) ||
+          field && field.accept!=='outlet' && !field.accept.some(id=>id===component))
         fail('anatomy', where, 'Unsupported or duplicate component at ' + outlet);
+      policies.add(component);
       condition(where, rule.when);
       const axes = axesFor(layer, ctx, component);
       for (const id of rule.named ?? []) if (get(ctx.variants, id)?.component !== component)
@@ -373,7 +426,8 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     const values: Values = {}, traces: Record<string, Trace> = {}, active: Record<string, boolean> = {};
     const instance: Instance = { id: key, path, values, traces, active, roots: [], children: {}, issues: [] };
     const fail = report(path);
-    const d = get(layer.definitions, key)!;
+    const saved = get(layer.definitions, key)!;
+    const d = saved && {...saved,slots:saved.slots.map(slot=>effectiveSlot(saved,slot,layer,ctx))};
     if (!d) { fail('reference', key, 'Unknown definition'); return instance; }
     if (stack.includes(key)) return instance;
     const api = apiOf(d);
@@ -607,7 +661,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       if (value !== undefined) values[id] = value;
     }
     for (const part of d.parts) present(part.id);
-    function materialize(item: Item, visible: boolean, outlets: Record<string, Node[]>, incoming: Record<string, Trace>, themes:ThemeContext|undefined, external = false): Node[] {
+    function materialize(item: Item, visible: boolean, outlets: Record<string, Node[]>, incoming: Record<string, Trace>, themes:ThemeContext|undefined, external = false, via = parents.get(item.id)): Node[] {
       const props = item.props ?? {};
       const location = path + '/' + item.id;
       const hidden=!external&&parts.get(item.id)?.visibleWhen
@@ -637,7 +691,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
         const state = get(input.children, item.id);
         const child = run(item.component, location, { props, slots: item.slots, state: state?.state, children: state?.children,shared:state?.shared,
           record:input.record,runtime:input.runtime,environment:input.environment,responsive:input.responsive },
-          visible, [...stack, key], incoming, outlets, themes,providedValues,frames(item.id));
+          visible, [...stack, key], incoming, outlets, themes,channels.through(via,providedValues,domains,readActive),frames(item.id));
         instance.children[item.id] = child;
         return visible ? [{ id: item.id, ...visibility, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
           props: Object.fromEntries(Object.keys(publicAxes(apiOf(nested))).map(k => [k, child.values[k]])), slots: { default: child.roots } }] : [];
@@ -703,7 +757,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
           used.add(item.id);
           const parent=contexts.get(part.id);
           const themes=parent&&scopes?nodeContext(scopes,parent,ctx.catalog,path+'/'+item.id,item.component):undefined;
-          return materialize(item, on, {}, {}, themes, true);
+          return materialize(item, on, {}, {}, themes, true, slot);
         }) : get(supplied, slot.id) ?? items;
         if (on) {
           if(scopes && nodes===get(supplied,slot.id))rebaseSlot(nodes,scopes,contexts.get(part.id)!,ctx.catalog);
@@ -839,4 +893,67 @@ export function componentSession(p:Product,ctx:Context,id:string,scopes?:ScopeIn
     })
     return last
   }
+}
+
+// Check an immutable candidate before it can reach editBrand. Keep unrelated
+// diagnostics on unfinished definitions from preventing a repair.
+export function validateCompositionChange(product:Product,next:Product,ctx:Context,id:string){
+  const before=mergeLayer(product).definitions[id];
+  const layer=mergeLayer(next);
+  const after=layer.definitions[id];
+  const diagnostics:Diagnostic[]=[];
+  const instance=resolve(next,ctx,id);
+  function reject(slot:Slot,code:string,reason:string,fix:string){
+    diagnostics.push({code,address:id+'/slot.'+slot.id,reason,fix,chain:[slot.owner,slot.id]});
+  }
+  const components=new Map(before.parts.map(n=>[n.id,n.component]));
+  const changed=new Set(after.parts.filter(n=>components.get(n.id)!==n.component).map(n=>n.id));
+  const replaced=(slot:Slot)=>[...slot.content??[],...slot.fallback].some(id=>changed.has(id));
+  for(const prior of before.slots){
+    const slot=after.slots.find(s=>s.id===prior.id);
+    if(prior.contractId && slot && slot.contractId!==prior.contractId)
+      reject(prior,'SLOT_CONTRACT_PINNED','The Field contract is pinned','Reset to the pinned contract');
+    if(slot && !replaced(prior) && JSON.stringify(prior)===JSON.stringify(slot))continue;
+    const contract=effectiveSlot(before,prior,layer,ctx);
+    const pinned=product.extends?.definitions[id]?.slots.find(s=>s.id===prior.id)?.locked;
+    if(contract.locked && (replaced(prior)||pinned&&!slot?.locked||JSON.stringify({...prior,locked:slot?.locked})!==JSON.stringify(slot)))
+      reject(prior,'SLOT_LOCKED','This slot is locked','Unlock at the source');
+    if(contract.reorder===false && slot){
+      for(const key of ['content','fallback'] as const){
+        const old=prior[key]??[], list=slot[key]??[];
+        if(old.filter(x=>list.includes(x)).join('/')!==list.filter(x=>old.includes(x)).join('/'))
+          reject(prior,'SLOT_ORDER','This slot has a fixed order','Enable reordering in Inspector');
+      }
+    }
+  }
+  for(const raw of after.slots){
+    const prior=before.slots.find(s=>s.id===raw.id);
+    if(prior && !replaced(raw) && JSON.stringify(prior)===JSON.stringify(raw))continue;
+    const slot=effectiveSlot(after,raw,layer,ctx);
+    for(const key of ['content','fallback'] as const){
+      const list=slot[key];
+      if(!list || key==='fallback' && !list.length && slot.content)continue;
+      const count=list.filter(child=>instance.active[child]!==false).length;
+      if(slot.contractId && prior?.contractId!==slot.contractId && list.length>slot.max)
+        reject(slot,'SLOT_CAPACITY_EXCEEDED','The selected Field contract cannot hold '+list.length+' saved items','Keep the current contract');
+      const active=instance.active['slot.'+slot.id]!==false && (key==='content'||!slot.content);
+      if(active && count>slot.max)reject(slot,'SLOT_CAPACITY_EXCEEDED','This slot is full. Maximum '+slot.max+', requested '+count,'Remove or replace an item');
+      if(active && count<slot.min)reject(slot,'SLOT_MIN_CARDINALITY_VIOLATED','This slot requires at least '+slot.min+' items','Replace instead of removing');
+      for(const child of list){
+        const node=after.parts.find(n=>n.id===child);
+        if(node && !slot.accept.some(rule=>rule.component===node.component))
+          reject(slot,'SLOT_COMPONENT_NOT_ACCEPTED','This slot does not accept '+node.component,'Choose a compatible component');
+      }
+    }
+  }
+  const errors=instance.issues.filter(i=>!i.warning);
+  if(errors.length){
+    const previous=resolve(product,ctx,id).issues;
+    diagnostics.push(...errors.filter(i=>!previous.some(old=>!old.warning && old.address===i.address && old.reason===i.reason)));
+  }
+  return {allowed:!diagnostics.length,diagnostics,availableActions:[...new Set(diagnostics.map(i=>i.fix))]};
+}
+export function checkCompositionChange(product:Product,next:Product,ctx:Context,id:string){
+  const result=validateCompositionChange(product,next,ctx,id);
+  if(!result.allowed)throw Object.assign(Error(result.diagnostics.map(i=>i.reason+' · '+i.fix).join('\n')),result);
 }

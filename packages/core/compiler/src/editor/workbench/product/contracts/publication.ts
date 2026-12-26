@@ -3,7 +3,7 @@ import { baseProperties, componentApi, copy, definition, get, mergeLayer, public
   type Context, type Definition, type Facet, type Product, type Value } from './model';
 import { part } from './examples';
 import { booleanDomain, routesFor } from './projection';
-import { resolve } from './resolve';
+import { effectiveSlot, resolve } from './resolve';
 
 export const kitId = (component: string) => 'kit-' + component;
 export function kitProduct(product: Product, ctx: Context, component: string) {
@@ -74,7 +74,7 @@ export function publicContract(p: Product, ctx: Context, id: string) {
   return { version: 1, identity:identityProperties(d.kitOwner??''), members, id, name: d.name, inheritedApi: d.inheritedApi, properties, projections,
     ...(d.communication&&{communication:d.communication}),
     bindings: d.bindings, locks: d.locks, rules: d.variantOverrides, events: d.events,
-    slots: d.slots.filter(slot => slot.name), facets: api.facets, parts: d.parts,
+    slots: d.slots.filter(slot => slot.name).map(slot => slot.constraints ? effectiveSlot(d,slot,layer,ctx) : slot), facets: api.facets, parts: d.parts,
     defaults: defaults.values, issues: defaults.issues };
 }
 export type PublicContract = ReturnType<typeof publicContract>;

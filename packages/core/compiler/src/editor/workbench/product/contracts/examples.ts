@@ -64,6 +64,7 @@ export function examples(): Product {
       { component: 'button', when: equals('layout', 'regular'), variants: [{ size: ['sm', 'md'], treatment: ['subtle'], intent: ['action', 'neutral'] }] },
       { component: 'searchBar', when: equals('layout', 'regular'), variants: [{ size: ['sm'], appearance: ['subtle'] }] },
     ] }];
+  for(const d of [search,group,toolbar])for(const s of d.slots)s.constraints={max:'authored',accept:'authored'};
   return { ...emptyProduct(), definitions: { searchBar: search, actionGroup: group, toolbar },
     defaults: { input: { treatment: 'subtle' } },
     overrides: { searchBar: { 'field.treatment': 'subtle', 'clearAction.treatment': 'transparent' } } };
@@ -82,6 +83,7 @@ export function floatingToolbar(choices: string[]): Product {
     { id: 'buttons', owner: 'actions', outlet: 'default', min: 2, max: 2,
       accept: [{ component: 'button', variants: [{ material: ['none'] }] }], fallback: ['undo', 'save'] },
   ];
+  for(const s of d.slots)s.constraints={max:'authored',accept:'authored'};
   d.locks['undo.material'] = 'value';
   d.locks['save.material'] = 'value';
   return { ...emptyProduct(), definitions: { floatingToolbar: d }, overrides: { floatingToolbar: {

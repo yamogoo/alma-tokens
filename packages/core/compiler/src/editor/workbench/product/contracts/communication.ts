@@ -25,7 +25,7 @@ export interface Communication {
 }
 export type ModelLink={scope:string,field:string,write?:Binding['map']}
 type Report=(code:string,key:string,reason:string,fix?:string)=>void
-export type Provided=Map<string,{domain:Domain,value?:Value,chain:string[],link?:ModelLink}>
+export type Provided=Map<string,{slotScoped?:boolean,domain:Domain,value?:Value,chain:string[],link?:ModelLink}>
 const channelId=(id:string)=>'@'+id
 export function writable(field:Channel|undefined){
   return !!field&&!field.readonly&&(field.kind==='state'||field.kind==='context'&&field.exposed)
@@ -64,6 +64,11 @@ export function checkCommunication(d:Definition,ctx:Context,domains:Record<strin
   }
   for(const [key,source] of Object.entries(c?.provide??{}))
     if(!validId(key)||!get(domains,source))fail('INVALID_PROVIDER',key,'Unknown context source','Select a declared source')
+  for(const slot of d.slots)for(const [key,source] of Object.entries(slot.provide??{})){
+    if(!validId(key)||typeof source!=='string'||!get(domains,source)||
+      !(source.startsWith(slot.owner+'.')||source.startsWith('@')||get(d.facets,source)))
+      fail('INVALID_PROVIDER','slot.'+slot.id+'/'+key,'Choose a declared parent property or channel')
+  }
   for(const [target,b] of Object.entries(d.bindings)){
     if(b.mode===undefined||b.mode==='oneWay')continue
     const [part,prop]=target.split('.')
@@ -107,9 +112,8 @@ export function scopeChannels(d:Definition,path:string,input:Call,parents:Provid
     }
   }
   function provide(read:(key:string)=>Value|undefined):Provided{
-    if(!d.communication?.provide)return inherited
-    const next=new Map(inherited)
-    for(const [key,source] of Object.entries(d.communication.provide)){
+    const next:Provided=new Map([...inherited].filter(([,entry])=>!entry.slotScoped))
+    for(const [key,source] of Object.entries(d.communication?.provide??{})){
       const domain=get(fields,source.slice(1))
       const link=domain?.exposed&&links.get(source)||undefined
       const value=read(source)
@@ -117,7 +121,19 @@ export function scopeChannels(d:Definition,path:string,input:Call,parents:Provid
     }
     return next
   }
-  return {values,chains,links,provide}
+  function through(slot:Definition['slots'][number]|undefined, base:Provided, domains:Record<string,Axis>,read:(key:string)=>Value|undefined){
+    if(!slot?.provide)return base
+    const next=new Map(base)
+    for(const [key,source] of Object.entries(slot.provide)){
+      const domain=get(domains,source)
+      if(!domain)continue
+      const link=source.startsWith('@')&&get(fields,source.slice(1))?.exposed?links.get(source):undefined
+      next.set(key,{domain,value:read(source),slotScoped:true,link,
+        chain:[path+'/slot.'+slot.id+'/'+key,path+'/'+source,...chains.get(source)??[]]})
+    }
+    return next
+  }
+  return {values,chains,links,provide,through}
 }
 export function readModelWrite(link:ModelLink,value:Value){
   const result=mapValue({source:link.field,map:link.write},value)
@@ -128,6 +144,8 @@ export function communicationUsages(d:Definition,id:string){
   const ref=channelId(id)
   const users=dependencies(d,ref)
   for(const [key,source] of Object.entries(d.communication?.provide??{}))if(source===ref)users.push('provide/'+key)
+  for(const slot of d.slots)for(const [key,source] of Object.entries(slot.provide??{}))
+    if(source===ref)users.push('slot.'+slot.id+'/'+key)
   for(const part of d.parts)for(const b of part.interaction?.bindings??[])
     if(b.action?.type==='emit'&&Object.values(b.action.payload??{}).some(v=>typeof v==='object'&&v.source===ref))users.push(part.id)
   for(const [key,event] of Object.entries(d.communication?.events??{}))

@@ -96,7 +96,7 @@ export function componentRegistry(catalog:Catalog,manifest:ComponentManifest){
     for(const slot of slots){
       tree.children.push({id:id+'.outlet.'+slot,name:slot,kind:'slot',editable:!!entry,
         min:impl?.composition?.requiredSlots?.includes(slot)?1:0,
-        max:impl?.composition?.singleElementSlots?.includes(slot)?1:'unbounded',
+        max:entry?.outletLimits?.[slot]??(impl?.composition?.singleElementSlots?.includes(slot)?1:'unbounded'),
         allowedChildren:entry?.outlets[slot]??[],children:[]})
     }
     for(const child of dependencies)tree.children.push({id:id+'.uses.'+child,name:child,kind:'component',

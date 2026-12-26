@@ -42,6 +42,19 @@ export function categoryFor(name:string){
   return category
 }
 
+// A Field used as a control host and a Field used to compose form anatomy
+// share one outlet. Its semantic purpose is selected by the authoring source.
+export const fieldSlotContracts = {
+  control: {id:'field.default.control', label:'Single control', min:0, max:1,
+    accept:['input','button','textarea','switch','textInput']},
+  structural: {id:'field.default.structural', label:'Structural field', min:0, max:null,
+    accept:'outlet', purpose:'Compose labels, controls and supporting content in authored order'},
+} as const
+export type FieldSlotContractId = typeof fieldSlotContracts[keyof typeof fieldSlotContracts]['id']
+export function fieldSlotContract(host:string,outlet:string,id?:FieldSlotContractId){
+  if(host==='field' && outlet==='default')return Object.values(fieldSlotContracts).find(contract=>contract.id===id)
+}
+
 export interface ComponentStructure {
   purpose:string
   dependencies:string[]
@@ -77,7 +90,8 @@ export function componentContract(id:string,entry:CatalogEntry){
       ...recipe?.appearance.map(target=>({kind:'appearance owner',target}))??[],
     ],
     dependencies:structure.dependencies,facets,stateChannels,
-    constraints:{required:entry.required,outlets:entry.outlets,axes:entry.axes}}
+    constraints:{required:entry.required,outlets:entry.outlets,axes:entry.axes,
+      ...(id==='field' && entry.outlets.default && {slotContracts:{default:Object.values(fieldSlotContracts)}})}}
 }
 export type UIKitContract=ReturnType<typeof componentContract>
 export function matchComponent(row:UIKitContract,query:string,capability=''){

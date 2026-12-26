@@ -1,3 +1,4 @@
+import {effectiveSlot} from './resolve'
 import {mergeLayer,get,type Product,type Condition,type Slot,type Definition,type Values} from './model'
 import type {RegisteredComponent,AnatomyNode} from './registry'
 import {test,groups} from './rules'
@@ -12,13 +13,14 @@ export interface CompositionEntity {id:string;label:string;component?:string;roo
 const key=(...ids:string[])=>ids.map(encodeURIComponent).join('/')
 const normalize=(s:string)=>s.toLowerCase().replace(/\s/g,'')
 /** An index of declared relationships. Instance state and renderer imports never grant permission. */
-export function compositionIndex(rows:RegisteredComponent[],product?:Product){
+export function compositionIndex(rows:RegisteredComponent[],product?:Product,ctx?:Context){
  const nodes=new Map<string,CompositionEntity>()
  const outgoing=new Map<string,CompositionEdge[]>(),incoming=new Map<string,CompositionEdge[]>()
  const excluded=new Set(product?.excluded)
  const edges=new Set<string>()
  const byName=new Map(rows.map(row=>[row.name,row.id]))
- const defs=product?mergeLayer(product).definitions:{}
+ const layer=product&&mergeLayer(product)
+ const defs=layer?.definitions??{}
  function add(edge:Omit<CompositionEdge,'id'>,suffix=''){
   if(!nodes.has(edge.owner)||!nodes.has(edge.target))return
   const entry={...edge,id:key(edge.owner,edge.kind,edge.target,suffix)}
@@ -68,7 +70,8 @@ export function compositionIndex(rows:RegisteredComponent[],product?:Product){
     add({owner:id,target:part.component,kind:'anatomy',min:1,max:1,inherited})
    if(!attached.has(part.id))add({owner:d.id,target:id,kind:'part',min:part.when?0:1,max:1,when:part.when,inherited})
   }
-  for(const s of d.slots){
+  for(const raw of d.slots){
+   const s=ctx&&layer?effectiveSlot(d,raw,layer,ctx):raw
    const id=key('slot',d.id,s.id),owner=ref(s.owner)
    if(!nodes.has(owner))continue
    nodes.set(id,{id,label:s.name??s.outlet,root:false,owner:d.id})

@@ -29,6 +29,8 @@ export interface CatalogEntry {
   members?: { events: string[]; slots: string[]; models: string[] };
   axes: Record<string, Axis>;
   props?: Record<string, { type: string; required?: boolean; default?: string; input?: Axis }>;
+  requiredOutlets?:string[];
+  outletLimits?: Record<string, number>;
   outlets: Record<string, string[]>; // anatomy, using catalog IDs
   required: string[];
 }
@@ -81,7 +83,16 @@ export interface Policy {
   named?: string[];
   preferred?: Values;
 }
+export type ConstraintOrigin = 'legacyUnknown' | 'inherited' | 'authored';
+export const unlimitedItems = Number.MAX_SAFE_INTEGER;
 export interface Slot {
+  contractId?: import('./uiKit').FieldSlotContractId;
+  constraints?: { max: ConstraintOrigin; accept: ConstraintOrigin };
+  locked?: boolean;
+  reorder?: boolean;
+  provide?: Record<string, string>;
+  filter?: { category?: string; capability?: string; archetype?: string; content?: string };
+
   id: string;
   name?: string;
   owner: string;
