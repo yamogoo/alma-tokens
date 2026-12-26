@@ -193,7 +193,7 @@ const css = registryStylesheet(readRegistry(effective), { prefix: 'alma' }, 'css
 
 `ThemeBuilderConfig` owns editable Core configuration. `ConfigurationPatch` stores explicit ProductDS settings for fonts, seed colors, role mappings, appearance, density, radius and extensions. Pass temporary preview settings as the third argument to `applyConfiguration`. Omit a field to inherit its value. The Vue theme API covers fonts, colors, roles and extensions. Apply Studio appearance, density and radius settings separately when compiling.
 
-Use dot paths such as `spacing.6` in the editor. The shared path utilities preserve existing slash identifiers in stored graphs. `tokenAccess('tokens', 'spacing.6')` produces `tokens.spacing["6"]`.
+Use dot paths such as `spacing.6` in the editor. The shared path utilities preserve existing slash identifiers in stored graphs. `tokenAccess('tokens', 'spacing.6')` produces `tokens.spacing["6"]`. The Core type descriptors expose validation, reference compatibility and export policies. Resource IDs require their owning registry.
 
 Run `node scripts/verify-headless.mjs` after installing dependencies to build and test the infrastructure in a temporary workspace without `apps/` and verify the packed entry points.
 

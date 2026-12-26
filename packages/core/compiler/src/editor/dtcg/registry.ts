@@ -1,3 +1,4 @@
+import { ownedType } from './typeOwnership';
 import { projectContext } from '../projectInteraction';
 import {hasAuthoredEffects} from '../metaEffects';
 import {isMetaColor,metaColorRoot,validMetaName} from '../metaColors';
@@ -203,6 +204,12 @@ export function readRegistry(input:ThemeBuilderConfig,colorSpace:'oklch'|'srgb'|
  if(config.documentVariables?.variables.some(v=>!v.managed))diagnostics.push({severity:'info',code:'opaque-document',id:'documentVariables',message:'Figma snapshot variables are not the generated semantic registry.',correction:'Use Document variables export for opaque raw snapshots; no ownership is inferred.'});
  diagnostics.push({severity:'info',code:'viewport-equivalence',id:'typography',message:'Desktop and Mobile use identical source metrics; no viewport calibration exists in this model.',correction:'Consumer chooses viewport explicitly; Foundation breakpoints remain metadata.'});
  const backgrounds=backgroundCollection(config,Object.fromEntries([...documents.keys()].map(id=>[id,axes.appearance[id]?.backgroundLayers])));
+ for(const token of tokens){
+  token.semanticType=ownedType(token.metadata,token.type);
+  if(token.semanticType==='dimension' && token.metadata.family!=='typographyConfig')
+   diagnostics.push({severity:'warning',code:'unclassified-dimension',id:token.metadata.id,sourcePath:token.metadata.sourcePath,
+     message:'Only a dimension is declared for this field.',correction:'Check the owning schema before assigning a semantic type.'});
+ }
  return {tokens,interaction:config.settings?.interaction,...(hasAuthoredEffects(config)?{effects:first.effects}:{}),recipeOverrides:config.components.recipeOverrides,surfaceMaterials:config.themes.surfaceMaterials,...(backgrounds?{backgrounds}:{}),componentRecipes:first.componentRecipes,appearanceContexts:Object.fromEntries([...documents].map(([id,document])=>[id,document.appearanceContext])),axes:{appearance:{default:selected.appearance,contexts:[...documents.keys()].sort()},density:{default:selected.density,contexts:Object.keys(axes.density).sort()},platform:{default:selected.platform,contexts:Object.keys(axes.platform).sort()},viewport:{default:'desktop',contexts:['desktop','mobile']}},coreVersion:first.semanticCoreVersion,profile:{id:profile.id,version:profile.version},breakpoints:Object.fromEntries(first.foundations.filter(t=>t.kind==='breakpoint').map(t=>[t.name,t.value])),diagnostics};
 }
 export function hexColor(value:string):OklchColorValue{

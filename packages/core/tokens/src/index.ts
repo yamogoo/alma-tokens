@@ -7,3 +7,4 @@ export * from "./tokenTree";
 
 export * from "./publicNaming";
 export * from "./cssScopes";
+export * from "./typeRegistry";

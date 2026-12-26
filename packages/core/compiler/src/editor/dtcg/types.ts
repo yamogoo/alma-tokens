@@ -4,7 +4,7 @@ import type {ComponentRecipeRecord} from '../componentRecipes';
 import type {FacetExclusions} from './facets';
 
 /** DTCG types are the normative 2025.10 vocabulary; opaque strings are not tokens. */
-export type TokenType = 'color'|'dimension'|'number'|'fontFamily'|'fontWeight'|'duration'|'cubicBezier'|'strokeStyle'|'typography'|'shadow'|'gradient'|'border'|'transition';
+export type TokenType = import('@alma-tokens/core-tokens').DtcgType;
 export type Layer = 'primitive'|'semantic'|'archetype'|'component'|'product';
 export const LAYERS: readonly Layer[] = ['primitive','semantic','archetype','component','product'];
 export type Category = PublicTokenCategory;
@@ -18,7 +18,7 @@ export interface TokenMetadata {
  aliasTarget?: string; provenance: string; legacyIds?: string[];
 }
 export interface AliasValue { alias: string; property?: string[] }
-export interface SourceToken { metadata: TokenMetadata; type: TokenType; value: unknown; variants?: Record<string,Record<string,unknown>>; extensions?: Record<string,unknown> }
+export interface SourceToken { semanticType?: import('@alma-tokens/core-tokens').TokenTypeId; metadata: TokenMetadata; type: TokenType; value: unknown; variants?: Record<string,Record<string,unknown>>; extensions?: Record<string,unknown> }
 export interface Registry {
  interaction?: import('../projectInteraction').Interaction;
  effects?: import('../metaEffects').EffectCollection;

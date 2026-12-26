@@ -1,3 +1,6 @@
+import { compatibleReference } from '@alma-tokens/core-tokens';
+import { ownedType } from './typeOwnership';
+import type { TokenMetadata } from './types';
 import {EXTENSION,ExportError,fail,isObject,isAlias,type Document,type Token,type TokenType,type SourceToken} from './types';
 export function stableJson(value:unknown):string {
  const sort=(v:unknown):unknown=>Array.isArray(v)?v.map(sort):isObject(v)?Object.fromEntries(Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>[k,sort(v[k])])):v;
@@ -62,6 +65,14 @@ export function resolveGraph(document:Document):Map<string,Token> {
   const rootPointer=isObject(token.$value)&&typeof token.$value.$ref==='string'?pointerParts(token.$value.$ref):undefined;
   const target=whole?resolveToken(whole):rootPointer?.at(-1)==='$value'?resolveToken(rootPointer.slice(0,-1).join('.')):undefined;
   if(target&&token.$type&&token.$type!==target.$type)fail('alias-type',tokenId(path),`${token.$type} alias targets ${target.$type}.`,'Reference a token of the same type.',path);
+  const from=token.$extensions?.[EXTENSION],to=target?.$extensions?.[EXTENSION];
+  if(target&&isObject(from)&&isObject(to)&&typeof from.sourcePath==='string'&&typeof to.sourcePath==='string'&&
+     typeof from.property==='string'&&typeof to.property==='string'&&token.$type==='dimension'&&target.$type==='dimension'){
+    const expected=ownedType(from as unknown as TokenMetadata,token.$type);
+    const source=ownedType(to as unknown as TokenMetadata,target.$type);
+    if(expected!=='dimension' && to.layer!=='primitive' && !compatibleReference({type:expected,owner:String(from.owner)},{type:source,owner:String(to.owner)}))
+      fail('alias-semantic-type',tokenId(path),'Incompatible '+source+' reference for '+expected+'.','Use a compatible semantic source.',path);
+  }
   const result={...token,$type:token.$type??target?.$type,$value:target?target.$value:walk(token.$value,path)} as Token;
   if(!result.$type)fail('missing-type',tokenId(path),'Token has no explicit, inherited or referenced type.','Declare $type on the token or group.',path);
   active.delete(path);cache.set(path,result);return result;

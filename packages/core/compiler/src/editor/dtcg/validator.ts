@@ -1,3 +1,4 @@
+import {validTokenValue} from '@alma-tokens/core-tokens';
 import {validateFormat,validateResolver,type SchemaValidator} from './schemaValidators.js';
 import {flatten,resolveGraph,put,lookup,pointerParts,mergeDocuments} from './graph';
 import {EXTENSION,isObject,ExportError,type Diagnostic,type Document,type Resolver} from './types';
@@ -38,7 +39,7 @@ export function validateDocument(document:Document,allowExternalAliases=false):D
    if(allowExternalAliases)continue;
    const leaf:Document={};put(leaf,path,token);
    for(const error of schemaDiagnostics(validateFormat,leaf,id))issues.push({...error,path});
-   if(isObject(metadata)&&metadata.category==='opacity'&&token.$type==='number'&&(typeof token.$value!=='number'||token.$value<0||token.$value>1))issues.push({severity:'error',code:'opacity-range',id,path,message:'Opacity must be a ratio in [0,1].',correction:'Use the source scale semantics; Figma percentages need explicit conversion.'});
+   if(isObject(metadata)&&metadata.category==='opacity'&&token.$type==='number'&&!validTokenValue('opacity',token.$value))issues.push({severity:'error',code:'opacity-range',id,path,message:'Opacity must be a ratio in [0,1].',correction:'Use the source scale semantics; Figma percentages need explicit conversion.'});
   }
  }catch(error){if(error instanceof ExportError)issues.push(...error.diagnostics);else issues.push({severity:'error',code:'semantic-validation',id:'document',message:error instanceof Error?error.message:String(error),correction:'Repair the source reference or group structure.'});}
  return issues;
