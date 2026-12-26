@@ -1,3 +1,5 @@
+import { splitTokenPath, formatTokenPath } from '@alma-tokens/core-tokens/token-path'
+
 /** A length's unit does not determine where the token can be used. */
 const properties = {
   radius: ['radius', 'borderRadius', 'cornerRadius'],
@@ -36,7 +38,7 @@ export function propertyKind(property: string) {
 
 /** Read the responsibility of a semantic alias, never the size axis or its resolved pixels. */
 export function tokenKind(path: string): TokenKind | undefined {
-  const parts = path.split('/')
+  const parts = splitTokenPath(path)
   const root = parts[0]!
   if (root === 'colors' || (root === 'theme' && parts[2] !== 'composed')) return 'color'
   if (root === 'component' || root === 'theme' || root === 'view' || root === 'effect') {
@@ -50,10 +52,10 @@ export function tokenKind(path: string): TokenKind | undefined {
 
 export function bindingProblem(expected: TokenKind | undefined, source: string) {
   if (expected && tokenKind(source) !== expected)
-    return 'Expected a ' + expected + ' token. Received ' + source + '.'
+    return 'Expected a ' + expected + ' token. Received ' + formatTokenPath(source) + '.'
 }
 
 export function assertBinding(target: string, source: string, expected = tokenKind(target)) {
   const problem = bindingProblem(expected, source)
-  if (problem) throw Error(target + ' — ' + problem)
+  if (problem) throw Error(formatTokenPath(target) + ' — ' + problem)
 }
