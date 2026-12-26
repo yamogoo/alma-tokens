@@ -2,7 +2,7 @@ import {checkRules,effective} from '../../motion/rules';
 import { resolvePreset, presets, spacing } from '@alma-tokens/tokens/layout';
 import validateDefinition from './apiValidator.js';
 import { validatePresentation } from '@alma-tokens/core-tokens/product';
-import { componentApi, copy, get, sources, isPublic, mergeLayer, type Call, type Context, type Definition, type Diagnostic,
+import { validId, componentApi, copy, get, sources, isPublic, mergeLayer, type Call, type Context, type Definition, type Diagnostic,
   type Instance, type Product, type Value, type Values } from './model';
 import { combinations, dependencies, describe, groups } from './rules';
 import { publicContract } from './publication';
@@ -203,6 +203,8 @@ export function pack(p: Product) {
 }
 export function unpack(raw: ReturnType<typeof pack>) {
   const { changes, ...p } = copy(raw);
+  if(p.excluded!==undefined&&(!Array.isArray(p.excluded)||p.excluded.some(id=>!validId(id)||id==='debugComponent')||
+    new Set(p.excluded).size!==p.excluded.length))throw Error('Invalid component availability');
   for (const [id, change] of Object.entries(changes ?? {})) {
     const base = get(p.extends?.definitions, id);
     if (!base) throw Error('Restore the pinned definition ' + id + ' before applying structural changes.');

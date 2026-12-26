@@ -1,3 +1,4 @@
+import {availabilityIssues} from './availability';
 import {identityErrors,instanceIdentities,registeredScreens} from './identity';
 import {nodeContext,rebaseSlot,type ScopeInput} from './scopeContext';
 import type {ThemeContext} from '../../../themeScopes';
@@ -274,7 +275,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     if (!cache.has(d)) cache.set(d, componentApi(d, ctx));
     return cache.get(d)!;
   }
-  const issues: Diagnostic[] = [];
+  const issues: Diagnostic[] = availabilityIssues(p,ctx,id,id,call);
   function report(path: string): Report {
     return (code, key, reason, fix = 'Edit the definition', chain = [key], warning) =>
       issues.push({ code, address: path + '/' + key, reason, fix, chain, ...(warning ? { warning } : {}) });

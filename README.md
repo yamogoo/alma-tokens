@@ -237,6 +237,8 @@ Open **Component registry** to inspect logical parts, behavior providers, depend
 
 In a composition, select a part and expand **Identity** to set or clear its optional public ID. Names are local to each instance. Addressable screens also require a unique screen ID. Public IDs are independent of internal binding keys and visual facets. Check external callers after renaming.
 
+In Product DS, open **Availability** to review affected definitions and instance paths before excluding a component. Diagnostics replace unavailable previews, including internal dependencies. Re-enable the component to restore them. Resolve every affected path before exporting.
+
 In Code Colors, choose the edit scope separately from the preview theme. The root has Light and Dark values. A nested syntax theme inherits one branch from its parent. Open a token to reset one value, or reset a role or the selected module scope. Reset removes local entries so future parent changes flow through. Preview theme and mode stay local to the panel.
 
 Core 45 custom roles can repeat a channel type. Use `changeChannel` with a lowercase name such as `inner` to create `border-inner`. The channel ID survives a rename or move. Use `changeCustomRole` for structural edits and provide dependent product bindings for review. The compiler checks reference cycles, names and export collisions before returning a new configuration. Collapsing or filtering a column only changes the editor view.
