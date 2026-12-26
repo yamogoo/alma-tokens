@@ -104,3 +104,18 @@ it('scopes custom inputs and rejects reserved names and undeclared domains',()=>
  f.key='env.platform.id'
  expect(resolveComponent(p,ctx,'shell').issues.some(i=>i.code==='INVALID_ENVIRONMENT')).toBe(true)
 })
+
+it('keeps nested system providers local and exports only declarative dependencies',()=>{
+ const product=setup()
+ Object.assign(product.definitions.shell.communication!.fields!,{
+  system:channel('env.system.theme'),app:channel('env.application.appearance'),keyboard:channel('env.os.keyboard.height')
+ })
+ const runtime={phase:'client' as const,measured:{'env.system.theme':'light','env.application.appearance':'light'},
+  scoped:{'shell/outer':{'env.system.theme':'dark','env.os.keyboard.height':217}}}
+ const tree=resolveComponent(product,ctx,'shell',{runtime})
+ expect(tree.environment!.system).toMatchObject({provider:'shell/outer',value:'dark'})
+ expect(tree.values).toMatchObject({'@app':'light','@keyboard':217})
+ expect(resolveComponent(product,ctx,'shell',{runtime:{...runtime,scoped:{}}}).values['@system']).toBe('light')
+ expect(JSON.stringify(environmentManifest(unpack(pack(product))))).toContain('env.system.theme')
+ expect(JSON.stringify(pack(product))).not.toContain('217')
+})
