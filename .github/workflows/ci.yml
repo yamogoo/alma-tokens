@@ -42,5 +42,6 @@ jobs:
         if: hashFiles('apps/alma-tokens-builder/package.json') != ''
         run: |
           pnpm --filter alma-tokens-builder exec node tests/backgroundLayers.browser.mjs
+          pnpm --filter alma-tokens-builder exec node tests/batchA.browser.mjs
       - run: pnpm --filter @alma-tokens/ds-vue test:runtime
       - run: pnpm storybook:test

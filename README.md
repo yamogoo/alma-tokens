@@ -197,6 +197,12 @@ Use dot paths such as `spacing.6` in the editor. The shared path utilities prese
 
 Run `node scripts/verify-headless.mjs` after installing dependencies to build and test the infrastructure in a temporary workspace without `apps/` and verify the packed entry points.
 
+### Studio projects
+
+Studio is a separate checkout under `apps/`. Open **Version history** to name the current revision or create a ProductDS. Use the sidebar to open Core or a product. ProductDS revisions pin an exact Core revision. Review a Core update before applying it. Restoring a revision preserves later history. Versions and embedded assets live in the local project or browser draft. Clearing site data removes that history.
+
+**Settings** groups project platforms, accessibility and appearance alongside device preferences. Find output options in **Export**. **Config** shows inherited values and local edits. Reset a field to resume inheritance. Product JSON containing settings can be imported into a product pinned to the same Core revision.
+
 ## Repository
 
 | Directory | Purpose |

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { applyConfiguration, defaultConfig, normalizeEditorConfig, configurationRoles, type ConfigurationPatch } from '../src'
+import { tokenClosure } from '../src/editor/dtcg/tokenClosure'
+import { readRegistry, applyConfiguration, defaultConfig, normalizeEditorConfig, configurationRoles, type ConfigurationPatch } from '../src'
 const core=normalizeEditorConfig(defaultConfig())
 const [one,two]=core.colors.sources
 import { colorPrimitiveName } from '../src/editor/domain'
@@ -30,3 +31,27 @@ it('resolves a local extension reference only when its role and step exist',()=>
   expect(()=>applyConfiguration(core,{extends:{roles:{promo:first},tokens}})).not.toThrow()
   expect(()=>applyConfiguration(core,{extends:{tokens}})).toThrow()
 })
+
+it('protects inherited extensions across roles, tokens and preview layers',()=>{
+  const inherited={tokens:{'brand.ink':'#112233'}}
+  const collision={extends:{roles:{'brand.ink':first}}}
+  expect(()=>applyConfiguration(core,collision,undefined,inherited)).toThrow(/duplicate/)
+  expect(()=>applyConfiguration(core,{extends:inherited},collision)).toThrow(/duplicate/)
+  expect(()=>applyConfiguration(core,{extends:{tokens:{'typography.heading':2}}})).toThrow(/Reserved/)
+})
+
+it('keeps the complete authoring contract when a product export selects a subset',()=>{
+  const input=structuredClone(core)
+  const patch={roles:{accent:second},extends:{roles:{promo:first}}}
+  const effective=applyConfiguration(input,patch)
+  const registry=readRegistry(effective)
+  const ids=registry.tokens.map(t=>t.metadata.id)
+  const selected=tokenClosure(registry,{prefix:'alma',layers:['semantic']},['colors/roles/accent/500'])
+  expect(selected.some(t=>t.metadata.id==='colors/roles/accent/500')).toBe(true)
+  expect(selected.some(t=>t.metadata.layer==='primitive')).toBe(true)
+  expect(selected.length).toBeLessThan(ids.length)
+  expect(registry.tokens.map(t=>t.metadata.id)).toEqual(ids)
+  expect(configurationRoles(effective)).toEqual(configurationRoles(core))
+  expect(effective.colors.roles?.promo).toBe(first)
+  expect(input).toEqual(core)
+},60000)
