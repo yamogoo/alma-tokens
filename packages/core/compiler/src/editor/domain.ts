@@ -584,6 +584,7 @@ export interface ThemeDimensionConfig {
       height: GeometryReference;
       minHeight: GeometryReference;
       minWidth: GeometryReference;
+      borderWidth?: GeometryReference;
       paddingInline: GeometryReference;
       paddingBlock: GeometryReference;
       gap: GeometryReference;
@@ -2578,11 +2579,21 @@ function material3ThemeDimensions(): ThemeDimensionConfig {
   };
 }
 
+export function minimumStrokeWidth(tokens:readonly FoundationToken[]):GeometryReference {
+  const token=tokens.filter(t=>t.kind==='strokeWidth'&&t.value>0).sort((a,b)=>a.value-b.value)[0]
+  if(!token)throw Error('Control geometry needs a positive stroke width in the active Foundation')
+  return token.name as GeometryReference
+}
+
 export function initializeControlGeometry(config:ThemeBuilderConfig):void {
+  const width=config.themes?.revision?minimumStrokeWidth(generateFoundations(config.foundations)):undefined
   const fallback = defaultThemeDimensions(config.foundations.profile);
   function initialize(control: ThemeDimensionConfig["control"], defaults: ThemeDimensionConfig["control"]) {
     control.xl ??= structuredClone(defaults.xl);
-    for (const size of CONTROL_SIZES) control[size].minWidth ??= defaults[size].minWidth;
+    for (const size of CONTROL_SIZES) {
+      control[size].minWidth ??= defaults[size].minWidth
+      if(width)control[size].borderWidth ??= width
+    }
   }
   initialize(config.components.dimensions.control, fallback.control);
   if (config.axes) {
@@ -2628,6 +2639,7 @@ function intrinsicThemeContract(
           "paddingBlock",
           "gap",
           "radius",
+          ...(config.themes.revision?["borderWidth" as const]:[]),
         ] as const
       ).map((property) => ({
         id: `component/default/archetypes/control/size/${size}/${property}`,
@@ -4181,6 +4193,8 @@ export function validateSemanticDimensions(
     dimensions.scrollbar.thickness,
     "sizing",
   );
+  if(config.themes.revision)for(const size of CONTROL_SIZES)
+    check("control",size,"borderWidth",dimensions.control[size]?.borderWidth,"strokeWidth")
   for(const [property,family] of Object.entries({height:"sizing",minHeight:"sizing",minWidth:"sizing",paddingInline:"spacing",paddingBlock:"spacing",gap:"spacing",radius:"radius"}))check("control","xl",property,dimensions.control.xl?.[property as keyof typeof dimensions.control.xl],family);
   const monotonic = (
     archetype: "control" | "indicator" | "thumb" | "thumbnail",

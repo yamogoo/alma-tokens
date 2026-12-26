@@ -6,6 +6,11 @@
 // Optional aliases supplied by Product DS. The CSS-wide initial value keeps
 // the local var() fallback live (including density and the owner's XL inset).
 :where(:root) {
+  @each $size in sm, md, lg, xl {
+    --#{$prefix}-sizing-archetype-control-#{$size}-borderwidth: initial;
+    --#{$prefix}-sizing-button-#{$size}-borderwidth: initial;
+    --#{$prefix}-sizing-input-control-#{$size}-borderwidth: initial;
+  }
   @each $size in sm, md, lg {
     --#{$prefix}-sizing-icon-#{$size}-size: initial;
   }

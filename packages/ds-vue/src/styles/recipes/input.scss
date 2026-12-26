@@ -44,7 +44,7 @@
   height: var(--input-height);
   padding-block: var(--#{$prefix}-sizing-spacing-4);
   padding-inline: var(--input-left) var(--input-right);
-  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--input-border);
+  border: var(--input-border-width, var(--#{$prefix}-sizing-archetype-separator-default-borderwidth)) solid var(--input-border);
   @include radius.control(var(--input-radius), var(--input-height), min(var(--input-left), var(--input-right)));
   &[data-radius-strategy='full'] {
     --#{$prefix}-control-radius-base: var(--#{$prefix}-sizing-radius-full);
@@ -212,12 +212,12 @@
 }
 
 .#{$prefix}-input__leading-slot {
-  @include radius.context(calc(var(--input-left) + var(--#{$prefix}-sizing-archetype-separator-default-borderwidth)));
+  @include radius.context(calc(var(--input-left) + var(--input-border-width, var(--#{$prefix}-sizing-archetype-separator-default-borderwidth))));
 }
 
 .#{$prefix}-input__trailing-slot,
 .#{$prefix}-input__number-stepper {
-  @include radius.context(calc(var(--input-right) + var(--#{$prefix}-sizing-archetype-separator-default-borderwidth)));
+  @include radius.context(calc(var(--input-right) + var(--input-border-width, var(--#{$prefix}-sizing-archetype-separator-default-borderwidth))));
 }
 
 .#{$prefix}-input__trailing-slot > .#{$prefix}-button:not(.#{$prefix}-icon-button, [data-radius-strategy='harmonic']) {
@@ -281,5 +281,13 @@
     height: var(--#{$prefix}-typography-label-md-lineheight);
     padding-inline: var(--#{$prefix}-product-input-paddinginlinestart, var(--#{$prefix}-sizing-spacing-6))
       var(--#{$prefix}-product-input-paddinginlineend, var(--#{$prefix}-sizing-spacing-4));
+  }
+}
+
+@each $size in sm, md, lg {
+  .#{$prefix}-input[data-size='#{$size}'] {
+    box-sizing: border-box;
+    --input-border-width: var(--#{$prefix}-sizing-input-control-#{$size}-borderwidth,
+      var(--#{$prefix}-sizing-archetype-control-#{$size}-borderwidth, var(--#{$prefix}-sizing-archetype-separator-default-borderwidth)));
   }
 }

@@ -4045,6 +4045,26 @@
             }
           ]
         },
+        "borderWidth": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^radius/.*$"
+            },
+            {
+              "type": "string",
+              "pattern": "^spacing/.*$"
+            },
+            {
+              "type": "string",
+              "pattern": "^sizing/.*$"
+            },
+            {
+              "type": "string",
+              "pattern": "^strokeWidth/.*$"
+            }
+          ]
+        },
         "paddingInline": {
           "anyOf": [
             {

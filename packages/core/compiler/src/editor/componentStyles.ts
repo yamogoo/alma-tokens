@@ -360,6 +360,20 @@ const definitions: Record<string, (domain?:ControlDomain) => RecipeStyles> = {
 export function componentStyles(id: string,domain?:ControlDomain): RecipeStyles {
   if (!Object.hasOwn(definitions, id)) throw new Error('Missing visual recipe for ' + id);
   const styles=definitions[id](domain);
+  if(domain){
+    // Follow the control slot. Popup panels, tracks, separators and the locally
+    // calibrated Select trigger keep their own explicit contracts.
+    const slot=({Button:'root',Input:'root',Slider:'thumb',SegmentedControl:'item',ColorPicker:'trigger'} as Record<string,string>)[id]
+    if(slot){
+      for(const [size,parts] of Object.entries(styles.size)){
+        const fields=parts[slot]??={}
+        fields.boxSizing='border-box'
+        fields[id==='Button'?'strokeWidth':'borderWidth']=control(size,'borderWidth')
+      }
+      if(id==='Input')delete styles.base.root.borderWidth
+      if(id==='Button')for(const fields of Object.values(styles.variants.density))delete fields.root.strokeWidth
+    }
+  }
   if(domain && id==='SegmentedControl' && !domain.intents.includes(styles.defaults.intent))delete styles.defaults.intent;
   if(domain?.defaultProminence && styles.variants.prominence)styles.defaults.prominence=domain.defaultProminence;
   if(domain && !domain.levels.length && styles.variants.prominence){

@@ -12,7 +12,7 @@
   }
 
   &[data-button-contract='surface'] {
-    --#{$prefix}-button-surface-stroke: var(--#{$prefix}-sizing-strokewidth-2);
+    --#{$prefix}-button-profile-stroke: var(--#{$prefix}-sizing-strokewidth-2);
   }
 
   &--xl[data-button-contract='surface'] {
@@ -26,7 +26,7 @@
 @scope ([data-density='compact']) to ([data-density]) {
   .#{$prefix}-button {
     &[data-button-contract='surface'] {
-      --#{$prefix}-button-surface-stroke: var(--#{$prefix}-sizing-strokewidth-1);
+      --#{$prefix}-button-profile-stroke: var(--#{$prefix}-sizing-strokewidth-1);
     }
 
     &--xl[data-button-contract='surface'] {
@@ -41,7 +41,7 @@
 @scope ([data-density='comfortable']) to ([data-density]) {
   .#{$prefix}-button {
     &[data-button-contract='surface'] {
-      --#{$prefix}-button-surface-stroke: var(--#{$prefix}-sizing-strokewidth-3);
+      --#{$prefix}-button-profile-stroke: var(--#{$prefix}-sizing-strokewidth-3);
     }
 
     &--xl[data-button-contract='surface'] {
@@ -3918,5 +3918,13 @@
         }
       }
     }
+  }
+}
+
+@each $size in sm, md, lg, xl {
+  .#{$prefix}-button--#{$size}[data-button-contract='surface'] {
+    box-sizing: border-box;
+    --#{$prefix}-button-surface-stroke: var(--#{$prefix}-sizing-button-#{$size}-borderwidth,
+      var(--#{$prefix}-sizing-archetype-control-#{$size}-borderwidth, var(--#{$prefix}-button-profile-stroke)));
   }
 }

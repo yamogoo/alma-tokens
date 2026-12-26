@@ -1,3 +1,4 @@
+import {initializeControlGeometry} from './domain'
 import {migrateGradients} from './gradientRegistry'
 import {ensureOutline} from './outline'
 import type { SemanticAlias, ThemeBuilderConfig, ThemeMode } from './domain'
@@ -160,6 +161,7 @@ export function convertPreset(legacy:ThemeBuilderConfig,origin:'new'|'migration'
     config.themes.surfaceModel.tones.high=0
   }
   config.themes.revision=revision
+  initializeControlGeometry(config)
   migrateGradients(config.themes)
   migrateRecipePadding(config.components.recipeOverrides)
   ensureOutline(config)

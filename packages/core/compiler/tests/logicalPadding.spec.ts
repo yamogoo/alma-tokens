@@ -21,7 +21,10 @@ it('converts a copy and preserves the historical recipe and the density calibrat
   }}}]}}}
   const next=newThemeRevision(old)
   expect(old.components.recipeOverrides.appearances.light.Input[0].set.root.paddingBlock).toBe('9px')
-  expect(next.axes!.density).toEqual(old.axes!.density)
+  const migrated=structuredClone(old.axes!.density)
+  for(const density of Object.values(migrated))
+    for(const control of Object.values(density.control))control.borderWidth='strokeWidth/1'
+  expect(next.axes!.density).toEqual(migrated)
   expect(normalizeEditorConfig(next).components.recipeOverrides).toEqual(next.components.recipeOverrides)
   for(const recipe of RECIPES){
     const styles=configuredRecipe(next,recipe).styles

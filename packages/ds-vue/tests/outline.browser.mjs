@@ -15,6 +15,21 @@ try{
  assert.deepEqual(errors,[])
  for(const mode of ['light','dark']){
    await page.evaluate(mode=>document.documentElement.dataset.theme=mode,mode)
+   const geometry=async width=>page.evaluate(width=>{
+     for(const el of document.querySelectorAll('[data-example=outline] .alma-button,[data-example=outline] .alma-input')){
+       el.style.setProperty('--alma-sizing-archetype-control-'+el.dataset.size+'-borderwidth',width)
+     }
+     return [...document.querySelectorAll('[data-example=outline] .alma-button,[data-example=outline] .alma-input')].map(el=>{
+       const s=getComputedStyle(el)
+       return {size:[el.offsetWidth,el.offsetHeight,s.borderRadius],box:s.boxSizing,width:s.borderWidth,stroke:s.boxShadow}
+     })
+   },width)
+   const thin=await geometry('0.5px'),thick=await geometry('2px')
+   assert.deepEqual(thin.map(t=>t.size),thick.map(t=>t.size))
+   assert.equal(thick[2].width,'2px')
+   assert.ok(thick[0].stroke.includes('2px'))
+   assert.ok(thick.slice(0,4).every(t=>t.box==='border-box'))
+   await geometry('')
    const sample=await page.evaluate(()=>{
      const ctx=document.createElement('canvas').getContext('2d')
      function alpha(color){
