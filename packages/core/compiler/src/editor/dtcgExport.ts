@@ -68,8 +68,10 @@ export function generateDtcgSystemDocument(input: ThemeBuilderConfig,options:App
   assertFiniteData(input, 'config');
   // The full editable model (including inactive generator settings) is the reproduction source.
   const config = JSON.parse(JSON.stringify(input)) as ThemeBuilderConfig;
+  if(!config.themes.revision){
   delete config.typography.calibration?.["subhead-lg"];
   delete config.typography.calibration?.["subhead-md"];
+  }
   config.axes = normalizeThemeAppearances(config.axes ?? createThemeAxes(config.components.dimensions,config.foundations.profile));
   const working = JSON.parse(JSON.stringify(config)) as ThemeBuilderConfig;
   working.settings = {...working.settings!, includeSemanticAxis: true};

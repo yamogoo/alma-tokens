@@ -2,7 +2,7 @@ import { resolveAppearanceValues, validateRoleBindings, type RoleBindings } from
 import { getAlmaFoundationProfile } from '@alma-tokens/foundations'
 import { defaultBackgrounds } from '@alma-tokens/tokens/backgrounds'
 import { colorAlgorithms, DEFAULT_COLOR_PROFILE, generateColors, type ScaleProfile } from '@alma-tokens/colors'
-import { createTypographyConfig, generateTypography, type TypographyConfig } from '@alma-tokens/typography'
+import { legacyTypographyBindings, createTypographyConfig, generateTypography, type TypographyConfig } from '@alma-tokens/typography'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 import { isTokenPath, profileValue, themeColorSteps, type TokenPath } from '@alma-tokens/tokens/theme'
 
@@ -12,7 +12,7 @@ type Seed = string | {
   readonly algorithm?: ScaleProfile
   readonly samples?: Readonly<Record<string, string>>
 }
-export interface ThemeFont extends Partial<Pick<TypographyConfig, 'model' | 'baseSize' | 'scale' | 'lineHeightMode' | 'weights' | 'calibration'>> {
+export interface ThemeFont extends Partial<Pick<TypographyConfig, 'semanticScale' | 'readingProfile' | 'model' | 'baseSize' | 'scale' | 'lineHeightMode' | 'weights' | 'calibration'>> {
   readonly sans?: string
   readonly display?: string
   readonly heading?: string
@@ -126,6 +126,16 @@ export function fontDeclarations(font: ThemeFont, result: Map<string, string>) {
   if (![config.baseSize, config.scale].every(n => Number.isFinite(n) && n > 0)) throw Error('Expected positive font size and scale')
   const root = prefix + 'typography-'
   for (const [key, value] of Object.entries({ sans, display, mono })) result.set(root + key + '-fontfamily', family(value))
+  // Deprecated selectors in the standalone Vue profile remain consumers only.
+  // Keep these out of the canonical generator and DTCG inventory.
+  if(config.semanticScale===1)for(const [old,id] of Object.entries(legacyTypographyBindings)){
+    // The XL tab is the only remaining direct heading-sm consumer in this profile.
+    const target=old==='heading-sm'?'label-lg':id
+    for(const field of ['fontfamily','fontsize','fontweight','lineheight','letterspacing'])
+      result.set(root+old+'-'+field,'var('+root+target+'-'+field+')')
+  }
+  if(config.semanticScale===1)for(const field of ['fontsize','fontweight'])
+    result.set(root+'tab-xl-'+field,'var('+root+'label-lg-'+field+')')
   for (const row of generateTypography(config)) {
     const name = root + row.id + '-'
     if (!/^[a-zA-Z0-9-]+$/.test(row.id)) throw Error('Invalid typography role')

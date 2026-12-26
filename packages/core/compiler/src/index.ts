@@ -1,3 +1,4 @@
+export {typographyRoles,legacyTypographyBindings,type SemanticTypographyId} from '@alma-tokens/typography'
 export * from './editor/semanticReplacer'
 export * from './editor/intentPolicy'
 export { newThemeRevision, previewThemeMigration } from './editor/themeMigration'

@@ -1,3 +1,4 @@
+import {migrateTypography} from './typographyMigration'
 import {gradientsOf,migrateGradients} from './gradientRegistry'
 import {ensureOutline} from './outline'
 import {migrateRecipePadding} from './recipeStyles'
@@ -241,8 +242,13 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  initializeControlGeometry(next);if(next.systemPresetId==="material"){next.systemPresetId="custom";next.platform.starter="custom"}next.systemPresetId??="custom";next.schemaVersion=sourceSchema===50?50:49;
  if(externalProfile){if(legacyAdapter==="apple-hig")applyFrameworkPreset(next,"ios",legacyAdapter);next.foundations=externalProfile.foundations;next.platform=externalProfile.platform;next.components.dimensions=externalProfile.dimensions;next.axes=externalProfile.axes??createThemeAxes(externalProfile.dimensions);next.themes.aliases=externalProfile.aliases;next.colors=externalProfile.colors;next.typography=externalProfile.typography;next.themes.statePattern=externalProfile.statePattern;next.themes.transparency=externalProfile.transparency;next.relationships=createArchetypeRelationships(next.axes.density,next.platform.cardContrast??-1,next.platform.cardBorderContrast??0);if(legacyAdapter==="material3"){next.systemPresetId="custom";next.platform.starter="custom"}}else if(legacyAdapter!=="alma")applyAlmaCarrierPreset(next,next.platform.carrier,next.platform.deviceType,next.platform.viewingDistance);
  next.typography.headingFont??=next.typography.sansFont;next.typography.presetId??="alma";next.typography.calibration??={};
+ if(next.themes.revision)migrateTypography(next)
+ else {
+ delete next.typography.semanticScale
+ delete next.typography.readingProfile
  delete next.typography.calibration["subhead-lg"];
  delete next.typography.calibration["subhead-md"];
+ }
  // Add the new role to projects using the complete advanced typography set.
  const legacyTypographyRoles = ["display", "heading", "title", "body", "label", "caption", "code"];
  if ((next.typography.model ?? "advanced-ds") === "advanced-ds" && !next.typography.enabledRoles.includes("subhead") && legacyTypographyRoles.every(role => next.typography.enabledRoles.includes(role))) {

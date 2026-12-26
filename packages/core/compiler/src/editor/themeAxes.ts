@@ -1,4 +1,5 @@
 import { themeTypography } from './themeGeometry';
+import {readingProfile} from './typographyMigration'
 import { densityReference } from '@alma-tokens/core-tokens/product';
 import {getAlmaFoundationProfile} from '@alma-tokens/foundations';
 import {foundationPlatform} from './sizingMigration';
@@ -59,7 +60,8 @@ export function resolveThemeAxes(config:ThemeBuilderConfig,axes:ThemeAxes,aliase
  if(!appearance)throw new Error(`Unknown appearance context ${context.appearance}`);
  const base=appearance.inherits?axes.appearance[appearance.inherits]:undefined;
  const colorOverrides={...base?.colorOverrides,...appearance.colorOverrides};
- const foundation={...config.typography,...base?.typographyOverrides,...appearance.typographyOverrides};
+ const foundation={...config.typography,...base?.typographyOverrides,...appearance.typographyOverrides,
+   ...(config.themes.revision?{semanticScale:1 as const,readingProfile:readingProfile(config)}:{})};
  const geometry=config.themes.default?.geometry;
  const typography=geometry?themeTypography(foundation,[{id:'default',geometry}]).effective:foundation;
  const source=clone(axes.density[context.density]),dimensions=config.relationships?resolveLayoutRelationships(source,config.relationships,context.density):source;

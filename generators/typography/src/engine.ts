@@ -1,4 +1,5 @@
 // Alma generation algorithms, copyright 2026 Misha Grebennikov; MIT licensed.
+import {semanticMetrics} from './semantic.js'
 import type { GeneratorInputs, TypographyRow, TypographyCalibration, TypographyPreset } from "../../types.js";
 /** TE boundary remains config -> derived rows. Weight rows retain foundation alias paths. */
 const advancedTypographyRoles = [
@@ -192,6 +193,7 @@ export function generateTypography(
       }),
     );
   }
+  if(c.semanticScale===1)rows=semanticMetrics(c,rows)
   return rows.map((row) => {
     const override = c.calibration?.[row.id];
     if (!override) return row;
@@ -199,6 +201,7 @@ export function generateTypography(
     return {
       ...row,
       ...override,
+      ...(c.semanticScale===1?{id:row.id,role:row.role,size:row.size}:{}),
       fontWeight,
       weightAlias: weightAliasFor(fontWeight, c.weights),
       ...typographyDecoration(),

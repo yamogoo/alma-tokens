@@ -11509,9 +11509,12 @@
       ],
       "dependencies": {
         "components": [],
-        "modules": [],
+        "modules": [
+          "src/composables/useAlmaTheme"
+        ],
         "packages": [
           "@alma-tokens/tokens/prefix",
+          "@alma-tokens/typography",
           "@ark-ui/vue/factory",
           "vue"
         ]

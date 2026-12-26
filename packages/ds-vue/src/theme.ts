@@ -111,7 +111,7 @@ function mergeFields<T extends object>(base: T | undefined, patch: T | undefined
 }
 
 function mergeFont(base: ThemeFont | undefined, patch: ThemeFont | undefined, path: string) {
-  check(patch, ['sans', 'display', 'heading', 'mono', 'baseSize', 'scale', 'model', 'weights', 'calibration', 'enabledRoles', 'lineHeightMode'], path)
+  check(patch, ['semanticScale','readingProfile','sans', 'display', 'heading', 'mono', 'baseSize', 'scale', 'model', 'weights', 'calibration', 'enabledRoles', 'lineHeightMode'], path)
   if (!patch) return base
   return Object.freeze({ ...mergeFields(base, patch, path),
     weights: mergeFields(base?.weights, patch.weights, path + '.weights'),
@@ -263,6 +263,8 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     const declarations = generated!(mode)
     if (useFrost) frostDeclarations(declarations)
     const type = mergeFont(font, modes[mode].font, name + '.modes.' + mode + '.font')
+    if(type?.semanticScale!==undefined&&type.semanticScale!==1)throw Error('Unknown typography scale')
+    if(type&&type.semanticScale!==font?.semanticScale)throw Error('Typography scale is shared across modes')
     if (type) fontDeclarations(type, declarations)
     const values = resolveScope({ ...tokens, ...modes[mode].tokens }, mode, name, declarations)
     const bindings = mergeBackgrounds(backgrounds, modes[mode].backgrounds)

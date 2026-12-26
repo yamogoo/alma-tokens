@@ -1,3 +1,4 @@
+import {migrateTypography} from './typographyMigration'
 import type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
 export type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
 import {cleanRolePath} from './colorRole'
@@ -714,6 +715,8 @@ export interface ThemeBuilderConfig {
     alphaPreset?: "minimal" | "state" | "surface" | "full" | "custom";
   };
   typography: {
+    semanticScale?: 1;
+    readingProfile?: 'touch'|'hmi'|'desktop';
     presetId?: TypographyPresetId;
     model?: TypographyModelId;
     sansFont: string;
@@ -2780,6 +2783,7 @@ export function applyTypographyPreset(
     presetId,
     calibration: structuredClone(preset.calibration ?? {}),
   });
+  migrateTypography(config)
 }
 /** Keep palette fallback within its family; prefer the higher step when distances tie. */
 function closestPaletteColor(

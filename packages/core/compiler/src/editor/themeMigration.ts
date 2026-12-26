@@ -1,3 +1,4 @@
+import {migrateTypography} from './typographyMigration'
 import {initializeControlGeometry} from './domain'
 import {migrateGradients} from './gradientRegistry'
 import {ensureOutline} from './outline'
@@ -162,6 +163,7 @@ export function convertPreset(legacy:ThemeBuilderConfig,origin:'new'|'migration'
   }
   config.themes.revision=revision
   initializeControlGeometry(config)
+  migrateTypography(config)
   migrateGradients(config.themes)
   migrateRecipePadding(config.components.recipeOverrides)
   ensureOutline(config)
@@ -187,6 +189,10 @@ export function previewThemeMigration(config:ThemeBuilderConfig) {
       for(const slot of Object.values(rule.set))for(const value of Object.values(slot))
         if(typeof value==='object'&&'token' in value)check(value.token)
     }
-  const candidate=conflicts.size?undefined:convertPreset(config,'migration')
+  let candidate:ThemeBuilderConfig|undefined
+  if(!conflicts.size)try{candidate=convertPreset(config,'migration')}catch(error){
+    if(!(error instanceof Error)||!error.message.startsWith('Review ')||!error.message.includes('typography'))throw error
+    conflicts.add(error.message)
+  }
   return {candidate,conflicts:[...conflicts],defaults:defaultsByComponent}
 }

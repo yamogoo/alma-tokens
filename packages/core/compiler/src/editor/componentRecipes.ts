@@ -1,3 +1,4 @@
+import {legacyTypographyBindings} from '@alma-tokens/typography'
 import {activeLevels,surfaceContracts} from './surfaceContract'
 import {borderContracts,borderPath} from './borderPattern'
 import {archetypePath,archetypeName} from './archetypeRevision'
@@ -115,7 +116,7 @@ export function recipeGeometryReference(component: ComponentDefinition, token: s
 export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:ComponentToken[],appearance:ResolvedAlias[],compositions:ComponentToken[],typography:TypographyRow[],foundations:readonly {name:string}[],effects:readonly {id:string}[]):ComponentRecipeRecord[]{
  const geometryPaths=geometry.map(token=>token.id),appearancePaths=appearance.map(appearancePath);
  const paths=[...geometryPaths,...appearancePaths,...compositions.map(token=>token.id)];
- const rows=typographyRows[config.typography.model ?? 'advanced-ds'];
+ const rows=config.themes.revision?legacyTypographyBindings:typographyRows[config.typography.model ?? 'advanced-ds'];
  const groups=new Map<string,keyof RecipeTokenReferences>();
  for(const {name} of foundations)groups.set(name,'foundations');
  for(const {id} of effects)groups.set(id,'effects');
@@ -197,7 +198,7 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
    if(revision)ref={...ref,token:archetypePath(controlPath(ref.token,revision))};
    const group=groups.get(ref.token);
    // Optional typography roles may be disabled by the author.
-   if(!group && ref.field)return;
+   if(!group && ref.field&&!revision)return;
    if(!group)throw new Error(`Unknown ${recipe.id} style token ${ref.token}`);
    tokenRefs[group].push(ref.token);
    if(!component)return ref;

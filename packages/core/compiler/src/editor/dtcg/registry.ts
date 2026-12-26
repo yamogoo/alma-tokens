@@ -1,3 +1,4 @@
+import {typographyRoles} from '@alma-tokens/typography'
 import {surfaceContracts} from '../surfaceContract'
 import {borderContracts} from '../borderPattern'
 import { ownedType } from './typeOwnership';
@@ -189,13 +190,15 @@ export function readRegistry(input:ThemeBuilderConfig,colorSpace:'oklch'|'srgb'|
   add(m,'dimension',density[selected.density],{density});
  }
  for(const [name,value]of Object.entries(config.typography.weights))add(meta(`weight/${name}`,'weight','typography',name,'primitive'),'fontWeight',value);
- const baseRows=config.themes.default?.geometry ? first.typography : generateTypography(config.typography);
+ const baseRows=config.themes.revision||config.themes.default?.geometry ? first.typography : generateTypography(config.typography);
  for(const row of baseRows)for(const property of ['fontFamily','fontSize','lineHeight','fontWeight','letterSpacing'] as const){
   const suffix={fontFamily:'font-family',fontSize:'font-size',lineHeight:'line-height',fontWeight:'font-weight',letterSpacing:'letter-spacing'}[property];
   const id=`${row.id}/${suffix}`,m=meta(id,'typography','typography',property,'semantic',row.id.split('-'));m.sourcePath=`typography/${row.id}/${property}`;
   const value=(r:typeof row)=>property==='fontFamily'?r.fontFamily:property==='fontWeight'?(config.typography.weights[r.weightAlias.slice(7)]===r.fontWeight?alias(r.weightAlias):r.fontWeight):dimension(r[property]);
   const appearance=Object.fromEntries([...documents].map(([a,d])=>{const r=d.typography.find(t=>t.id===row.id);if(!r)fail('typography-context',id,`Missing role in ${a}.`,'Keep responsive role identities stable.');return[a,value(r)]}));
-  add(m,property==='fontFamily'?'fontFamily':property==='fontWeight'?'fontWeight':'dimension',value(row),{appearance});
+  add(m,property==='fontFamily'?'fontFamily':property==='fontWeight'?'fontWeight':'dimension',value(row),{appearance},config.themes.revision?{
+    'org.alma.typography':typographyRoles[row.role as keyof typeof typographyRoles]
+  }:undefined);
  }
  const typographyConfigs=new Map(Object.keys(axes.appearance).map(appearance=>{
   const {typography}=resolveThemeAxes(config,{...axes,selection:{...selected,appearance}},[]);

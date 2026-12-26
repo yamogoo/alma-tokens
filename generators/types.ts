@@ -113,6 +113,8 @@ colors: {
     sources: SourceColor[];
   };
 typography: {
+    semanticScale?: 1;
+    readingProfile?: 'touch'|'hmi'|'desktop';
     presetId?: TypographyPresetId;
     model?: TypographyModelId;
     sansFont: string;

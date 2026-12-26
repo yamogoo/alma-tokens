@@ -231,6 +231,10 @@ Input keeps `primary` and `plain` as local presentation choices. Existing calls 
 
 In Studio, open **Themes** and expand **Semantic contracts** to review a migration, change intent generation or adjust the action background limit. **Semantic Replacer** previews role references and conflicts before applying a rename or removal. Resolve base and inverse references separately. Use version history to restore a prior revision after further edits.
 
+Core 45 uses typography scale 1. The generator option `createTypographyConfig('alma', { semanticScale: 1 })` and the Vue option `font: { semanticScale: 1 }` select the same fifteen styles. Use `typographyRoles` for role guidance and `legacyTypographyBindings` for retired identifiers. Subhead and Caption have one style each. Check migration conflicts before publishing, especially when multiple local sizes would share one calibration. Mobile and HMI generated sizes start at 12 and 16 respectively. Review explicit calibrations against the target display.
+
+Light defines the default implementation. All modes and UI themes share the revision’s token identifiers and types. Edit the shared role to change its identity. Remove a local override to inherit the value again. Check dependencies and Theme Contract Parity before exporting.
+
 ### Studio projects
 
 Studio is a separate checkout under `apps/`. Open **Version history** to name the current revision or create a ProductDS. Use the sidebar to open Core or a product. ProductDS revisions pin an exact Core revision. Review a Core update before applying it. Restoring a revision preserves later history. Versions and embedded assets live in the local project or browser draft. Clearing site data removes that history.
