@@ -1,3 +1,5 @@
+import {checkModuleBindings} from './moduleAssets'
+import {moduleRegistry,modulePlatform,resolveModules,type ModuleSettings} from './moduleRegistry'
 import { resolveAppearanceValues, validateRoleBindings } from '@alma-tokens/tokens/appearance'
 import { isTokenPath, themeColorSteps } from '@alma-tokens/tokens/theme'
 import { colorPrimitiveName, sourceColorRoles, type ThemeBuilderConfig } from './domain'
@@ -22,6 +24,7 @@ export const foundationFields={
   sizingBase:{label:'Sizing base',min:0.01},
 } as const
 export interface ConfigurationPatch extends Partial<Pick<ThemeBuilderConfig['foundations'],keyof typeof foundationFields>> {
+  modules?:ModuleSettings
   platform?:import('@alma-tokens/core-tokens/product').PlatformContext
   typography?: Font
   seeds?: Bindings
@@ -48,7 +51,7 @@ export function configurationRoles(core:ThemeBuilderConfig) {
 type ExistingExtensions = { roles?: Readonly<Record<string,unknown>>; tokens?: Readonly<Record<string,unknown>> }
 export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPatch,preview?:ConfigurationPatch,
   inherited?:ExistingExtensions): ThemeBuilderConfig {
-  fields(patch,['platform','typography','seeds','roles','light','dark','density','appearance',...Object.keys(foundationFields),'extends'],'config')
+  fields(patch,['modules','platform','typography','seeds','roles','light','dark','density','appearance',...Object.keys(foundationFields),'extends'],'config')
   const next=structuredClone(core)
   if (patch.typography!==undefined) {
     fields(patch.typography,Object.keys(fontFields),'typography')
@@ -120,6 +123,9 @@ export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPa
     if (overrides || patch.roles) colors[mode]={...colors[mode],roles:resolveAppearanceValues(colors[mode]?.roles,patch.roles,overrides)}
   }
   if(patch.platform!==undefined)configurePlatform(next,patch.platform)
+  if(core.modules!==undefined||patch.modules!==undefined)
+    next.modules=resolveModules(moduleRegistry,modulePlatform(next),core.modules,patch.modules).settings
+  if(patch.modules!==undefined)checkModuleBindings(next)
   validateTokenBindings(next)
   return preview!==undefined ? applyConfiguration(next,preview,undefined,{
     roles:{...inherited?.roles,...extended?.roles},tokens:{...inherited?.tokens,...extended?.tokens},

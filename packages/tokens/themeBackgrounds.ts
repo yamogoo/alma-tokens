@@ -144,12 +144,18 @@ export function checkBackgrounds(library: PaintLibrary, bindings: BackgroundBind
   }
 }
 
+// The leading hyphen keeps pack references disjoint from authored asset IDs.
+function assetVariable(id:string) {
+  const match=/^module:\/\/([a-zA-Z][a-zA-Z0-9]*)\/([a-z0-9-]+)\.svg$/.exec(id)
+  return match?'-module-'+match[1]+'-'+match[2]:id
+}
+
 export function libraryDeclarations(library: PaintLibrary, prefix: string) {
   const result = new Map<string, string>()
   function put(kind: string, id: string, name: string, css: string) {
-    if (!/^[a-z][a-z0-9-]*$/.test(id) || ['constructor','prototype','none','inherit'].includes(id) ||
+    if ((!/^[a-z][a-z0-9-]*$/.test(id) && !(kind==='asset'&&assetVariable(id)!==id)) || ['constructor','prototype','none','inherit'].includes(id) ||
         typeof name !== 'string' || !name.trim()) throw Error('Invalid ' + kind + ' identity ' + id)
-    result.set('--' + prefix + '-' + kind + '-' + id, css)
+    result.set('--' + prefix + '-' + kind + '-' + assetVariable(id), css)
   }
   function validateMotion(motion?: GradientMotion, idle = false) {
     if (motion !== undefined && (!motion || !percent(motion.x) || !percent(motion.y) ||
@@ -200,7 +206,7 @@ export function backgroundStyle(library: PaintLibrary, layers: BackgroundLayers,
   if (layers.image && layers.image !== 'none') {
     const asset = library.assets?.[layers.image]
     if (!asset) throw Error('Missing asset ' + layers.image)
-    images.push(prefix ? `var(--${prefix}-asset-${layers.image})` : assetCss(asset))
+    images.push(prefix ? `var(--${prefix}-asset-${assetVariable(layers.image)})` : assetCss(asset))
     positions.push('center')
     idle.push('center')
     sizes.push(asset.kind === 'patterns' ? 'auto' : asset.kind === 'brandShapes' ? 'contain' : 'cover')

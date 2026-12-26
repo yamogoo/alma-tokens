@@ -15,6 +15,7 @@ export interface ImageContent {
 export function isImageContent(value: unknown): value is ImageContent {
   if (!value || typeof value !== 'object' || !('src' in value) || typeof value.src !== 'string'
     || !('alt' in value) || typeof value.alt !== 'string') return false;
+  if(/^(?:assets:\/\/[a-z][a-z0-9-]*|module:\/\/[a-z][a-zA-Z0-9]*\/[a-z0-9-]+\.svg)$/.test(value.src))return true;
   try {
     checkEmbeddedImageSize(value.src);
     assetCss({ kind: 'images', name: '', src: value.src });

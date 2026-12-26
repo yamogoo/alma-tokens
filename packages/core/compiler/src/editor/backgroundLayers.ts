@@ -3,6 +3,7 @@ import {
   assetKinds, backgroundStyle, gradientVariant, roleVariable, checkBackgrounds, effectiveLayers, libraryDeclarations,
   type ThemeGradient, type BackgroundCollection, type BackgroundTarget, type PaintLibrary,
 } from '@alma-tokens/tokens/backgrounds';
+import {resolveAssetImage} from './assetPacks';
 import { checkEmbeddedImageSize } from './imageAsset';
 import { backgroundEffectOwner } from './backgroundEffects';
 import { generateColorRoles, type ColorRoleToken, type ThemeBuilderConfig } from './domain';
@@ -12,7 +13,17 @@ import type { ContrastResult } from './contrast';
 export const assetSections = assetKinds.map((id, index) => ({ id, label: ['Images', 'Patterns', 'BrandShapes'][index] }));
 
 export function paintLibrary(config: ThemeBuilderConfig): PaintLibrary {
-  return { gradients: gradientsOf(config.themes), assets: config.assets };
+  let assets = config.assets
+  for(const mode of Object.values(config.axes?.appearance??{})){
+    for(const {image} of Object.values(mode.backgroundLayers??{})){
+      if(!image?.startsWith('module://'))continue
+      const asset=resolveAssetImage(config,image)
+      if(!asset)throw Error('Unavailable module asset '+image)
+      if(assets===config.assets)assets={...assets}
+      assets![image]=asset
+    }
+  }
+  return { gradients: gradientsOf(config.themes), assets };
 }
 
 export function validateBackgrounds(config: ThemeBuilderConfig) {

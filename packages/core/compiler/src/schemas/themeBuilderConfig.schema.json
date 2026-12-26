@@ -125,6 +125,12 @@
         },
         "themes": {
           "$ref": "#/$defs/model167"
+        },
+        "assetFiles": {
+          "$ref": "#/$defs/model347"
+        },
+        "modules": {
+          "$ref": "#/$defs/model352"
         }
       },
       "additionalProperties": false,
@@ -8971,6 +8977,117 @@
               "type": "string",
               "pattern": "^alpha/-?[0-9]+(?:\\.[0-9]+)?$"
             }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "model347": {
+      "type": "object",
+      "properties": {
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "images": {
+          "$ref": "#/$defs/model348"
+        },
+        "datasets": {
+          "$ref": "#/$defs/model350"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "folders",
+        "images",
+        "datasets"
+      ]
+    },
+    "model348": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/model349"
+      }
+    },
+    "model349": {
+      "type": "object",
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "folder"
+      ]
+    },
+    "model350": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/model349"
+          },
+          {
+            "$ref": "#/$defs/model351"
+          }
+        ]
+      }
+    },
+    "model351": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "content"
+      ]
+    },
+    "model352": {
+      "type": "object",
+      "properties": {
+        "userAvatars": {
+          "enum": [
+            false,
+            true
+          ]
+        },
+        "cardImages": {
+          "enum": [
+            false,
+            true
+          ]
+        },
+        "cardBanners": {
+          "enum": [
+            false,
+            true
           ]
         }
       },

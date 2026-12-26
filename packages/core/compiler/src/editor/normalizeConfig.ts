@@ -85,6 +85,8 @@ function migrateThemeModules({themes}:ThemeBuilderConfig) {
   throw Error('Invalid theme modules configuration.');
 }
 
+import {validateAssetFiles} from './assetPacks'
+import {moduleRegistry,modulePlatform,resolveModules} from './moduleRegistry'
 export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFoundationProfile?:boolean}={}):ThemeBuilderConfig{
  assertSafeEditableConfig(value);
  if(value.schemaVersion>50)throw new Error('Project config is newer than this Theme Builder; original config is preserved.');
@@ -113,10 +115,12 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  const defaultTheme=input.themes.default;
  delete input.themes.default;
  // Library names, embedded bytes and binding keys are not semantic color paths.
- const {assets}=input, {gradients,surfaceMaterials}=input.themes;
+ const {assets,modules,assetFiles}=input, {gradients,surfaceMaterials}=input.themes;
  if(surfaceMaterials!==undefined)validateMaterials(surfaceMaterials,'themes.surfaceMaterials');
  delete input.themes.surfaceMaterials;
  delete input.assets;
+ delete input.modules;
+ delete input.assetFiles;
  delete input.themes.gradients;
  const layers=Object.entries(input.axes?.appearance??{}).map(([id,mode])=>{
   const {backgroundLayers}=mode;
@@ -299,6 +303,9 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  initializeControlGeometry(canonical);
  canonical.axes=normalizeThemeAppearances(canonical.axes!);
  if(assets)canonical.assets=assets;
+ if(assetFiles!==undefined)canonical.assetFiles=assetFiles;
+ validateAssetFiles(canonical);
+ if(modules!==undefined)canonical.modules=resolveModules(moduleRegistry,modulePlatform(canonical),modules).settings;
  if(surfaceMaterials)canonical.themes.surfaceMaterials=surfaceMaterials;
  restoreGradientSurfaces(canonical, gradients??gradientsOf(canonical.themes));
  migrateGradients(canonical.themes);

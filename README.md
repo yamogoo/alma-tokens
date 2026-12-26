@@ -265,6 +265,20 @@ In a ProductDS **Config** view, use **ThemeOverrides** to inspect inherited sett
 
 For headless builds call `compileThemeOverrides(core, coreDependency, overrides)` from the compiler. The result includes the standalone CSS, delta and dependent declarations for a nested preview. The delta supports unlayered token selectors emitted by the compiler. A removed declaration or unsupported condition requires a complete stylesheet replacement. Resolve the diagnostic before shipping. The Vue adapter uses `defineTheme` with the pinned parent. Build-time settings outside its API travel in CSS.
 
+### Module settings and assets
+
+Enable optional packs in **Config → Modules**. Omitted ProductDS settings inherit from the pinned Core revision. **Reset** removes a local setting. The semantic theme extension `themes.modules.code` stays independent of these switches.
+
+```ts
+import { defineConfig, defineProductDS, applyConfiguration } from '@alma-tokens/compiler'
+
+const settings = defineConfig({ modules: { userAvatars: true, cardImages: true, cardBanners: true } })
+const overrides = defineProductDS({ modules: { userAvatars: false, cardImages: true } }, settings)
+const effective = applyConfiguration({ ...core, ...settings }, overrides)
+```
+
+Use **Assets** for project images and JSON files. **Modules** contains read-only files such as `module://userAvatars/mira.svg`. Pick them directly or use **Copy to Assets** to make an independent copy with its license. Copy a project reference such as `assets://mira` for an `imageSrc` field. **Bind paths** previews conversion of recognized image paths to stable references. Save the dataset before moving its images. Replace required bindings before disabling a module. Product builds follow included consumers and report unavailable references.
+
 ### Studio projects
 
 Studio is a separate checkout under `apps/`. Open **Version history** to name the current revision or create a ProductDS. Use the sidebar to open Core or a product. ProductDS revisions pin an exact Core revision. Review a Core update before applying it. Restoring a revision preserves later history. Versions and embedded assets live in the local project or browser draft. Clearing site data removes that history.

@@ -827,6 +827,8 @@ export interface ThemeBuilderConfig {
       >;
     };
   };
+  assetFiles?: import('./assetPacks').AssetFiles;
+  modules?: import('./moduleRegistry').ModuleSettings;
 }
 
 export function canonicalScaleReference(reference: string, availableSteps?: readonly number[]): string {
