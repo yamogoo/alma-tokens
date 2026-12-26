@@ -20,6 +20,7 @@ export interface TokenMetadata {
 export interface AliasValue { alias: string; property?: string[] }
 export interface SourceToken { semanticType?: import('@alma-tokens/core-tokens').TokenTypeId; metadata: TokenMetadata; type: TokenType; value: unknown; variants?: Record<string,Record<string,unknown>>; extensions?: Record<string,unknown> }
 export interface Registry {
+ responsive?:Record<string,import('./recipes').ResponsiveRecipe>
  channels?:Record<string,ReturnType<typeof import('../namedChannels').channelInventory> extends Map<string,infer T>?T:never>;
  surfaceContracts?:ReturnType<typeof import('../surfaceContract').surfaceContracts>;
  borderContracts?:ReturnType<typeof import('../borderPattern').borderContracts>;

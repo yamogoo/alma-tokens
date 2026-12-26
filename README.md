@@ -305,3 +305,27 @@ Use `appendSpatial(definition, 'IDE', 'main')` to add a layout with stable child
 ### Composition tree
 
 Use `compositionIndex(componentRegistry(catalog, manifest), product)` to inspect allowed slot choices, anatomy, cardinality and parent paths. Omit the product for the original UI Kit. Expand a library row to inspect a branch. Search opens matching owner paths temporarily. Clearing search restores saved disclosures. Use Layers for the actual instance. A composition path grants no additional insertion rights.
+
+### Responsive sizing
+
+In **UI Kit → Properties**, open **Sizing** in the right inspector. For a composition select the part in its inspector. **Responsive → Extends** assigns a reusable pattern. Choose the measurement source, axis and boundaries, then assign a value. The lower boundary belongs to the interval and the upper boundary belongs to the next one. A blank upper boundary leaves the interval open. The playhead, zoom and simulated dimensions belong to the preview.
+
+Choose `self` to follow the current recipe for that property, including changes of Size and density. Reset removes the local record and reveals the inherited assignment. For example, when a shared pattern sets a compact height, Button can opt into its own height at the same address. Resetting that segment applies the compact height again. A pinned reference keeps following the pattern. Detach copies the effective rules.
+
+For a headless consumer, read the product from the export with its pinned catalog and Foundation. Preserve the matrix when saving the product. Use `resolveComponent` for a composition and `resolveResponsive` for one catalog target.
+
+```ts
+import { unpack, responsiveTokens, resolveResponsive, validateComposition } from '@alma-tokens/compiler'
+
+const product = unpack(document.product)
+const context = { ...pinnedContext, mediaTokens: responsiveTokens(foundations) }
+const errors = validateComposition(product, context).filter(issue => !issue.warning)
+if (errors.length) throw new Error(JSON.stringify(errors))
+
+for (const width of [360, 960]) {
+  const decision = resolveResponsive(product, context, 'button', { 'env.container.width': width })
+  console.log(decision.props, decision.style, decision.winners, decision.unavailable)
+}
+```
+
+Measure the parent allocation before transforms. Keep per-host measurements separate. Keep a missing measurement unavailable until the host supplies it. Use `responsiveCss` only for the independent declarations it emits. Resolve the remaining rules through the same component session. Legacy products may omit the matrix.

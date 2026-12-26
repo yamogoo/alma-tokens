@@ -1,5 +1,5 @@
 import {compilePlatform,type PlatformContext} from '@alma-tokens/compiler'
-import { inputBindings } from './inputBindings'
+import { inputBindings } from './inputBindings.ts'
 import { frostDeclarations, fontDeclarations, themeDeclarations, variable, type ThemeSettings, type ThemeExtensions, type ThemeFont } from './themeSettings.ts'
 import { materialFields, materialOwners, validateMaterials, type MaterialConfig, type MaterialOwner } from '@alma-tokens/tokens/materials'
 import { backgroundDeclarations, libraryDeclarations, type BackgroundBindings, type BackgroundTarget, type PaintLibrary } from '@alma-tokens/tokens/backgrounds'

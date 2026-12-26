@@ -46,9 +46,16 @@ export function decisions(product: Product, ctx: Context, d: Definition, key: st
   const branches = d.facets[key]?.compute?.branches ?? [];
   return { rows, complete, unreachable: complete ? branches.filter(b => !rows.some(r => r.branch === b.id)).map(b => b.id) : [] };
 }
+import {responsiveIssues,effectiveMatrix,responsiveRows} from './responsive'
 export function validate(p: Product, ctx: Context): Diagnostic[] {
   try { if (p.responsive) validatePresentation(p.responsive); }
   catch (error) { return [{ code: 'responsive', address: 'Select.overlay', reason: String(error), chain: [], fix: 'Repair the rule or reset the branch' }]; }
+  if(p.matrix||p.extends?.matrix){
+    try{
+      const errors=responsiveIssues(p,ctx)
+      if(errors.length)return errors.map(reason=>({code:'RESPONSIVE',address:'matrix',reason,chain:[],fix:'Edit the target rule or pattern'}))
+    }catch(e){return [{code:'RESPONSIVE',address:'matrix',reason:String(e),chain:[],fix:'Repair matrix'}]}
+  }
   const definitions=mergeLayer(p).definitions
   const nested=new Set(Object.values(definitions).flatMap(d=>d.parts.map(part=>part.component)))
   // Check children with their actual providers. An intermediate layout cannot
@@ -189,16 +196,19 @@ export function agent(p: Product, ctx: Context) {
   if (issues.some(issue => !issue.warning)) throw Error(issues.map(diagnostic).join('\n'));
   const layer = mergeLayer(p);
   const docs = Object.values(layer.definitions).map(d => [d.id, instructions(p, ctx, d)] as const);
-  const used = new Set([...Object.keys(layer.defaults), ...Object.values(layer.definitions).flatMap(d =>
+  const used = new Set([...Object.keys(effectiveMatrix(p).targets).map(id=>id.split('/')[0]),...Object.keys(layer.defaults), ...Object.values(layer.definitions).flatMap(d =>
     [...d.parts, ...d.slots.flatMap(s => s.accept)].map(row => row.component))]);
   const variants = new Set(Object.values(layer.definitions).flatMap(d => d.slots.flatMap(s => s.accept.flatMap(rule => rule.named ?? []))));
   const context = { ...ctx, catalog: Object.fromEntries(Object.entries(ctx.catalog).filter(([id]) => used.has(id))),
     variants: Object.fromEntries(Object.entries(ctx.variants).filter(([id]) => variants.has(id))) };
   const markdown = ['## Product compositions', '', 'Use public inputs only. Omitted content selects fallback. An explicit empty list suppresses fallback.',
     'Within a variant group all axes must match. Alternatives are joined by OR. Unlisted types are forbidden.',
+    ...(p.matrix||p.extends?.matrix?['Responsive Timeline',JSON.stringify(effectiveMatrix(p),null,2)]:[]),
     'Product defaults · ' + format(layer.defaults), '', ...docs.map(([, doc]) => doc.markdown + '\n')].join('\n');
   const contracts = Object.fromEntries(Object.keys(layer.definitions).map(id => [id, publicContract(p, ctx, id)]));
-  return { context, contracts, layout: { presets: { ...presets, ...p.layoutPresets }, spacing },
+  const matrix=effectiveMatrix(p)
+  return { context, contracts, ...(p.matrix||p.extends?.matrix?{responsive:{matrix,decisions:Object.fromEntries(Object.keys(matrix.targets)
+    .filter(key=>!key.startsWith('group/')).map(key=>[key,responsiveRows(p,ctx,key)]))}}:{}),layout: { presets: { ...presets, ...p.layoutPresets }, spacing },
     validation: { mode: p.validation ?? 'extended', issues },
     components: Object.fromEntries(docs), markdown };
 }

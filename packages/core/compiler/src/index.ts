@@ -1,6 +1,7 @@
 export * from './editor/workbench/product/contracts/identity'
 export * from './editor/workbench/product/contracts/interactions'
 export * from './editor/workbench/product/contracts/compositionTree'
+export * from './editor/workbench/product/contracts/responsive'
 export * from './editor/workbench/product/contracts/spatial'
 export * from './editor/workbench/product/contracts/environment'
 export * from './editor/workbench/product/contracts/communication'

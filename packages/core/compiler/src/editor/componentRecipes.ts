@@ -38,6 +38,7 @@ export interface ComponentRecipeRecord extends RecipeDefinition {
  tokenRefs:RecipeTokenReferences;
 }
 export interface ComponentRecipeDocument {
+ responsive?:Record<string,import('./dtcg/recipes').ResponsiveRecipe>
  surfaceContracts?:ReturnType<typeof import('./surfaceContract').surfaceContracts>;
  recipeOverrides?:import('./recipeStyles').RecipeOverrides;
  surfaceMaterials?:ReturnType<typeof import('./materials').materialDocument>;

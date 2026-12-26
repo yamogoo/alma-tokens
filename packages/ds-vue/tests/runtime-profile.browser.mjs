@@ -7,7 +7,6 @@ import {chromium} from 'playwright';
 const runtime = fileURLToPath(new URL('../../tokens/css/alma.css', import.meta.url));
 const componentStyles = fileURLToPath(new URL('../dist/styles.css', import.meta.url));
 const contract = JSON.parse(await readFile(new URL('../src/contracts/button.json', import.meta.url), 'utf8'));
-const migration = JSON.parse(await readFile(new URL('../../../reports/runtime-token-migration.json', import.meta.url), 'utf8'));
 const prefix = /dsPrefix = "([^"]+)"/.exec(await readFile(new URL('../../tokens/prefix.ts',import.meta.url),'utf8'))[1];
 const reportDirectory = process.env.ALMA_AUDIT_DIR;
 const baseline = process.env.ALMA_BASELINE_CSS;
@@ -46,6 +45,7 @@ try {
   await page.setViewportSize({width:1200,height:800});
 
   if(reportDirectory){
+    const migration = baseline && JSON.parse(await readFile(new URL('../../../reports/runtime-token-migration.json', import.meta.url), 'utf8'));
     await mkdir(reportDirectory,{recursive:true});
     const audit=async (stylesheet,legacy=false,buttons=false)=>{
       await page.setContent(`<style>${stylesheet}

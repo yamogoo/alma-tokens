@@ -34,6 +34,8 @@ export interface CatalogEntry {
 }
 export type Catalog = Record<string, CatalogEntry>;
 export interface Context {
+  mediaInstance?:string
+  mediaTokens?:Record<string,number>
   environment?:import('./environment').EnvironmentBuild
   capabilities?: import('@alma-tokens/core-tokens/product').ResolvedPlatformContext['capabilities'];
   surfaceMaterials?: import('@alma-tokens/tokens/materials').MaterialConfig;
@@ -133,6 +135,7 @@ export interface Definition {
   host?: { input: string; hasValue?: string; description: string };
 }
 export interface Layer {
+  matrix?:import('./responsive').ResponsiveMatrix
   definitions: Record<string, Definition>;
   overrides: Record<string, Overrides>;
   defaults: Record<string, Overrides>;
@@ -171,7 +174,7 @@ export interface Diagnostic {
 }
 export interface Trace {
   value: Value;
-  source: 'Configured' | 'Projected' | 'Inherited' | 'Local' | 'Exposed' | 'Bound' | 'Computed' | 'Caller' | 'State' | 'Environment';
+  source: 'Configured' | 'Projected' | 'Inherited' | 'Local' | 'Exposed' | 'Bound' | 'Computed' | 'Caller' | 'State' | 'Environment' | 'Responsive';
   chain: string[];
   branch?: string;
   inherited?: Assignment;
@@ -183,6 +186,7 @@ export interface Node {
   interaction?: import('./interactions').Interaction;
   identity?: import('./identity').Identity;
   spatial?:import('./spatial').SpatialLayout;
+  mediaStyle?:Record<string,string>
   envVars?: { themes:import('../../../themeScopes').ThemeContext };
   presets?: Product['layoutPresets'];
   material?: ReturnType<typeof import('../../../materials').partMaterials>;
@@ -199,6 +203,7 @@ export interface Node {
   scope: string;
 }
 export interface Instance {
+  media?:Record<string,ReturnType<typeof import('./responsive').resolveResponsive>>
   environment?:Record<string,import('./environment').EnvironmentReading>
   identity?: import('./identity').Identity;
   rootThemes?:import('../../../themeScopes').ThemeContext;

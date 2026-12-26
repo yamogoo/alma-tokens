@@ -1,3 +1,4 @@
+import {effectiveMatrix,mediaInputs,mediaTarget,resolveResponsive} from './responsive'
 import {spatialIssues,isExpansion} from './spatial'
 import {environmentValue,environmentOwners,type EnvironmentFrame} from './environment'
 import {checkCommunication,scopeChannels,modelInputs,type Provided} from './communication';
@@ -496,13 +497,40 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     }
     const content = (s: Slot) => get(input.slots, s.id) ?? get(supplied, s.id);
     for (const s of d.slots) put('slot.' + s.id, (content(s)?.length ?? s.content?.length ?? 0) > 0, 'Caller', ['supplied/' + s.id]);
+    if(p.matrix||p.extends?.matrix){
+      const providers=effectiveMatrix(p).providers
+      for(const part of d.parts){
+        const target=path+'/'+part.id
+        const meta=mediaTarget(p,ctx,target)
+        const env=mediaInputs(ctx,input,target,meta?.ancestors,providers)
+        for(const [name,facet] of Object.entries(d.facets)){
+          const value=get(args,name)??get(input.state,name)??resolveAssignment(facet.initial)
+          if(value!==undefined)env[name]=value
+        }
+        const result=resolveResponsive(p,ctx,target,env)
+        for(const issue of result.issues)fail('RESPONSIVE',target,issue)
+        for(const key of result.unavailable)fail('MISSING_MEDIA_CONTEXT',target,key,'Provide the declared environment',[key],true)
+        if(result.issues.length)continue
+        ;(instance.media??={})[part.id]=result
+        for(const [axis,value] of Object.entries(result.props)){
+          if(!get(domains,address(part.id,axis)))continue
+          const winner=result.winners[axis]
+          const id=address(part.id,axis)
+          if(!get(d.bindings,id)&&!get(d.locks,id)){
+            put(id,value,'Responsive',[...winner.chain,winner.rule.id])
+            const facet=exposed(d,id)
+            if(facet)put(facet,value,'Responsive',[...winner.chain,winner.rule.id])
+          }
+        }
+      }
+    }
     function present(pid: string): boolean {
       if (Object.hasOwn(active, pid)) return active[pid];
       const part = parts.get(pid);
       const slot = parents.get(pid);
       if (!part) return false;
       const included = !slot || (slotActive(slot) && (content(slot) === undefined && (slot.content ?? slot.fallback).includes(pid)));
-      return active[pid] = !!(enabled && included && (!part.when || test(part.when, readActive)));
+      return active[pid] = !!(enabled && included && instance.media?.[pid]?.props.render!==false && (!part.when || test(part.when, readActive)));
     }
     function slotActive(slot: Slot) {
       return active['slot.' + slot.id] = present(slot.owner) && (!slot.when || test(slot.when, readActive));
@@ -583,7 +611,13 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       const props = item.props ?? {};
       const location = path + '/' + item.id;
       const hidden=!external&&parts.get(item.id)?.visibleWhen
-      const visibility=hidden&&!test(hidden,readActive)?{hidden:true}:{}
+      const adaptive=instance.media?.[item.id]
+      const visibility={...(hidden&&!test(hidden,readActive)||adaptive?.props.visible===false?{hidden:true}:{}),
+        ...adaptive&&Object.keys(adaptive.style).length&&{mediaStyle:adaptive.style}}
+      const layout=!external&&parts.get(item.id)?.spatial
+      const spatial=layout&&{...layout,...adaptive?.props.columns&&{columns:Number(adaptive.props.columns)},...adaptive&&{media:{...adaptive?.props.direction&&{direction:adaptive.props.direction as typeof layout.direction},
+        ...adaptive?.props.layoutType&&{type:adaptive.props.layoutType as typeof layout.type},
+        ...adaptive?.props.interaction&&{interaction:adaptive.props.interaction as typeof layout.interaction}}}}
       const interaction=resolveInteraction(d,item,ctx,external?undefined:get(input.interactions,item.id),fail,domains);
       if (external) {
         const start = issues.length;
@@ -639,7 +673,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       const selectionInherited = (incoming.material?.source === 'Inherited' || !incoming.material && props.material === undefined)
         && get(layer.defaults[item.component], 'material') === undefined;
       const material = partMaterials(ctx.surfaceMaterials ?? {}, ctx.catalog[item.component]?.name, effective, selectionInherited);
-      return visible ? [{ id: item.id, ...visibility, ...(!external&&parts.get(item.id)?.spatial&&{spatial:parts.get(item.id)?.spatial}), ...(Object.keys(models).length&&{models}), ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
+      return visible ? [{ id: item.id, ...visibility, ...(spatial&&{spatial}), ...(Object.keys(models).length&&{models}), ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
         ...(item.component === 'container' && p.layoutPresets ? { presets: p.layoutPresets } : {}),
         ...(material ? { material } : {}), slots: outlets,
         ...(item.label ? { label: item.label } : {}), ...(item.glyph ? { glyph: item.glyph } : {}),

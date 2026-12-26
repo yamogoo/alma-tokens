@@ -32,6 +32,8 @@ type SpatialPatch={
  defaultExpansion?:Expansion;interaction?:Participation;reserveSpace?:'none'|'collapsed'
 }
 export interface SpatialLayout extends SpatialPatch{
+ columns?:number
+ media?:SpatialPatch
  recipe:keyof typeof spatialPresets
  regions:Record<string,Region>
  responsive?:ResponsiveLayout<SpatialPatch>
@@ -99,7 +101,7 @@ export function isExpansion(d:Definition,key:string){
 }
 export function spatialPlan(layout:SpatialLayout,values:Values,env:LayoutEnvironment,threshold:(key:string)=>number,
  sizes:Record<string,number>={},preferred:Values={},override:SpatialPatch={}){
- const patch={...responsive(layout.responsive??{},env,threshold),...override}
+ const patch={...responsive(layout.responsive??{},env,threshold),...layout.media,...override}
  const config={type:spatialPresets[layout.recipe],direction:'inline',...layout,...patch}
  const regions:Record<string,Region&{effective:Expansion;mode:Participation;preferred:Expansion;reserved:boolean}>={}
  const active=new Set<string>()

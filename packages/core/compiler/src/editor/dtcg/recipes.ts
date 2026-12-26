@@ -5,6 +5,61 @@ import {COMPONENT_RECIPE_EXPORT_VERSION,type ComponentRecipeDocument,type Compon
 import type {ExportOptions,Registry,SourceToken} from './types';
 import {matchesFacets,selectedRecipe} from './facets';
 
+import type {Product,Context} from '../workbench/product/contracts/model'
+import {effectiveMatrix,emptyMatrix,responsiveRows,type ResponsiveMatrix} from '../workbench/product/contracts/responsive'
+
+export interface ResponsiveRecipe {
+ target:string
+ matrix:ResponsiveMatrix
+ inherited?:ResponsiveMatrix
+ dependencies:string[]
+}
+export function responsiveRecipes(product:Product,ctx:Context){
+ const result:Record<string,ResponsiveRecipe>={}
+ const source=effectiveMatrix(product)
+ for(const [id,entry] of Object.entries(ctx.catalog)){
+  if(!Object.hasOwn(source.targets,id)&&!Object.hasOwn(source.targets,'group/'+entry.group))continue
+  const resolved=responsiveRows(product,ctx,id)
+  if(resolved.issues.length)throw Error(resolved.issues.join(', '))
+  const inherited=emptyMatrix(),matrix=emptyMatrix()
+  function collect(input:ResponsiveMatrix|undefined,out:ResponsiveMatrix){
+   if(!input)return
+   for(const key of ['group/'+entry.group,id]){
+    if(Object.hasOwn(input.targets,key))out.targets[key]=input.targets[key]
+   }
+  }
+  collect(product.extends?.matrix,inherited)
+  collect(product.matrix,matrix)
+  const visit=(binding:ResponsiveMatrix['targets'][string])=>{
+   for(const key of binding.extends??[]){
+    if(Object.hasOwn(matrix.patterns,key))continue
+    matrix.patterns[key]=source.patterns[key]
+    visit(source.patterns[key])
+   }
+   for(const rule of binding.rules){
+    if(rule.above)matrix.thresholds[rule.above]=source.thresholds[rule.above]
+    if(rule.below)matrix.thresholds[rule.below]=source.thresholds[rule.below]
+   }
+  }
+  for(const binding of [...Object.values(inherited.targets),...Object.values(matrix.targets)])visit(binding)
+  result[entry.name]={target:id,matrix,...Object.keys(inherited.targets).length&&{inherited},dependencies:resolved.dependencies}
+ }
+ return result
+}
+
+function selectedResponsive(registry:Registry,recipes:ComponentRecipeRecord[],tokens:SourceToken[]){
+ if(!registry.responsive)return
+ const entries:Record<string,ResponsiveRecipe>={}
+ const available=new Set(tokens.filter(t=>t.type==='dimension').map(t=>t.metadata.id))
+ for(const recipe of recipes){
+  const row=registry.responsive[recipe.id]
+  if(!row)continue
+  for(const ref of row.dependencies)if(!available.has(ref))throw Error('Missing responsive dimension '+recipe.id+' · '+ref)
+  entries[recipe.id]=row
+ }
+ if(Object.keys(entries).length)return entries
+}
+
 export const COMPONENT_RECIPES_FILE='recipes/components.json';
 export const COMPONENT_RECIPES_EXTENSION='org.alma.component-recipes';
 
@@ -38,7 +93,8 @@ function overrideReferences(registry:Registry,recipes:ComponentRecipeRecord[]):s
 export function recipeDependencyIds(registry:Registry,options:ExportOptions,available:SourceToken[]):string[]{
  const eligible=available.filter(token=>matchesFacets(token,options.excludedFacets,true));
  const recipes=selectedRecipes(registry,options);
- const refs=recipes.flatMap(recipe=>Object.values(registryReferences(recipe,eligible)).flat());
+ const media=selectedResponsive(registry,recipes,available)
+ const refs=recipes.flatMap(recipe=>[...Object.values(registryReferences(recipe,eligible)).flat(),...media?.[recipe.id]?.dependencies??[]]);
  return [...new Set([...refs,...overrideReferences(registry,recipes)])];
 }
 
@@ -81,13 +137,15 @@ function materials(registry:Registry,recipes:ComponentRecipeRecord[]){
 export function publicComponentRecipes(registry:Registry,options:ExportOptions,tokens:SourceToken[],names:Map<string,string>):ComponentRecipeDocument|undefined {
  const recipes=projectedRecipes(registry,options,tokens,false);
  if(!recipes.length)return;
- const refs=recipes.flatMap(recipe=>Object.values(recipe.tokenRefs).flat());
+ const responsive=selectedResponsive(registry,recipes,tokens)
+ const refs=recipes.flatMap(recipe=>[...Object.values(recipe.tokenRefs).flat(),...responsive?.[recipe.id]?.dependencies??[]]);
  const ids=[...new Set([...refs,...overrideReferences(registry,recipes)])].sort();
- return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...(registry.surfaceContracts?{surfaceContracts:registry.surfaceContracts}:{}),...materials(registry,recipes),...overrides(registry,recipes),recipes,publicNames:Object.fromEntries(ids.map(id=>[id,names.get(id)!]))};
+ return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...(registry.surfaceContracts?{surfaceContracts:registry.surfaceContracts}:{}),...materials(registry,recipes),...overrides(registry,recipes),recipes,...responsive&&{responsive},publicNames:Object.fromEntries(ids.map(id=>[id,names.get(id)!]))};
 }
 
 /** Standalone recipe exports retain the canonical typography-row identities. */
 export function canonicalComponentRecipes(registry:Registry,options:ExportOptions,tokens:SourceToken[]):ComponentRecipeDocument {
  const recipes=projectedRecipes(registry,options,tokens,true);
- return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...(registry.surfaceContracts?{surfaceContracts:registry.surfaceContracts}:{}),...materials(registry,recipes),...overrides(registry,recipes),recipes,...(registry.backgrounds?{backgrounds:registry.backgrounds}:{})};
+ const responsive=selectedResponsive(registry,recipes,tokens)
+ return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...(registry.surfaceContracts?{surfaceContracts:registry.surfaceContracts}:{}),...materials(registry,recipes),...overrides(registry,recipes),recipes,...responsive&&{responsive},...(registry.backgrounds?{backgrounds:registry.backgrounds}:{})};
 }
