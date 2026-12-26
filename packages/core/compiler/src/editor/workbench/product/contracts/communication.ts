@@ -1,3 +1,4 @@
+import {environmentProvider,environmentDomain,type EnvironmentReference} from './environment'
 import {checkEvents} from './events'
 import {accepts,compatible,copy,get,validId,type Axis,type Binding,type Call,type Context,type Definition,type Domain,type Instance,type Value,type Values} from './model'
 import {mapValue} from './binding'
@@ -5,6 +6,7 @@ import {dependencies} from './rules'
 
 export type SharedValues=Record<string,Value|null>
 export interface Channel extends Domain {
+  environment?:EnvironmentReference
   name:string
   kind:'state'|'context'|'record'|'environment'|'responsive'
   key?:string
@@ -46,9 +48,18 @@ export function checkCommunication(d:Definition,ctx:Context,domains:Record<strin
   const names=new Set<string>()
   for(const [id,f] of Object.entries(c?.fields??{})){
     if(!validId(id)||!f.name?.trim()||names.has(f.name)||!['state','context','record','environment','responsive'].includes(f.kind)||
-      !Array.isArray(f.choices)||(!f.choices.length&&!f.scalar&&!f.range)||f.kind!=='state'&&!validId(f.key??id)||
+      !Array.isArray(f.choices)||(!f.choices.length&&!f.scalar&&!f.range)||f.kind!=='state'&&f.kind!=='environment'&&!validId(f.key??id)||
       (f.kind==='state'||f.initial!==undefined)&&!acceptsShared(f,f.initial))
       fail('INVALID_CHANNEL',id,'Invalid channel, domain or initial value','Choose a unique name and compatible initial value')
+    if(f.kind==='environment'){
+      const ref=f.environment,provider=environmentProvider(f.key??'',ref?.custom)
+      const selector=ref?.selector
+      if(!provider||!ref||!d.parts.some(p=>p.id===ref.consumer)||f.nullable||f.exposed||
+        selector!==undefined&&!(typeof selector==='object'&&selector&&validId(selector.ancestor)||['system','application','nearest'].includes(String(selector)))||
+        !compatible(environmentDomain(provider),f)||!compatible(f,environmentDomain(provider))||
+        f.range?.unit!==environmentDomain(provider).range?.unit)
+        fail('INVALID_ENVIRONMENT',id,'Choose a registered provider, compatible type and consumer')
+    }
     names.add(f.name)
   }
   for(const [key,source] of Object.entries(c?.provide??{}))
@@ -76,6 +87,7 @@ export function scopeChannels(d:Definition,path:string,input:Call,parents:Provid
   for(const key of Object.keys(input.shared??{}))if(get(fields,key)?.kind!=='state')
     fail('COMMUNICATION_SCOPE_VIOLATION',key,'Unknown state owner')
   for(const [id,f] of Object.entries(fields??{})){
+    if(f.kind==='environment')continue
     const key=f.key??id
     const name=channelId(id)
     const provided=f.kind==='context'?inherited.get(key):undefined

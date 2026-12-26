@@ -1,3 +1,4 @@
+import {environmentValue,environmentOwners,type EnvironmentFrame} from './environment'
 import {checkCommunication,scopeChannels,modelInputs,type Provided} from './communication';
 import {resolveInteraction,checkNativeNesting} from './interactions';
 import {availabilityIssues} from './availability';
@@ -261,6 +262,18 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
       fail('lock', key, 'Lock requires its own value or binding', 'Remove Expose or unlock');
   }
   checkCommunication(d,ctx,domains,fail);
+  for(const [id,f] of Object.entries(d.communication?.fields??{})){
+    if(f.kind!=='environment'||!f.environment||!f.key)continue
+    const route=ancestry(f.environment.consumer,parts,parents,'',()=>undefined)
+    const frame=environmentOwners(f.key,f.environment,route,ctx)[0]
+    if(frame&&/^env\.(parent|surface)\./.test(f.key)){
+      const axis=f.key.split('.')[2]
+      for(const key of new Set([axis,'material','intent','treatment','state','prominence'])){
+        const prop=address(frame.path,key)
+        if(get(domains,prop))edge('@'+id,prop)
+      }
+    }
+  }
   checkProjections(d, domains, fail, edge);
   const done = new Set<string>();
   function visit(id: string, route: string[]) {
@@ -275,6 +288,18 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
   }
   for (const id of edges.keys()) visit(id, []);
   return parents;
+}
+
+function ancestry(id:string,parts:Map<string,Part>,parents:Map<string,Slot>,prefix:string,read:(key:string)=>Value|undefined){
+  const frames:EnvironmentFrame[]=[]
+  const seen=new Set<string>()
+  for(let owner=parents.get(id)?.owner;owner&&!seen.has(owner);owner=parents.get(owner)?.owner){
+    seen.add(owner)
+    const part=parts.get(owner)
+    if(!part)break
+    frames.push({path:prefix+part.id,component:part.component,read:key=>read(address(part.id,key))})
+  }
+  return frames
 }
 
 export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, scopes?:ScopeInput): Instance {
@@ -338,7 +363,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
   }
   inspect(id, []);
   function run(key: string, path: string, input: Call, enabled: boolean, stack: string[], incoming: Record<string, Trace> = {},
-    supplied: Record<string, Node[]> = {}, parentThemes=scopes?.registry.root, provided:Provided=new Map()): Instance {
+    supplied: Record<string, Node[]> = {}, parentThemes=scopes?.registry.root, provided:Provided=new Map(), outer:EnvironmentFrame[]=[]): Instance {
     const values: Values = {}, traces: Record<string, Trace> = {}, active: Record<string, boolean> = {};
     const instance: Instance = { id: key, path, values, traces, active, roots: [], children: {}, issues: [] };
     const fail = report(path);
@@ -410,6 +435,34 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       if (!parts.has(name) || Object.keys(child).some(k => k !== 'state' && k !== 'shared' && k !== 'children'))
         fail('private', name, 'Only host state can cross a nested boundary', 'Use the published API');
     }
+    const frames=(pid:string)=>[...ancestry(pid,parts,parents,path+'/',read),...outer]
+    function consume(name:string){
+      const id=name.slice(1)
+      const f=get(d.communication?.fields,id)
+      if(f?.kind!=='environment'||!f.environment||!f.key||get(instance.environment,id))return
+      const part=parts.get(f.environment.consumer)
+      if(!part)return
+      const runtime=input.runtime
+      const snap=runtime?.snapshot
+      const result=environmentValue(f,ctx,path+'/'+part.id,frames(part.id),d.communication?.isolate?new Map():provided,
+        contextFor(part),scopes,runtime,input.environment)
+      if(!result)return
+      if(snap){
+        const row=get(snap.values,path+'/'+id)
+        if(snap.schemaVersion!==1||snap.revision!==p.base.revision||snap.scope!==stack[0]&&snap.scope!==path||
+          !row||row.key!==f.key||row.kind!==result.kind||!['resolved','fallback','unavailable'].includes(row.status)||
+          (row.status==='unavailable'?f.required||row.value!==undefined:!accepts(f,row.value))){
+          fail('INVALID_ENVIRONMENT_SNAPSHOT',id,'Missing or incompatible hydration value')
+          return
+        }
+        result.status=row.status;result.value=row.value;result.origin=row.origin
+        result.deferred=row.deferred;result.provider=row.provider
+      }
+      ;(instance.environment??={})[id]=result
+      if(result.status==='invalid'||result.status==='blocked')fail('ENVIRONMENT_'+result.status.toUpperCase(),id,'Unavailable or incompatible '+f.key,'Provide a compatible value or fallback')
+      else put(name,result.value,'Environment',[f.key,result.provider,result.origin])
+      return get(values,name)
+    }
     const channels=scopeChannels(d,path,input,provided,fail)
     if(input.record&&!input.record.key?.trim())fail('INVALID_RECORD',path,'Stable record key required')
     for(const [name,value] of Object.entries(channels.values))put(name,value,'State',channels.chains.get(name)!)
@@ -455,7 +508,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     }
     function read(name: string): Value | undefined {
       if (Object.hasOwn(values, name)) return values[name];
-      if(name.startsWith('@'))return
+      if(name.startsWith('@'))return consume(name)
       const f = get(d.facets, name);
       const projection = projected(name, routes, read);
       if (projection) {
@@ -544,8 +597,8 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
         }
         const state = get(input.children, item.id);
         const child = run(item.component, location, { props, slots: item.slots, state: state?.state, children: state?.children,shared:state?.shared,
-          record:input.record,environment:input.environment,responsive:input.responsive },
-          visible, [...stack, key], incoming, outlets, themes,providedValues);
+          record:input.record,runtime:input.runtime,environment:input.environment,responsive:input.responsive },
+          visible, [...stack, key], incoming, outlets, themes,providedValues,frames(item.id));
         instance.children[item.id] = child;
         return visible ? [{ id: item.id, ...visibility, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
           props: Object.fromEntries(Object.keys(publicAxes(apiOf(nested))).map(k => [k, child.values[k]])), slots: { default: child.roots } }] : [];
@@ -660,7 +713,7 @@ export function resolvePublic(product: Product, ctx: Context, id: string, call: 
     const def = get(layer.definitions, component);
     if (!def) return source;
     const api = componentApi(def, ctx);
-    const result: Call = source.interactions?{interactions:source.interactions}:{};
+    const result: Call = {interactions:source.interactions,environment:source.environment,runtime:source.runtime};
     for(const [key,value] of Object.entries(source.shared??{})){
       const field=get(def.communication?.fields,key)
       if(field?.kind==='state'&&field.exposed)(result.shared??={})[key]=value

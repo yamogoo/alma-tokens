@@ -292,3 +292,8 @@ Some described capabilities are still being implemented. Cross-platform compatib
 ---
 
 **One declarative core. Multiple platforms. Built for humans and AI agents.**
+### Contextual inputs
+
+Declare a read-only communication field with `kind: 'environment'`, a registry key such as `env.viewport.width`, a stable consumer part ID in `environment.consumer` and the domain returned by `environmentDomain(environmentRegistry[key])`. Bind the resulting `@fieldId` like any other typed source. Supply `initial` only for a deliberate fallback. Platform and Foundation are fixed by the build. Use `environmentManifest(product)` to inspect provider requirements.
+
+For SSR, pass a request-local `runtime` with phase `server` to `resolveComponent`. Transfer `environmentSnapshot(tree, product.base.revision)` with the framework payload. For JSON embedded in HTML use `serializeEnvironment`. Supply only transferable public preferences. Restore the same product and snapshot on the first client render. Activate measurement after hydration. Unknown backdrops require explicit bindings or review before making contrast claims.

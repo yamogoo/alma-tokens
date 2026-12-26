@@ -34,6 +34,7 @@ export interface CatalogEntry {
 }
 export type Catalog = Record<string, CatalogEntry>;
 export interface Context {
+  environment?:import('./environment').EnvironmentBuild
   capabilities?: import('@alma-tokens/core-tokens/product').ResolvedPlatformContext['capabilities'];
   surfaceMaterials?: import('@alma-tokens/tokens/materials').MaterialConfig;
   catalog: Catalog;
@@ -150,6 +151,7 @@ export interface Call {
   shared?:import('./communication').SharedValues;
   record?:{key:string;values:Values};
   environment?:Values;
+  runtime?:import('./environment').EnvironmentInput;
   responsive?:Values;
   interactions?: import('./interactions').InteractionOverrides;
   identity?: import('./identity').Identity;
@@ -168,7 +170,7 @@ export interface Diagnostic {
 }
 export interface Trace {
   value: Value;
-  source: 'Configured' | 'Projected' | 'Inherited' | 'Local' | 'Exposed' | 'Bound' | 'Computed' | 'Caller' | 'State';
+  source: 'Configured' | 'Projected' | 'Inherited' | 'Local' | 'Exposed' | 'Bound' | 'Computed' | 'Caller' | 'State' | 'Environment';
   chain: string[];
   branch?: string;
   inherited?: Assignment;
@@ -195,6 +197,7 @@ export interface Node {
   scope: string;
 }
 export interface Instance {
+  environment?:Record<string,import('./environment').EnvironmentReading>
   identity?: import('./identity').Identity;
   rootThemes?:import('../../../themeScopes').ThemeContext;
   scopeStyles?:import('../../../scopeColors').ScopeStyles;
