@@ -142,7 +142,7 @@ export function changeColorScale(config: ThemeBuilderConfig, steps: readonly num
  }
  for (const value of Object.values(themes.stateOverrides ?? {})) modes(value);
  for (const value of Object.values(themes.surfaceBases?.branches ?? {})) modes(value);
- for (const role of themes.extended.roles) for (const value of Object.values(role.values)) modes(value);
+ for (const role of themes.extended.roles) for (const value of Object.values(role.values)) if(value)modes(value);
  for (const value of Object.values(themes.modules.code.overrides ?? {})) modes(value);
  for (const appearance of Object.values(config.axes?.appearance ?? {})) {
   for (const [id,value] of Object.entries(appearance.colorOverrides)) appearance.colorOverrides[id] = reference(value);

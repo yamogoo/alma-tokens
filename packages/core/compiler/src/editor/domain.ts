@@ -447,12 +447,14 @@ export interface ExtendedSemanticRole {
   id: string;
   label: string;
   path: string;
-  channels: AppearanceChannel[];
+  channels: import('./namedChannels').ChannelKey[];
+  channelIds?:Record<string,string>;
+  channelEffects?:Record<string,EffectBindings>;
   effect?: EffectBindings;
   interactive: boolean;
   statePattern: "alma-default";
   values: Partial<
-    Record<ThemeApplicabilityChannel, { light: string; dark: string; lightOpacityRef?: string; darkOpacityRef?: string }>
+    Record<import('./namedChannels').ChannelKey, { light: string; dark: string; lightOpacityRef?: string; darkOpacityRef?: string }>
   >;
 }
 export interface ExtensionGroup {
@@ -1841,7 +1843,7 @@ export function canonicalThemeAliases(
   ];
 }
 export const normalizeExtendedRolePath = cleanRolePath;
-export function extendedRoleTokenPath(role: ExtendedSemanticRole, channel: AppearanceChannel, state?: InteractionState): string {
+export function extendedRoleTokenPath(role: ExtendedSemanticRole, channel: import('./namedChannels').ChannelKey, state?: InteractionState): string {
   const path = cleanRolePath(role.path);
   return role.interactive
     ? `${ALMA_EXTENDED_SURFACE_ROOT}/${path}/solid/${channel}${state ? `/${state}` : ''}`
@@ -1853,7 +1855,7 @@ export function extendedThemeAliases(extended: ThemeExtensions): SemanticAlias[]
     const path = cleanRolePath(role.path);
     if (!path || (role.interactive && path.split("/")[0] === "card")) continue;
     for (const channel of role.channels) {
-      if (channel === "effect") continue;
+      if (channel === "effect"||channel.startsWith("effect-")) continue;
       const values = role.values[channel] ?? {
           light: "neutral/500",
           dark: "neutral/500",
@@ -3161,6 +3163,15 @@ function resolveThemeModel(
           !customTone ||
           Boolean(configuredChannel(root, tone, treatment, channel.role)),
       );
+      if(customTone&&revision){
+        const prefix=root+'/'+tone+'/'+treatment+'/'
+        for(const alias of resolved){
+          if(!alias.id.startsWith(prefix))continue
+          const role=alias.id.slice(prefix.length)
+          if(/^(background|foreground|border)-[a-z0-9-]+$/.test(role))
+            channels.push({role,light:alias.light,dark:alias.dark})
+        }
+      }
       return channels.flatMap((channel) => {
         const amounts = root === ALMA_SURFACE_MODEL_ROOT
           ? {default:0,...effectiveSurfaceStateTones(statePattern,transparency,channel.role as SurfaceStateChannel,treatment as ColorTreatment)}
@@ -3168,7 +3179,7 @@ function resolveThemeModel(
         const inverse=!!revision && (tone.endsWith('-inverse')||inverseNames?.includes(tone))
         const pattern=revision?.generation?.patterns?.[inverse?'inverse':'default']
         const direction=pattern?.direction ?? (inverse?'reverse':'forward')
-        const stateValues = configuredStates.map(id => ({ id, amount: alphaStates ? 0 : stateShift(pattern,channel.role as SurfaceStateChannel,id,amounts[id]) }));
+        const stateValues = configuredStates.map(id => ({ id, amount: alphaStates ? 0 : stateShift(pattern,channel.role.split("-")[0] as SurfaceStateChannel,id,amounts[id]) }));
         const channelId = `${root}/${tone}/${treatment}/${channel.role}`,
           defaultOverride = stateOverrides[`${channelId}/default`],
           baseLight = defaultOverride?.light ?? channel.light ?? `${tone}/500`,
@@ -3195,6 +3206,10 @@ function resolveThemeModel(
               ? resolve(override.dark)
               : shift(baseDark, state.amount, "dark", state.id);
           const deriveMode=(mode:ThemeMode)=>{
+            if(customTone&&revision){
+              const ref=(state.id==='default'?defaultOverride:override)?.[mode]??configured?.[mode]
+              if(ref?.startsWith(ALMA_EXTENDED_ROOT+'/'))return {[mode]:ref}
+            }
             if(!baseColors&&root!==ALMA_SURFACE_MODEL_ROOT)return {};
             const binding=resolveBaseColor(baseColors,canonicalSemanticPath(id),mode),authored=stateOverrides[id];
             const key=binding&&aliasesById.get(binding.reference);
@@ -3260,6 +3275,15 @@ function resolveThemeModel(
       });
     },
   );
+  if(revision&&extended.length){
+    // State leaves only exist after projection. Resolve their colors through the same alias index.
+    for(const leaf of states)aliasesById.set(leaf.id,leaf)
+    for(const leaf of [...resolved,...states]){
+      for(const mode of ["light","dark"] as const){
+        if(leaf[mode].startsWith(ALMA_EXTENDED_ROOT+"/"))leaf[`${mode}Hex`]=colorFor(leaf[mode],mode)?.hex
+      }
+    }
+  }
   const exportedBase = resolved.filter(
     (alias) => !isInteractiveAliasId(alias.id),
   );

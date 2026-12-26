@@ -30,7 +30,7 @@ export function transferRoleOverrides(config: ThemeBuilderConfig, role: Extended
     const to=target&&extendedRoleTokenPath({...target,interactive:true},'effect',state);
     for(const t of config.settings?.interaction?.targets??[])transfer(t.overrides.cells,from,to);
   }
-  for(const channel of colorChannels) {
+  for(const channel of role.channels) {
     if(!role.channels.includes(channel))continue;
     for(const state of ALMA_INTERACTION_STATES) {
       const from=extendedRoleTokenPath({...role,interactive:true},channel,state);

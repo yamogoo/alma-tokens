@@ -1,3 +1,4 @@
+import {effectCollection} from '../metaEffects'
 import {semanticFields,validateThemeOverrides,validateThemeParity,type SemanticField} from '../themeParity'
 import {sourceAppearance} from '../gradientRegistry'
 import {validateBackgrounds} from '../backgroundLayers'
@@ -216,7 +217,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
         theme:tokens.map(t=>({id:appearancePath(t)})),colorRoles:colorsFor(appearance),
         components,themeGeometry,opacity:config.opacity,
         typography:appearance.id===previewAppearance?typography:generateTypography(resolveAxes(appearance.id).typography),
-        backgroundEffects:backgroundEffectTokens(appearance,config.themes.revision)
+        effects:effectCollection(config,colorsFor(appearance)),backgroundEffects:backgroundEffectTokens(appearance,config.themes.revision)
       }))
       const problems = checks.filter(
         (check) =>

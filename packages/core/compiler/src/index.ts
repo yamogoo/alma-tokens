@@ -1,3 +1,4 @@
+export * from './editor/namedChannels'
 export {typographyRoles,legacyTypographyBindings,type SemanticTypographyId} from '@alma-tokens/typography'
 export * from './editor/semanticReplacer'
 export * from './editor/intentPolicy'

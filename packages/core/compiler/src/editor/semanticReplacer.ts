@@ -139,6 +139,7 @@ export function reviewRoleChanges(input:RoleScope,operations:RoleChange[]):Repla
     for(const [key,value] of Object.entries(theme.values))theme.values[key]=ref(theme.id+'.'+key,value)
   }
   for(const custom of t.extended.roles)for(const value of Object.values(custom.values)){
+    if(!value)continue
     for(const mode of ['light','dark'] as const)value[mode]=ref(custom.id,value[mode])
   }
   for(const role of Object.values(t.default?.meta?.color??{})){

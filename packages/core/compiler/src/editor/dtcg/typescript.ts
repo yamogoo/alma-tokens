@@ -23,6 +23,7 @@ function serialize(prepared:ReturnType<typeof prepareRegistry>):string {
   `export const tokenValues = ${stableJson(values).trim()} as const;`,
   `export const tokenVariants = ${stableJson(variants).trim()} as const;`,
   `export const tokenAxes = ${stableJson(prepared.registry.axes).trim()} as const;`,
+  ...(prepared.registry.channels?[`export const channels = ${stableJson(prepared.registry.channels).trim()} as const;`]:[]),
   ...(prepared.registry.effects?[`export const effects = ${stableJson(prepared.registry.effects).trim()} as const;`]:[]),
   ...(prepared.registry.backgrounds?[`export const backgrounds = ${stableJson(prepared.registry.backgrounds).trim()} as const;`]:[]),
   ...(prepared.componentRecipes?.surfaceMaterials?[`export const surfaceMaterials = ${stableJson(prepared.componentRecipes.surfaceMaterials.config).trim()} as const;`]:[]),

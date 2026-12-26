@@ -1,3 +1,4 @@
+import {channelInventory} from './namedChannels'
 import { ALMA_INTERACTION_STATES,cardAppearanceSeeds } from './domain'
 import { moveScaleStep, resolveColorSteps } from './colorScales'
 import { patternStep } from './intentPolicy'
@@ -10,6 +11,7 @@ import {COLOR_TREATMENTS as treatments} from '@alma-tokens/tokens/recipe-facets'
 import {internalSlot} from './controlSlots'
 
 export function activeControlAliases(config:ThemeBuilderConfig,aliases:SemanticAlias[]) {
+  if(config.themes.revision||config.themes.extended?.roles.some(r=>r.channels.some(k=>k.includes('-'))))channelInventory(config)
   if(!config.themes.revision){
     if(config.themes.extended?.archetypes!==undefined)throw Error('Archetype extensions require Core 45')
     return aliases

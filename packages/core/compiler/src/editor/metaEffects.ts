@@ -51,7 +51,7 @@ export function hasAuthoredEffects(config: ThemeBuilderConfig) {
   return !!Object.keys(theme?.meta?.effects ?? {}).length ||
     !!Object.keys(theme?.surfaceEffects ?? {}).length ||
     Object.values(theme?.elevationEffects ?? {}).some(bindings=>Object.keys(bindings).length>0) ||
-    config.themes.extended.roles.some(role=>role.channels.includes('effect'));
+    config.themes.extended.roles.some(role=>role.channels.some(k=>k==='effect'||k.startsWith('effect-')));
 }
 
 export function effectCollection(config: ThemeBuilderConfig, colors?: readonly {name:string}[]) {
@@ -75,7 +75,7 @@ export function effectCollection(config: ThemeBuilderConfig, colors?: readonly {
   const add = (path: string, bindings: EffectBindings | undefined, state: InteractionState, fallback?: string) => {
     const read = (mode: ThemeMode) => {
       const scoped=cells?.[path]?.[mode];
-      const parent=cells?.[path.replace('/state/'+state+'/effect','/state/default/effect').replace('/effect/'+state,'/effect/default')]?.[mode];
+      const parent=cells?.[path.replace('/state/'+state+'/effect','/state/default/effect').replace(new RegExp('/(effect(?:-[a-z0-9-]+)?)/'+state+'$'),'/$1/default')]?.[mode];
       const base=parent==='inherit'?undefined:parent;
       const key=scoped&&scoped!=='inherit'?scoped:
        state!=='default'&&(scoped==='inherit'||bindings?.[state]?.[mode]===undefined)?base??effectReference(bindings,'default',mode,fallback):
@@ -102,9 +102,11 @@ export function effectCollection(config: ThemeBuilderConfig, colors?: readonly {
         path !== `${SURFACE_MODEL_ROOT}/intent/${intent}/treatment/${treatment}/prominence/${prominence}`) throw Error('Invalid Surface effect path ' + path);
     for (const state of ALMA_INTERACTION_STATES) add(path+'/state/'+state+'/effect',bindings,state);
   }
-  for (const role of config.themes.extended.roles) if (role.channels.includes('effect')) {
-    if (role.interactive) for (const state of ALMA_INTERACTION_STATES) add(extendedRoleTokenPath(role,'effect',state),role.effect,state);
-    else add(extendedRoleTokenPath(role,'effect'),role.effect,'default');
+  for (const role of config.themes.extended.roles) for(const key of role.channels){
+    if(key!=='effect'&&!key.startsWith('effect-'))continue
+    const value=key==='effect'?role.effect:role.channelEffects?.[key]
+    if (role.interactive) for (const state of ALMA_INTERACTION_STATES) add(extendedRoleTokenPath(role,key,state),value,state);
+    else add(extendedRoleTokenPath(role,key),value,'default');
   }
   return {version:1 as const, library, tokens};
 }

@@ -8621,13 +8621,43 @@
         "channels": {
           "type": "array",
           "items": {
-            "enum": [
-              "background",
-              "foreground",
-              "border",
-              "effect"
+            "anyOf": [
+              {
+                "const": "background"
+              },
+              {
+                "const": "foreground"
+              },
+              {
+                "const": "border"
+              },
+              {
+                "const": "effect"
+              },
+              {
+                "type": "string",
+                "pattern": "^background-.*$"
+              },
+              {
+                "type": "string",
+                "pattern": "^foreground-.*$"
+              },
+              {
+                "type": "string",
+                "pattern": "^border-.*$"
+              },
+              {
+                "type": "string",
+                "pattern": "^effect-.*$"
+              }
             ]
           }
+        },
+        "channelIds": {
+          "$ref": "#/$defs/model8"
+        },
+        "channelEffects": {
+          "$ref": "#/$defs/model216"
         },
         "effect": {
           "$ref": "#/$defs/model217"
@@ -8666,6 +8696,9 @@
           "$ref": "#/$defs/model335"
         },
         "border": {
+          "$ref": "#/$defs/model335"
+        },
+        "effect": {
           "$ref": "#/$defs/model335"
         }
       },

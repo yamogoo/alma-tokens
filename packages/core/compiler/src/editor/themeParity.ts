@@ -31,7 +31,7 @@ export function validateThemeParity(themes:ThemeSchema):ValidationIssue[]{
 type Rows=readonly {id:string}[]
 type Contract={
   theme:Rows;colorRoles:readonly {name:string}[];opacity:Rows;components:Rows;themeGeometry:Rows
-  typography:Rows;backgroundEffects:Rows
+  typography:Rows;backgroundEffects:Rows;effects?:{tokens:object}
 }
 export function semanticFields(document:Contract):SemanticField[]{
   const fields:SemanticField[]=[]
@@ -41,6 +41,7 @@ export function semanticFields(document:Contract):SemanticField[]{
   add(document.components,'dimension')
   add(document.themeGeometry,'dimension')
   add(document.backgroundEffects,'dimension')
+  for(const id of Object.keys(document.effects?.tokens??{}))fields.push({id,type:'effect'})
   for(const role of document.colorRoles)fields.push({id:'colors/roles/'+role.name,type:'color'})
   for(const row of document.typography)for(const [suffix,type] of [
     ['font-family','fontFamily'],['font-size','fontSize'],['line-height','lineHeight'],

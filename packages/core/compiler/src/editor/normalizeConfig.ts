@@ -1,3 +1,4 @@
+import {channelInventory} from './namedChannels'
 import {intentDefinitions} from './intentPolicy'
 import {migrateTypography} from './typographyMigration'
 import {gradientsOf,migrateGradients} from './gradientRegistry'
@@ -319,6 +320,7 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
    intentDefinitions(canonical,'controlSurface')
    intentDefinitions(canonical,'cardSurface')
  }
+ if(canonical.themes.revision)channelInventory(canonical)
  validateTokenBindings(canonical);
  return canonical;
 
