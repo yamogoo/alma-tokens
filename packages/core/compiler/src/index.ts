@@ -11,6 +11,7 @@ export { emptyProduct, definition, type Product, type Context } from './editor/w
 export { resolve as resolveComponent } from './editor/workbench/product/contracts/resolve'
 export { validate as validateComposition, pack, unpack } from './editor/workbench/product/contracts/document'
 export { productRules, productDelivery } from './editor/workbench/product/contracts/productRules'
+export { applyConfiguration, configurationRoles, fontFields, type ConfigurationPatch } from './editor/configuration'
 export { canvasCompositions, type CompositionSample } from './editor/engine/canvasCompositions'
 export { initialize, preset, carrier } from './editor/engine/project'
 export { editProject } from './editor/engine/edit'

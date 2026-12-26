@@ -183,12 +183,15 @@ pnpm storybook
 Build the compiler and its workspace dependencies with `pnpm --filter @alma-tokens/compiler... build`. Use the ESM entry in a Node process without Studio or a DOM.
 
 ```ts
-import { defaultConfig, normalizeEditorConfig,
+import { defaultConfig, normalizeEditorConfig, applyConfiguration,
   readRegistry, registryStylesheet } from '@alma-tokens/compiler'
 
 const core = normalizeEditorConfig(defaultConfig())
-const css = registryStylesheet(readRegistry(core), { prefix: 'alma' }, 'css')
+const effective = applyConfiguration(core, { typography: { baseSize: 18 } })
+const css = registryStylesheet(readRegistry(effective), { prefix: 'alma' }, 'css')
 ```
+
+`ThemeBuilderConfig` owns editable Core configuration. `ConfigurationPatch` stores explicit ProductDS settings for fonts, seed colors, role mappings, appearance, density, radius and extensions. Pass temporary preview settings as the third argument to `applyConfiguration`. Omit a field to inherit its value. The Vue theme API covers fonts, colors, roles and extensions. Apply Studio appearance, density and radius settings separately when compiling.
 
 Use dot paths such as `spacing.6` in the editor. The shared path utilities preserve existing slash identifiers in stored graphs. `tokenAccess('tokens', 'spacing.6')` produces `tokens.spacing["6"]`.
 
