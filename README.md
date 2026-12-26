@@ -231,6 +231,8 @@ Input keeps `primary` and `plain` as local presentation choices. Existing calls 
 
 In Studio, open **Themes** and expand **Semantic contracts** to review a migration, change intent generation or adjust the action background limit. **Semantic Replacer** previews role references and conflicts before applying a rename or removal. Resolve base and inverse references separately. Use version history to restore a prior revision after further edits.
 
+In UI Kit, browse by function, filter by capability or search by purpose or archetype. Open **Component contract** for the selected component’s anatomy, slots, inheritance and dependencies. `projectUIKit(catalog)` derives the same information from the effective catalog. A category change never changes an ID or enables new children.
+
 In Code Colors, choose the edit scope separately from the preview theme. The root has Light and Dark values. A nested syntax theme inherits one branch from its parent. Open a token to reset one value, or reset a role or the selected module scope. Reset removes local entries so future parent changes flow through. Preview theme and mode stay local to the panel.
 
 Core 45 custom roles can repeat a channel type. Use `changeChannel` with a lowercase name such as `inner` to create `border-inner`. The channel ID survives a rename or move. Use `changeCustomRole` for structural edits and provide dependent product bindings for review. The compiler checks reference cycles, names and export collisions before returning a new configuration. Collapsing or filtering a column only changes the editor view.

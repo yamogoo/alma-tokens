@@ -19,6 +19,7 @@ export interface Axis extends Domain {
   capability?: { id: string; property: string; value: Value };
   recipeLocked?: boolean; initial?: Assignment; display?: string }
 export interface CatalogEntry {
+  structure?: import('./uiKit').ComponentStructure;
   passesThemes?: boolean;
   themeDomains?: import('../../../themeScopes').Domain[];
   name: string;

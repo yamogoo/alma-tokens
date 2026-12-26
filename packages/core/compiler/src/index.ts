@@ -1,3 +1,4 @@
+export * from './editor/workbench/product/contracts/uiKit'
 export * from './editor/themeModules'
 export * from './editor/namedChannels'
 export {typographyRoles,legacyTypographyBindings,type SemanticTypographyId} from '@alma-tokens/typography'
