@@ -12,6 +12,2059 @@
     "Token lists are static references from component and shared styles. Dynamic tokens and inherited styles can add more.",
     "Composition rules are authored recommendations. Omitted rules do not imply arbitrary children."
   ],
+  "behavior": {
+    "providers": {
+      "@ark-ui/vue/accordion": {
+        "symbol": "Accordion",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Item",
+          "ItemContent",
+          "ItemContext",
+          "ItemIndicator",
+          "ItemTrigger",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "collapsible",
+          "defaultValue",
+          "disabled",
+          "id",
+          "ids",
+          "modelValue",
+          "multiple",
+          "orientation",
+          "lazyMount",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "focusChange",
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/toast": {
+        "symbol": "Toast",
+        "version": "5.39.3",
+        "parts": [
+          "ActionTrigger",
+          "CloseTrigger",
+          "Context",
+          "Description",
+          "Root",
+          "Title"
+        ],
+        "props": [
+          "asChild"
+        ],
+        "events": [],
+        "controlled": false,
+        "uncontrolled": false,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/dialog": {
+        "symbol": "Dialog",
+        "version": "5.39.3",
+        "parts": [
+          "Backdrop",
+          "CloseTrigger",
+          "Content",
+          "Context",
+          "Description",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Title",
+          "Trigger"
+        ],
+        "props": [
+          "aria-label",
+          "closeOnEscape",
+          "closeOnInteractOutside",
+          "defaultOpen",
+          "finalFocusEl",
+          "id",
+          "ids",
+          "initialFocusEl",
+          "modal",
+          "open",
+          "persistentElements",
+          "preventScroll",
+          "restoreFocus",
+          "role",
+          "trapFocus",
+          "triggerValue",
+          "defaultTriggerValue",
+          "lazyMount",
+          "unmountOnExit"
+        ],
+        "events": [
+          "escapeKeyDown",
+          "exitComplete",
+          "focusOutside",
+          "interactOutside",
+          "openChange",
+          "pointerDownOutside",
+          "requestDismiss",
+          "triggerValueChange",
+          "update:open",
+          "update:triggerValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": true,
+        "focus": [
+          "finalFocusEl",
+          "initialFocusEl",
+          "restoreFocus",
+          "trapFocus"
+        ]
+      },
+      "@ark-ui/vue/avatar": {
+        "symbol": "Avatar",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Fallback",
+          "Image",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "id",
+          "ids",
+          "asChild"
+        ],
+        "events": [
+          "statusChange"
+        ],
+        "controlled": false,
+        "uncontrolled": false,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/date-picker": {
+        "symbol": "DatePicker",
+        "version": "5.39.3",
+        "parts": [
+          "ClearTrigger",
+          "Content",
+          "Context",
+          "Control",
+          "Input",
+          "Label",
+          "MonthSelect",
+          "NextTrigger",
+          "Positioner",
+          "PresetTrigger",
+          "PrevTrigger",
+          "RangeText",
+          "Root",
+          "RootProvider",
+          "Table",
+          "TableBody",
+          "TableCell",
+          "TableCellTrigger",
+          "TableHead",
+          "TableHeader",
+          "TableRow",
+          "Trigger",
+          "ValueText",
+          "View",
+          "ViewControl",
+          "ViewTrigger",
+          "WeekNumberCell",
+          "WeekNumberHeaderCell",
+          "YearSelect"
+        ],
+        "props": [
+          "closeOnSelect",
+          "createCalendar",
+          "defaultFocusedValue",
+          "defaultOpen",
+          "defaultValue",
+          "defaultView",
+          "disabled",
+          "fixedWeeks",
+          "focusedValue",
+          "format",
+          "id",
+          "ids",
+          "isDateUnavailable",
+          "locale",
+          "max",
+          "maxSelectedDates",
+          "maxView",
+          "min",
+          "minView",
+          "modelValue",
+          "name",
+          "numOfMonths",
+          "open",
+          "openOnClick",
+          "outsideDaySelectable",
+          "parse",
+          "placeholder",
+          "positioning",
+          "readOnly",
+          "selectionMode",
+          "showWeekNumbers",
+          "startOfWeek",
+          "timeZone",
+          "translations",
+          "view",
+          "inline",
+          "invalid",
+          "required",
+          "lazyMount",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "exitComplete",
+          "focusChange",
+          "openChange",
+          "valueChange",
+          "viewChange",
+          "visibleRangeChange",
+          "update:modelValue",
+          "update:open",
+          "update:view",
+          "update:focusedValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": true,
+        "focus": [
+          "defaultFocusedValue",
+          "focusedValue"
+        ]
+      },
+      "@ark-ui/vue/carousel": {
+        "symbol": "Carousel",
+        "version": "5.39.3",
+        "parts": [
+          "AutoplayIndicator",
+          "AutoplayTrigger",
+          "Context",
+          "Control",
+          "Indicator",
+          "IndicatorGroup",
+          "Item",
+          "ItemGroup",
+          "NextTrigger",
+          "PrevTrigger",
+          "ProgressText",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "allowMouseDrag",
+          "autoplay",
+          "autoSize",
+          "defaultPage",
+          "id",
+          "ids",
+          "inViewThreshold",
+          "loop",
+          "orientation",
+          "padding",
+          "page",
+          "slideCount",
+          "slidesPerMove",
+          "slidesPerPage",
+          "snapType",
+          "spacing",
+          "translations",
+          "asChild"
+        ],
+        "events": [
+          "autoplayStatusChange",
+          "dragStatusChange",
+          "pageChange",
+          "update:page"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/checkbox": {
+        "symbol": "Checkbox",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "Group",
+          "GroupProvider",
+          "HiddenInput",
+          "Indicator",
+          "Label",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "checked",
+          "defaultChecked",
+          "disabled",
+          "form",
+          "id",
+          "ids",
+          "invalid",
+          "name",
+          "readOnly",
+          "required",
+          "value",
+          "asChild"
+        ],
+        "events": [
+          "checkedChange",
+          "update:checked"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/clipboard": {
+        "symbol": "Clipboard",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "Indicator",
+          "Input",
+          "Label",
+          "Root",
+          "RootProvider",
+          "Trigger",
+          "ValueText"
+        ],
+        "props": [
+          "translations",
+          "defaultValue",
+          "id",
+          "ids",
+          "modelValue",
+          "timeout",
+          "asChild"
+        ],
+        "events": [
+          "statusChange",
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/collapsible": {
+        "symbol": "Collapsible",
+        "version": "5.39.3",
+        "parts": [
+          "Content",
+          "Context",
+          "Indicator",
+          "Root",
+          "RootProvider",
+          "Trigger"
+        ],
+        "props": [
+          "collapsedHeight",
+          "collapsedWidth",
+          "defaultOpen",
+          "disabled",
+          "id",
+          "ids",
+          "lazyMount",
+          "open",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "exitComplete",
+          "openChange",
+          "update:open"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/popover": {
+        "symbol": "Popover",
+        "version": "5.39.3",
+        "parts": [
+          "Anchor",
+          "Arrow",
+          "ArrowTip",
+          "CloseTrigger",
+          "Content",
+          "Context",
+          "Description",
+          "Indicator",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Title",
+          "Trigger"
+        ],
+        "props": [
+          "autoFocus",
+          "closeOnEscape",
+          "closeOnInteractOutside",
+          "defaultOpen",
+          "finalFocusEl",
+          "id",
+          "ids",
+          "initialFocusEl",
+          "modal",
+          "open",
+          "persistentElements",
+          "portalled",
+          "positioning",
+          "restoreFocus",
+          "translations",
+          "triggerValue",
+          "defaultTriggerValue",
+          "lazyMount",
+          "unmountOnExit"
+        ],
+        "events": [
+          "escapeKeyDown",
+          "exitComplete",
+          "focusOutside",
+          "interactOutside",
+          "openChange",
+          "pointerDownOutside",
+          "requestDismiss",
+          "triggerValueChange",
+          "update:open",
+          "update:triggerValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": true,
+        "focus": [
+          "autoFocus",
+          "finalFocusEl",
+          "initialFocusEl",
+          "restoreFocus"
+        ]
+      },
+      "@ark-ui/vue/slider": {
+        "symbol": "Slider",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "DraggingIndicator",
+          "HiddenInput",
+          "Label",
+          "Marker",
+          "MarkerGroup",
+          "Range",
+          "Root",
+          "RootProvider",
+          "Thumb",
+          "Track",
+          "ValueText"
+        ],
+        "props": [
+          "aria-label",
+          "aria-labelledby",
+          "defaultValue",
+          "dir",
+          "disabled",
+          "form",
+          "getAriaValueText",
+          "getRootNode",
+          "id",
+          "ids",
+          "invalid",
+          "largeStep",
+          "max",
+          "min",
+          "minStepsBetweenThumbs",
+          "modelValue",
+          "name",
+          "orientation",
+          "origin",
+          "readOnly",
+          "step",
+          "thumbAlignment",
+          "thumbCollisionBehavior",
+          "thumbSize",
+          "asChild"
+        ],
+        "events": [
+          "focusChange",
+          "valueChange",
+          "valueChangeEnd",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/listbox": {
+        "symbol": "Listbox",
+        "version": "5.39.3",
+        "parts": [
+          "Content",
+          "Context",
+          "Empty",
+          "Input",
+          "Item",
+          "ItemContext",
+          "ItemGroup",
+          "ItemGroupLabel",
+          "ItemIndicator",
+          "ItemText",
+          "Label",
+          "Root",
+          "RootProvider",
+          "ValueText"
+        ],
+        "props": [
+          "collection",
+          "defaultHighlightedValue",
+          "defaultValue",
+          "deselectable",
+          "disabled",
+          "disallowSelectAll",
+          "highlightedValue",
+          "id",
+          "ids",
+          "loopFocus",
+          "modelValue",
+          "orientation",
+          "scrollToIndexFn",
+          "selectOnHighlight",
+          "selectionMode",
+          "typeahead",
+          "asChild"
+        ],
+        "events": [
+          "highlightChange",
+          "update:highlightedValue",
+          "select",
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": [
+          "loopFocus"
+        ]
+      },
+      "@ark-ui/vue/drawer": {
+        "symbol": "Drawer",
+        "version": "5.39.3",
+        "parts": [
+          "Backdrop",
+          "CloseTrigger",
+          "Content",
+          "Context",
+          "Description",
+          "Grabber",
+          "GrabberIndicator",
+          "Indent",
+          "IndentBackground",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Stack",
+          "SwipeArea",
+          "Title",
+          "Trigger"
+        ],
+        "props": [
+          "id",
+          "ids",
+          "trapFocus",
+          "preventScroll",
+          "modal",
+          "initialFocusEl",
+          "finalFocusEl",
+          "restoreFocus",
+          "role",
+          "open",
+          "defaultOpen",
+          "closeOnInteractOutside",
+          "closeOnEscape",
+          "snapPoints",
+          "swipeDirection",
+          "snapToSequentialPoints",
+          "swipeVelocityThreshold",
+          "closeThreshold",
+          "preventDragOnScroll",
+          "snapPoint",
+          "defaultSnapPoint",
+          "triggerValue",
+          "defaultTriggerValue",
+          "lazyMount",
+          "unmountOnExit"
+        ],
+        "events": [
+          "exitComplete",
+          "openChange",
+          "update:open",
+          "snapPointChange",
+          "update:snapPoint",
+          "triggerValueChange",
+          "update:triggerValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": true,
+        "focus": [
+          "trapFocus",
+          "initialFocusEl",
+          "finalFocusEl",
+          "restoreFocus"
+        ]
+      },
+      "@ark-ui/vue/field": {
+        "symbol": "Field",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "ErrorText",
+          "HelperText",
+          "Input",
+          "Item",
+          "Label",
+          "RequiredIndicator",
+          "Root",
+          "RootProvider",
+          "Select",
+          "Textarea"
+        ],
+        "props": [
+          "disabled",
+          "id",
+          "ids",
+          "invalid",
+          "readOnly",
+          "required",
+          "target",
+          "asChild"
+        ],
+        "events": [],
+        "controlled": false,
+        "uncontrolled": false,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/hover-card": {
+        "symbol": "HoverCard",
+        "version": "5.39.3",
+        "parts": [
+          "Arrow",
+          "ArrowTip",
+          "Content",
+          "Context",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Trigger"
+        ],
+        "props": [
+          "closeDelay",
+          "defaultOpen",
+          "disabled",
+          "id",
+          "ids",
+          "open",
+          "openDelay",
+          "positioning",
+          "triggerValue",
+          "defaultTriggerValue",
+          "lazyMount",
+          "unmountOnExit"
+        ],
+        "events": [
+          "exitComplete",
+          "focusOutside",
+          "interactOutside",
+          "openChange",
+          "pointerDownOutside",
+          "triggerValueChange",
+          "update:open",
+          "update:triggerValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": true,
+        "focus": []
+      },
+      "@ark-ui/vue/pin-input": {
+        "symbol": "PinInput",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "HiddenInput",
+          "Input",
+          "Label",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "autoFocus",
+          "autoSubmit",
+          "blurOnComplete",
+          "count",
+          "defaultValue",
+          "disabled",
+          "form",
+          "id",
+          "ids",
+          "invalid",
+          "mask",
+          "modelValue",
+          "name",
+          "otp",
+          "pattern",
+          "placeholder",
+          "readOnly",
+          "required",
+          "sanitizeValue",
+          "selectOnFocus",
+          "translations",
+          "type",
+          "asChild"
+        ],
+        "events": [
+          "valueChange",
+          "valueComplete",
+          "valueInvalid",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": false,
+        "focus": [
+          "autoFocus",
+          "selectOnFocus"
+        ]
+      },
+      "@ark-ui/vue/menu": {
+        "symbol": "Menu",
+        "version": "5.39.3",
+        "parts": [
+          "Arrow",
+          "ArrowTip",
+          "CheckboxItem",
+          "Content",
+          "Context",
+          "ContextTrigger",
+          "Indicator",
+          "Item",
+          "ItemContext",
+          "ItemGroup",
+          "ItemGroupLabel",
+          "ItemIndicator",
+          "ItemText",
+          "Positioner",
+          "RadioItem",
+          "RadioItemGroup",
+          "Root",
+          "RootProvider",
+          "Separator",
+          "Trigger",
+          "TriggerItem"
+        ],
+        "props": [
+          "anchorPoint",
+          "aria-label",
+          "closeOnSelect",
+          "composite",
+          "defaultHighlightedValue",
+          "defaultOpen",
+          "highlightedValue",
+          "id",
+          "ids",
+          "loopFocus",
+          "navigate",
+          "open",
+          "positioning",
+          "typeahead",
+          "triggerValue",
+          "defaultTriggerValue",
+          "lazyMount",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "escapeKeyDown",
+          "exitComplete",
+          "focusOutside",
+          "highlightChange",
+          "interactOutside",
+          "openChange",
+          "pointerDownOutside",
+          "requestDismiss",
+          "select",
+          "triggerValueChange",
+          "update:open",
+          "update:highlightedValue",
+          "update:triggerValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": true,
+        "focus": [
+          "loopFocus"
+        ]
+      },
+      "@ark-ui/vue/scroll-area": {
+        "symbol": "ScrollArea",
+        "version": "5.39.3",
+        "parts": [
+          "Content",
+          "Context",
+          "Corner",
+          "Root",
+          "RootProvider",
+          "Scrollbar",
+          "Thumb",
+          "Viewport"
+        ],
+        "props": [
+          "id",
+          "ids",
+          "asChild"
+        ],
+        "events": [],
+        "controlled": false,
+        "uncontrolled": false,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/navigation-menu": {
+        "symbol": "NavigationMenu",
+        "version": "5.39.3",
+        "parts": [
+          "Arrow",
+          "Content",
+          "Context",
+          "Indicator",
+          "Item",
+          "ItemIndicator",
+          "Link",
+          "List",
+          "Root",
+          "RootProvider",
+          "Trigger",
+          "Viewport",
+          "ViewportPositioner"
+        ],
+        "props": [
+          "closeDelay",
+          "defaultValue",
+          "disableClickTrigger",
+          "disableHoverTrigger",
+          "disablePointerLeaveClose",
+          "id",
+          "ids",
+          "openDelay",
+          "orientation",
+          "translations",
+          "value",
+          "lazyMount",
+          "unmountOnExit"
+        ],
+        "events": [
+          "valueChange",
+          "update:value"
+        ],
+        "controlled": false,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/number-input": {
+        "symbol": "NumberInput",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "DecrementTrigger",
+          "IncrementTrigger",
+          "Input",
+          "Label",
+          "Root",
+          "RootProvider",
+          "Scrubber",
+          "ValueText"
+        ],
+        "props": [
+          "allowMouseWheel",
+          "allowOverflow",
+          "clampValueOnBlur",
+          "defaultValue",
+          "disabled",
+          "focusInputOnChange",
+          "form",
+          "formatOptions",
+          "id",
+          "ids",
+          "inputMode",
+          "invalid",
+          "largeStep",
+          "locale",
+          "max",
+          "min",
+          "modelValue",
+          "name",
+          "pattern",
+          "readOnly",
+          "required",
+          "smallStep",
+          "spinOnPress",
+          "step",
+          "translations",
+          "asChild"
+        ],
+        "events": [
+          "focusChange",
+          "valueChange",
+          "valueInvalid",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": false,
+        "focus": [
+          "focusInputOnChange"
+        ]
+      },
+      "@ark-ui/vue/pagination": {
+        "symbol": "Pagination",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Ellipsis",
+          "FirstTrigger",
+          "Item",
+          "LastTrigger",
+          "NextTrigger",
+          "PrevTrigger",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "count",
+          "defaultPage",
+          "defaultPageSize",
+          "id",
+          "ids",
+          "page",
+          "pageSize",
+          "siblingCount",
+          "translations",
+          "type",
+          "getPageUrl",
+          "asChild"
+        ],
+        "events": [
+          "pageChange",
+          "pageSizeChange",
+          "update:page",
+          "update:pageSize"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/password-input": {
+        "symbol": "PasswordInput",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "Indicator",
+          "Input",
+          "Label",
+          "Root",
+          "RootProvider",
+          "VisibilityTrigger"
+        ],
+        "props": [
+          "autoComplete",
+          "defaultVisible",
+          "disabled",
+          "id",
+          "ids",
+          "ignorePasswordManagers",
+          "invalid",
+          "name",
+          "readOnly",
+          "required",
+          "translations",
+          "visible",
+          "asChild"
+        ],
+        "events": [
+          "visibilityChange",
+          "update:visible"
+        ],
+        "controlled": false,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/progress": {
+        "symbol": "Progress",
+        "version": "5.39.3",
+        "parts": [
+          "Circle",
+          "CircleRange",
+          "CircleTrack",
+          "Context",
+          "Label",
+          "Range",
+          "Root",
+          "RootProvider",
+          "Track",
+          "ValueText",
+          "View"
+        ],
+        "props": [
+          "defaultValue",
+          "formatOptions",
+          "id",
+          "ids",
+          "locale",
+          "max",
+          "min",
+          "modelValue",
+          "orientation",
+          "translations",
+          "asChild"
+        ],
+        "events": [
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/radio-group": {
+        "symbol": "RadioGroup",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Indicator",
+          "Item",
+          "ItemContext",
+          "ItemControl",
+          "ItemHiddenInput",
+          "ItemText",
+          "Label",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "defaultValue",
+          "disabled",
+          "form",
+          "id",
+          "ids",
+          "invalid",
+          "modelValue",
+          "name",
+          "orientation",
+          "readOnly",
+          "required",
+          "asChild"
+        ],
+        "events": [
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/combobox": {
+        "symbol": "Combobox",
+        "version": "5.39.3",
+        "parts": [
+          "ClearTrigger",
+          "Content",
+          "Context",
+          "Control",
+          "Empty",
+          "Input",
+          "Item",
+          "ItemContext",
+          "ItemGroup",
+          "ItemGroupLabel",
+          "ItemIndicator",
+          "ItemText",
+          "Label",
+          "List",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Trigger"
+        ],
+        "props": [
+          "allowCustomValue",
+          "alwaysSubmitOnEnter",
+          "autoFocus",
+          "closeOnSelect",
+          "collection",
+          "composite",
+          "defaultHighlightedValue",
+          "defaultInputValue",
+          "defaultOpen",
+          "defaultValue",
+          "disableLayer",
+          "disabled",
+          "form",
+          "highlightedValue",
+          "id",
+          "ids",
+          "inputBehavior",
+          "inputValue",
+          "invalid",
+          "loopFocus",
+          "modelValue",
+          "multiple",
+          "name",
+          "navigate",
+          "open",
+          "openOnChange",
+          "openOnClick",
+          "openOnKeyPress",
+          "placeholder",
+          "positioning",
+          "readOnly",
+          "required",
+          "scrollToIndexFn",
+          "selectionBehavior",
+          "translations",
+          "lazyMount",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "exitComplete",
+          "focusOutside",
+          "highlightChange",
+          "inputValueChange",
+          "interactOutside",
+          "openChange",
+          "pointerDownOutside",
+          "valueChange",
+          "select",
+          "update:modelValue",
+          "update:highlightedValue",
+          "update:inputValue",
+          "update:open"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": true,
+        "focus": [
+          "autoFocus",
+          "loopFocus"
+        ]
+      },
+      "@ark-ui/vue/select": {
+        "symbol": "Select",
+        "version": "5.39.3",
+        "parts": [
+          "ClearTrigger",
+          "Content",
+          "Context",
+          "Control",
+          "HiddenSelect",
+          "Indicator",
+          "Item",
+          "ItemContext",
+          "ItemGroup",
+          "ItemGroupLabel",
+          "ItemIndicator",
+          "ItemText",
+          "Label",
+          "List",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Trigger",
+          "ValueText"
+        ],
+        "props": [
+          "autoComplete",
+          "closeOnSelect",
+          "collection",
+          "composite",
+          "defaultHighlightedValue",
+          "defaultOpen",
+          "defaultValue",
+          "deselectable",
+          "disabled",
+          "form",
+          "highlightedValue",
+          "id",
+          "ids",
+          "invalid",
+          "loopFocus",
+          "modelValue",
+          "multiple",
+          "name",
+          "open",
+          "positioning",
+          "readOnly",
+          "required",
+          "scrollToIndexFn",
+          "translations",
+          "lazyMount",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "exitComplete",
+          "focusOutside",
+          "highlightChange",
+          "interactOutside",
+          "openChange",
+          "pointerDownOutside",
+          "select",
+          "valueChange",
+          "update:modelValue",
+          "update:open",
+          "update:highlightedValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": true,
+        "focus": [
+          "loopFocus"
+        ]
+      },
+      "@ark-ui/vue/switch": {
+        "symbol": "Switch",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Control",
+          "HiddenInput",
+          "Label",
+          "Root",
+          "RootProvider",
+          "Thumb"
+        ],
+        "props": [
+          "checked",
+          "defaultChecked",
+          "disabled",
+          "form",
+          "id",
+          "ids",
+          "invalid",
+          "label",
+          "name",
+          "readOnly",
+          "required",
+          "value",
+          "asChild"
+        ],
+        "events": [
+          "checkedChange",
+          "update:checked"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": true,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/tabs": {
+        "symbol": "Tabs",
+        "version": "5.39.3",
+        "parts": [
+          "Content",
+          "Context",
+          "Indicator",
+          "List",
+          "Root",
+          "RootProvider",
+          "Trigger"
+        ],
+        "props": [
+          "activationMode",
+          "composite",
+          "defaultValue",
+          "deselectable",
+          "id",
+          "ids",
+          "loopFocus",
+          "modelValue",
+          "navigate",
+          "orientation",
+          "translations",
+          "lazyMount",
+          "unmountOnExit",
+          "asChild"
+        ],
+        "events": [
+          "focusChange",
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": false,
+        "portal": false,
+        "focus": [
+          "loopFocus"
+        ]
+      },
+      "@ark-ui/vue/toggle": {
+        "symbol": "Toggle",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Indicator",
+          "Root"
+        ],
+        "props": [
+          "defaultPressed",
+          "disabled",
+          "pressed",
+          "asChild"
+        ],
+        "events": [
+          "pressedChange",
+          "update:pressed"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": []
+      },
+      "@ark-ui/vue/toggle-group": {
+        "symbol": "ToggleGroup",
+        "version": "5.39.3",
+        "parts": [
+          "Context",
+          "Item",
+          "Root",
+          "RootProvider"
+        ],
+        "props": [
+          "defaultValue",
+          "deselectable",
+          "disabled",
+          "id",
+          "ids",
+          "loopFocus",
+          "modelValue",
+          "multiple",
+          "orientation",
+          "rovingFocus",
+          "asChild"
+        ],
+        "events": [
+          "valueChange",
+          "update:modelValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": false,
+        "focus": [
+          "loopFocus",
+          "rovingFocus"
+        ]
+      },
+      "@ark-ui/vue/tooltip": {
+        "symbol": "Tooltip",
+        "version": "5.39.3",
+        "parts": [
+          "Arrow",
+          "ArrowTip",
+          "Content",
+          "Context",
+          "Positioner",
+          "Root",
+          "RootProvider",
+          "Trigger"
+        ],
+        "props": [
+          "aria-label",
+          "closeDelay",
+          "closeOnClick",
+          "closeOnEscape",
+          "closeOnPointerDown",
+          "closeOnScroll",
+          "defaultOpen",
+          "disabled",
+          "id",
+          "ids",
+          "interactive",
+          "open",
+          "openDelay",
+          "positioning",
+          "triggerValue",
+          "defaultTriggerValue",
+          "lazyMount",
+          "unmountOnExit"
+        ],
+        "events": [
+          "exitComplete",
+          "openChange",
+          "triggerValueChange",
+          "update:open",
+          "update:triggerValue"
+        ],
+        "controlled": true,
+        "uncontrolled": true,
+        "form": false,
+        "disabled": true,
+        "portal": true,
+        "focus": []
+      }
+    },
+    "consumers": {
+      "Accordion": [
+        {
+          "path": "@ark-ui/vue/accordion",
+          "used": [
+            "Root"
+          ],
+          "hooks": []
+        }
+      ],
+      "AccordionContent": [
+        {
+          "path": "@ark-ui/vue/accordion",
+          "used": [
+            "ItemContent"
+          ],
+          "hooks": []
+        }
+      ],
+      "AccordionItem": [
+        {
+          "path": "@ark-ui/vue/accordion",
+          "used": [
+            "Item"
+          ],
+          "hooks": [
+            "useAccordionContext"
+          ]
+        }
+      ],
+      "AccordionTrigger": [
+        {
+          "path": "@ark-ui/vue/accordion",
+          "used": [
+            "ItemTrigger",
+            "ItemIndicator"
+          ],
+          "hooks": []
+        }
+      ],
+      "ActionMessage": [
+        {
+          "path": "@ark-ui/vue/toast",
+          "used": [],
+          "hooks": [
+            "useToastContext"
+          ]
+        }
+      ],
+      "ActionMessageProvider": [
+        {
+          "path": "@ark-ui/vue/toast",
+          "used": [],
+          "hooks": [
+            "createToaster"
+          ]
+        }
+      ],
+      "ActionSheet": [
+        {
+          "path": "@ark-ui/vue/dialog",
+          "used": [
+            "Root",
+            "Positioner",
+            "Content",
+            "Title",
+            "CloseTrigger"
+          ],
+          "hooks": []
+        }
+      ],
+      "Avatar": [
+        {
+          "path": "@ark-ui/vue/avatar",
+          "used": [
+            "Root",
+            "Fallback",
+            "Image"
+          ],
+          "hooks": []
+        }
+      ],
+      "Calendar": [
+        {
+          "path": "@ark-ui/vue/date-picker",
+          "used": [
+            "Root"
+          ],
+          "hooks": []
+        }
+      ],
+      "Carousel": [
+        {
+          "path": "@ark-ui/vue/carousel",
+          "used": [],
+          "hooks": [
+            "useCarousel"
+          ]
+        }
+      ],
+      "Checkbox": [
+        {
+          "path": "@ark-ui/vue/checkbox",
+          "used": [],
+          "hooks": [
+            "useCheckbox"
+          ]
+        }
+      ],
+      "Code": [
+        {
+          "path": "@ark-ui/vue/clipboard",
+          "used": [
+            "Root",
+            "Context",
+            "Trigger"
+          ],
+          "hooks": []
+        }
+      ],
+      "Collapsible": [
+        {
+          "path": "@ark-ui/vue/collapsible",
+          "used": [
+            "Root",
+            "Trigger",
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "ColorPicker": [
+        {
+          "path": "@ark-ui/vue/popover",
+          "used": [
+            "Root",
+            "Trigger",
+            "Positioner",
+            "Content",
+            "Title",
+            "CloseTrigger"
+          ],
+          "hooks": []
+        }
+      ],
+      "ColorPickerSlider": [
+        {
+          "path": "@ark-ui/vue/slider",
+          "used": [],
+          "hooks": [
+            "useSlider"
+          ]
+        }
+      ],
+      "Command": [
+        {
+          "path": "@ark-ui/vue/listbox",
+          "used": [],
+          "hooks": [
+            "createListCollection",
+            "useListbox"
+          ]
+        }
+      ],
+      "DatePicker": [
+        {
+          "path": "@ark-ui/vue/date-picker",
+          "used": [
+            "Root",
+            "Control",
+            "Trigger",
+            "ValueText",
+            "Positioner",
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "Dialog": [
+        {
+          "path": "@ark-ui/vue/dialog",
+          "used": [
+            "Root",
+            "Trigger",
+            "Backdrop",
+            "Positioner",
+            "Content",
+            "Title",
+            "Description",
+            "CloseTrigger"
+          ],
+          "hooks": []
+        }
+      ],
+      "Drawer": [
+        {
+          "path": "@ark-ui/vue/drawer",
+          "used": [
+            "Root",
+            "Trigger",
+            "Backdrop",
+            "Positioner",
+            "Content",
+            "Grabber",
+            "GrabberIndicator",
+            "Title",
+            "Description",
+            "CloseTrigger"
+          ],
+          "hooks": []
+        }
+      ],
+      "Field": [
+        {
+          "path": "@ark-ui/vue/field",
+          "used": [],
+          "hooks": [
+            "useField"
+          ]
+        }
+      ],
+      "HoverCard": [
+        {
+          "path": "@ark-ui/vue/hover-card",
+          "used": [
+            "Root",
+            "Trigger",
+            "Positioner",
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "Input": [
+        {
+          "path": "@ark-ui/vue/field",
+          "used": [
+            "Input"
+          ],
+          "hooks": []
+        }
+      ],
+      "InputOTP": [
+        {
+          "path": "@ark-ui/vue/pin-input",
+          "used": [
+            "Root",
+            "Label",
+            "Control",
+            "Input",
+            "HiddenInput"
+          ],
+          "hooks": []
+        }
+      ],
+      "Menu": [
+        {
+          "path": "@ark-ui/vue/menu",
+          "used": [
+            "Root",
+            "ContextTrigger",
+            "Trigger",
+            "Positioner",
+            "Content",
+            "ItemGroup",
+            "ItemGroupLabel",
+            "Separator",
+            "Item"
+          ],
+          "hooks": []
+        }
+      ],
+      "MessageScroller": [
+        {
+          "path": "@ark-ui/vue/scroll-area",
+          "used": [],
+          "hooks": [
+            "useScrollArea"
+          ]
+        }
+      ],
+      "NativeSelect": [
+        {
+          "path": "@ark-ui/vue/field",
+          "used": [
+            "Select"
+          ],
+          "hooks": []
+        }
+      ],
+      "NavigationMenu": [
+        {
+          "path": "@ark-ui/vue/navigation-menu",
+          "used": [
+            "Root",
+            "List",
+            "Item",
+            "Trigger",
+            "Content",
+            "Link",
+            "ViewportPositioner",
+            "Viewport"
+          ],
+          "hooks": []
+        }
+      ],
+      "NotificationSheet": [
+        {
+          "path": "@ark-ui/vue/dialog",
+          "used": [
+            "Root",
+            "Backdrop",
+            "Positioner",
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "NumberInput": [
+        {
+          "path": "@ark-ui/vue/number-input",
+          "used": [],
+          "hooks": [
+            "useNumberInput"
+          ]
+        }
+      ],
+      "Pagination": [
+        {
+          "path": "@ark-ui/vue/pagination",
+          "used": [],
+          "hooks": [
+            "usePagination"
+          ]
+        }
+      ],
+      "PasswordInput": [
+        {
+          "path": "@ark-ui/vue/password-input",
+          "used": [],
+          "hooks": [
+            "usePasswordInput"
+          ]
+        }
+      ],
+      "Popover": [
+        {
+          "path": "@ark-ui/vue/popover",
+          "used": [
+            "Root",
+            "Trigger",
+            "Positioner",
+            "Content",
+            "Title",
+            "Description"
+          ],
+          "hooks": []
+        }
+      ],
+      "ProgressBar": [
+        {
+          "path": "@ark-ui/vue/progress",
+          "used": [],
+          "hooks": [
+            "useProgress"
+          ]
+        }
+      ],
+      "RadioButton": [
+        {
+          "path": "@ark-ui/vue/radio-group",
+          "used": [
+            "Item",
+            "ItemHiddenInput",
+            "ItemControl",
+            "ItemText"
+          ],
+          "hooks": [
+            "useRadioGroupContext"
+          ]
+        }
+      ],
+      "RadioGroup": [
+        {
+          "path": "@ark-ui/vue/radio-group",
+          "used": [
+            "Root",
+            "Label"
+          ],
+          "hooks": []
+        }
+      ],
+      "ScrollView": [
+        {
+          "path": "@ark-ui/vue/scroll-area",
+          "used": [],
+          "hooks": [
+            "useScrollArea"
+          ]
+        }
+      ],
+      "SegmentedControl": [
+        {
+          "path": "@ark-ui/vue/radio-group",
+          "used": [
+            "Root",
+            "Item",
+            "ItemHiddenInput",
+            "ItemText"
+          ],
+          "hooks": []
+        }
+      ],
+      "Select": [
+        {
+          "path": "@ark-ui/vue/combobox",
+          "used": [
+            "Root",
+            "Label",
+            "Control",
+            "Input",
+            "Trigger",
+            "Positioner",
+            "Content"
+          ],
+          "hooks": [
+            "createListCollection"
+          ]
+        },
+        {
+          "path": "@ark-ui/vue/select",
+          "used": [
+            "Root",
+            "Label",
+            "Control",
+            "Trigger",
+            "ValueText",
+            "Indicator",
+            "Positioner",
+            "Content",
+            "Item",
+            "ItemText",
+            "ItemIndicator",
+            "HiddenSelect"
+          ],
+          "hooks": [
+            "createListCollection"
+          ]
+        }
+      ],
+      "Slider": [
+        {
+          "path": "@ark-ui/vue/slider",
+          "used": [],
+          "hooks": [
+            "useSlider"
+          ]
+        }
+      ],
+      "Switch": [
+        {
+          "path": "@ark-ui/vue/switch",
+          "used": [
+            "Root",
+            "Control",
+            "Thumb",
+            "Label",
+            "HiddenInput"
+          ],
+          "hooks": []
+        }
+      ],
+      "Tab": [
+        {
+          "path": "@ark-ui/vue/tabs",
+          "used": [
+            "Trigger"
+          ],
+          "hooks": []
+        }
+      ],
+      "Tabs": [
+        {
+          "path": "@ark-ui/vue/tabs",
+          "used": [
+            "Root",
+            "List",
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "Textarea": [
+        {
+          "path": "@ark-ui/vue/field",
+          "used": [
+            "Textarea"
+          ],
+          "hooks": []
+        }
+      ],
+      "Toggle": [
+        {
+          "path": "@ark-ui/vue/toggle",
+          "used": [
+            "Root"
+          ],
+          "hooks": []
+        }
+      ],
+      "ToggleGroup": [
+        {
+          "path": "@ark-ui/vue/toggle-group",
+          "used": [
+            "Root",
+            "Item"
+          ],
+          "hooks": []
+        }
+      ],
+      "Tooltip": [
+        {
+          "path": "@ark-ui/vue/tooltip",
+          "used": [
+            "Root",
+            "Trigger",
+            "Positioner",
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "TraceCollapsible": [
+        {
+          "path": "@ark-ui/vue/collapsible",
+          "used": [
+            "Root"
+          ],
+          "hooks": []
+        }
+      ],
+      "TraceCollapsibleContent": [
+        {
+          "path": "@ark-ui/vue/collapsible",
+          "used": [
+            "Content"
+          ],
+          "hooks": []
+        }
+      ],
+      "TraceCollapsibleTrigger": [
+        {
+          "path": "@ark-ui/vue/collapsible",
+          "used": [
+            "Trigger"
+          ],
+          "hooks": []
+        }
+      ]
+    }
+  },
   "materialContract": {
     "version": 1,
     "parts": {

@@ -7,7 +7,13 @@
     "name": { "type": "string" },
     "kitOwner": { "$ref": "#/definitions/id" },
     "inheritedApi": { "$ref": "#/definitions/id" },
-    "parts": { "type": "array", "items": { "type": "object", "required": ["id","component","name"] } },
+    "parts": { "type": "array", "items": { "type": "object", "required": ["id","component","name"],
+      "properties": { "identity": { "type": "object", "additionalProperties": false, "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "addressable": { "type":"boolean" },
+        "screenId": { "type":"string", "pattern":"^[a-zA-Z][a-zA-Z0-9_-]*([.][a-zA-Z][a-zA-Z0-9_-]*)*$" },
+        "references": { "type":"object", "propertyNames":{"enum":["labelledBy","describedBy","controls"]}, "additionalProperties":{"$ref":"#/definitions/id"} }
+      } } } } },
     "slots": { "type": "array" },
     "events": { "type": "object" },
     "bindings": { "type": "object" },

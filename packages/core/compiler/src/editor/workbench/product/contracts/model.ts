@@ -87,6 +87,7 @@ export interface Slot {
   content?: string[];
 }
 export interface Item {
+  identity?: import('./identity').Identity;
   id: string;
   component: string;
   label?: string;
@@ -137,6 +138,7 @@ export interface Product extends Layer {
   extends?: Layer & { id: string; revision: string };
 }
 export interface Call {
+  identity?: import('./identity').Identity;
   props?: Values;
   state?: Values;
   slots?: Record<string, Item[]>;
@@ -159,6 +161,7 @@ export interface Trace {
   inheritedFrom?: string[];
 }
 export interface Node {
+  identity?: import('./identity').Identity;
   envVars?: { themes:import('../../../themeScopes').ThemeContext };
   presets?: Product['layoutPresets'];
   material?: ReturnType<typeof import('../../../materials').partMaterials>;
@@ -175,6 +178,7 @@ export interface Node {
   scope: string;
 }
 export interface Instance {
+  identity?: import('./identity').Identity;
   rootThemes?:import('../../../themeScopes').ThemeContext;
   scopeStyles?:import('../../../scopeColors').ScopeStyles;
   id: string;

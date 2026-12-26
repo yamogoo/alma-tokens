@@ -55,6 +55,7 @@ export function typescriptType(type: PublicType): string {
   return type.kind;
 }
 
+import {identityProperties} from './identity'
 export function publicContract(p: Product, ctx: Context, id: string) {
   const layer = mergeLayer(p);
   const d = layer.definitions[id];
@@ -70,14 +71,15 @@ export function publicContract(p: Product, ctx: Context, id: string) {
       kind: routes.length ? 'Projected' : f.target ? 'Exposed' : 'Input', routes };
   });
   const members = d.kitOwner ? ctx.catalog[d.kitOwner]?.members : undefined;
-  return { version: 1, members, id, name: d.name, inheritedApi: d.inheritedApi, properties, projections,
+  return { version: 1, identity:identityProperties(d.kitOwner??''), members, id, name: d.name, inheritedApi: d.inheritedApi, properties, projections,
     bindings: d.bindings, locks: d.locks, rules: d.variantOverrides, events: d.events,
     slots: d.slots.filter(slot => slot.name), facets: api.facets, parts: d.parts,
     defaults: defaults.values, issues: defaults.issues };
 }
 export type PublicContract = ReturnType<typeof publicContract>;
 export function declaration(api: PublicContract, name = 'Props') {
-  return 'export interface ' + name + ' {\n' + api.properties.map(field =>
+  const identity=Object.keys(api.identity).filter(key=>!api.properties.some(p=>p.name===key))
+  return 'export interface ' + name + ' {\n' + identity.map(key=>'  '+key+'?: string;\n').join('') + api.properties.map(field =>
     '  ' + JSON.stringify(field.name) + (field.required ? '' : '?') + ': ' + typescriptType(field.type) + ';').join('\n') + '\n}';
 }
 

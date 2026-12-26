@@ -233,6 +233,10 @@ In Studio, open **Themes** and expand **Semantic contracts** to review a migrati
 
 In UI Kit, browse by function, filter by capability or search by purpose or archetype. Open **Component contract** for the selected component’s anatomy, slots, inheritance and dependencies. `projectUIKit(catalog)` derives the same information from the effective catalog. A category change never changes an ID or enables new children.
 
+Open **Component registry** to inspect logical parts, behavior providers, dependencies and lifecycle. Planned entries have no renderer. The public `componentRegistry(catalog, manifest)` projection accepts the Vue DS component manifest as data. Use `componentImpact` to trace dependencies and consumers. A reference alias never replaces an existing owner's anatomy.
+
+In a composition, select a part and expand **Identity** to set or clear its optional public ID. Names are local to each instance. Addressable screens also require a unique screen ID. Public IDs are independent of internal binding keys and visual facets. Check external callers after renaming.
+
 In Code Colors, choose the edit scope separately from the preview theme. The root has Light and Dark values. A nested syntax theme inherits one branch from its parent. Open a token to reset one value, or reset a role or the selected module scope. Reset removes local entries so future parent changes flow through. Preview theme and mode stay local to the panel.
 
 Core 45 custom roles can repeat a channel type. Use `changeChannel` with a lowercase name such as `inner` to create `border-inner`. The channel ID survives a rename or move. Use `changeCustomRole` for structural edits and provide dependent product bindings for review. The compiler checks reference cycles, names and export collisions before returning a new configuration. Collapsing or filtering a column only changes the editor view.

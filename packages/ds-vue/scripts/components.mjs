@@ -1,3 +1,4 @@
+import {behaviorAdapters} from './behaviorAdapters.mjs'
 import { brandFullNames } from 'alma-brands'
 import { compositions } from '@alma-tokens/tokens/compositions'
 import { materialContract } from '@alma-tokens/tokens/materials'
@@ -187,6 +188,7 @@ const data = {
     'Token lists are static references from component and shared styles. Dynamic tokens and inherited styles can add more.',
     'Composition rules are authored recommendations. Omitted rules do not imply arbitrary children.',
   ],
+  behavior: await behaviorAdapters(components),
   materialContract, referenceAliases: catalog, components,
 }
 const output = 'contracts/components.json'

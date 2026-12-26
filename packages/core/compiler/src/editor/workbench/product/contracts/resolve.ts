@@ -1,3 +1,4 @@
+import {identityErrors,instanceIdentities,registeredScreens} from './identity';
 import {nodeContext,rebaseSlot,type ScopeInput} from './scopeContext';
 import type {ThemeContext} from '../../../themeScopes';
 import { partMaterials } from '../../../materials';
@@ -49,6 +50,7 @@ function checkItem(item: Part | Item, ctx: Context, layer: Layer, fail: Report) 
 // Validate all edges, including inactive branches. Presence nodes are distinct from
 // "slot supplied", which is a raw input and never depends on the selected fallback.
 function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string, Axis>, fail: Report) {
+  for(const {key,reason} of identityErrors(d.parts))fail('identity',key,reason);
   const parts = new Map(d.parts.map(p => [p.id, p]));
   const parents = new Map<string, Slot>();
   const edges = new Map<string, Set<string>>();
@@ -501,6 +503,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       if (external) {
         const start = issues.length;
         checkItem(item, ctx, layer, fail);
+        for(const error of identityErrors([...d.parts,item]))fail('identity',error.key,error.reason);
         if (issues.length !== start) return [];
       }
       const nested = get(layer.definitions, item.component);
@@ -509,7 +512,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
         const child = run(item.component, location, { props, slots: item.slots, state: state?.state, children: state?.children },
           visible, [...stack, key], incoming, outlets, themes);
         instance.children[item.id] = child;
-        return visible ? [{ id: item.id, path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
+        return visible ? [{ id: item.id, ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
           props: Object.fromEntries(Object.keys(publicAxes(apiOf(nested))).map(k => [k, child.values[k]])), slots: { default: child.roots } }] : [];
       }
       const axes = axesFor(layer, ctx, item.component);
@@ -532,7 +535,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       const selectionInherited = (incoming.material?.source === 'Inherited' || !incoming.material && props.material === undefined)
         && get(layer.defaults[item.component], 'material') === undefined;
       const material = partMaterials(ctx.surfaceMaterials ?? {}, ctx.catalog[item.component]?.name, effective, selectionInherited);
-      return visible ? [{ id: item.id, path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
+      return visible ? [{ id: item.id, ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
         ...(item.component === 'container' && p.layoutPresets ? { presets: p.layoutPresets } : {}),
         ...(material ? { material } : {}), slots: outlets,
         ...(item.label ? { label: item.label } : {}), ...(item.glyph ? { glyph: item.glyph } : {}),
@@ -584,6 +587,15 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     return instance;
   }
   const result = run(id, id, call, true, []);
+  if(call.identity){
+    const component=get(layer.definitions,id)?.kitOwner??id
+    for(const issue of identityErrors([{id,component,identity:call.identity}]))problem('identity',id,issue.reason)
+    result.identity=call.identity
+  }
+  try {
+    registeredScreens(layer);
+    instanceIdentities(result);
+  } catch (error) { problem('identity',id,String(error)); }
   if(scopes) {
     result.scopeStyles=scopes.styles;
     result.rootThemes=scopes.registry.root;
@@ -606,6 +618,10 @@ export function resolvePublic(product: Product, ctx: Context, id: string, call: 
     for (const bag of ['props','state'] as const) {
       for (const [name, value] of Object.entries(source[bag] ?? {})) {
         const entry = Object.entries(api.facets).find(([,f]) => f.name === name && (bag === 'state' ? f.state && !f.private : isPublic(f)));
+        if (!entry && bag==='props' && (name==='id'||name==='screenId') && typeof value==='string') {
+          (result.identity??={})[name]=value;
+          continue;
+        }
         if (entry) (result[bag] ??= {})[entry[0]] = value;
         else unknown(name);
       }
@@ -620,7 +636,7 @@ export function resolvePublic(product: Product, ctx: Context, id: string, call: 
       (result.slots ??= {})[slot.id] = content.map(item => {
         if (!item || typeof item !== 'object' || typeof item.component !== 'string') return item;
         const next = convert(item.component, { props: item.props, slots: item.slots }, path + '/' + item.id);
-        return { ...item, props: next.props, slots: next.slots };
+        return { ...item, ...(next.identity&&{identity:next.identity}), props: next.props, slots: next.slots };
       });
     }
     return result;
