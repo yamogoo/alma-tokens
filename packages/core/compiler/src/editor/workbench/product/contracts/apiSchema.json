@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["id", "name", "parts", "facets", "bindings", "locks", "slots", "events"],
+  "properties": {
+    "id": { "$ref": "#/definitions/id" },
+    "name": { "type": "string" },
+    "kitOwner": { "$ref": "#/definitions/id" },
+    "inheritedApi": { "$ref": "#/definitions/id" },
+    "parts": { "type": "array", "items": { "type": "object", "required": ["id","component","name"] } },
+    "slots": { "type": "array" },
+    "events": { "type": "object" },
+    "bindings": { "type": "object" },
+    "locks": { "type": "object" },
+    "privateProps": { "$ref": "#/definitions/targets" },
+    "directProps": { "$ref": "#/definitions/targets" },
+    "facets": {
+      "type": "object", "additionalProperties": {
+        "type": "object", "required": ["name","choices"],
+        "properties": {
+          "name": { "$ref": "#/definitions/id" },
+          "choices": { "type": "array", "items": { "$ref": "#/definitions/value" } },
+          "private": { "type": "boolean" },
+          "required": { "type": "boolean" },
+          "label": { "type": "string" },
+          "group": { "type": "string" },
+          "order": { "type": "integer" },
+          "projectionInput": { "type": "boolean" }
+        }
+      }
+    },
+    "projections": {
+      "type": "object", "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["source","target","value"],
+        "properties": {
+          "source": { "$ref": "#/definitions/id" },
+          "target": { "$ref": "#/definitions/target" },
+          "value": { "$ref": "#/definitions/value" },
+          "behavior": { "$ref": "#/definitions/id" },
+          "priority": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+    "target": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+[.][a-zA-Z0-9_-]+$" },
+    "targets": { "type": "array", "items": { "$ref": "#/definitions/target" } },
+    "value": { "type": ["string","boolean","number"] }
+  }
+}

@@ -178,6 +178,22 @@ pnpm typecheck
 pnpm storybook
 ```
 
+### Headless compilation
+
+Build the compiler and its workspace dependencies with `pnpm --filter @alma-tokens/compiler... build`. Use the ESM entry in a Node process without Studio or a DOM.
+
+```ts
+import { defaultConfig, normalizeEditorConfig,
+  readRegistry, registryStylesheet } from '@alma-tokens/compiler'
+
+const core = normalizeEditorConfig(defaultConfig())
+const css = registryStylesheet(readRegistry(core), { prefix: 'alma' }, 'css')
+```
+
+Use dot paths such as `spacing.6` in the editor. The shared path utilities preserve existing slash identifiers in stored graphs. `tokenAccess('tokens', 'spacing.6')` produces `tokens.spacing["6"]`.
+
+Run `node scripts/verify-headless.mjs` after installing dependencies to build and test the infrastructure in a temporary workspace without `apps/` and verify the packed entry points.
+
 ## Repository
 
 | Directory | Purpose |
@@ -185,7 +201,7 @@ pnpm storybook
 | `apps/alma-tokens-builder` | Alma Studio |
 | `apps/examples` | Application examples |
 | `generators/` | Standalone token generators |
-| `packages/core/` | Core model and exporters |
+| `packages/core/` | Core model, headless compiler and exporters |
 | `packages/ds-vue` | Vue design system and runtime |
 | `packages/tokens` | Runtime styles and recipes |
 | `specs/` | Implementation specifications |

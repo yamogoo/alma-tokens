@@ -28,6 +28,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: node scripts/check-boundaries.mjs
+      - run: node scripts/verify-headless.mjs
       - run: pnpm build
       - name: Verify generated runtime is up to date
         run: git diff --exit-code -- packages/tokens/css/alma.css packages/tokens/scss/runtime/vueProfile.scss packages/tokens/prefix.ts
@@ -36,6 +38,9 @@ jobs:
       - run: pnpm verify:generators
       - run: pnpm storybook:build
       - run: pnpm --filter @alma-tokens/ds-vue exec playwright install --with-deps chromium
-      - run: pnpm --filter alma-tokens-builder exec node tests/backgroundLayers.browser.mjs
+      - name: Studio integration when the private workspace is present
+        if: hashFiles('apps/alma-tokens-builder/package.json') != ''
+        run: |
+          pnpm --filter alma-tokens-builder exec node tests/backgroundLayers.browser.mjs
       - run: pnpm --filter @alma-tokens/ds-vue test:runtime
       - run: pnpm storybook:test

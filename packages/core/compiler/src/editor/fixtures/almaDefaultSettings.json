@@ -1,0 +1,5572 @@
+{
+  "platform": {
+    "target": "desktop",
+    "adapter": "alma",
+    "starter": "custom",
+    "previewMode": "dark",
+    "widthClass": "expanded",
+    "heightClass": "compact",
+    "contrast": "standard",
+    "dynamicType": "small",
+    "carrier": "desktop",
+    "deviceType": "automotive",
+    "viewingDistance": "30-50cm",
+    "customViewingDistanceCm": 100,
+    "controlsBorderContrast": 1,
+    "layoutBorderContrast": 2,
+    "interaction": {
+      "minTargetSize": 32
+    },
+    "cardBorderContrast": 0,
+    "cardContrast": -1
+  },
+  "foundations": {
+    "density": "comfortable",
+    "spacingBase": 1,
+    "sizingBase": 1,
+    "radiusBase": 8,
+    "strokeBase": 1,
+    "elevation": "soft",
+    "profile": "desktop",
+    "alphaPreset": "full",
+    "alphaSteps": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      40,
+      48,
+      64,
+      72,
+      80,
+      88,
+      92,
+      96,
+      100
+    ],
+    "values": {}
+  },
+  "typography": {
+    "font": "Inter",
+    "monoFont": "Geist Mono",
+    "baseSize": 16,
+    "scale": 1.3,
+    "lineHeightMode": "grid-4",
+    "enabledRoles": [
+      "display",
+      "heading",
+      "title",
+      "subhead",
+      "body",
+      "label",
+      "caption",
+      "code"
+    ],
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semiBold": 600,
+      "bold": 700
+    },
+    "headingFont": "Inter",
+    "model": "advanced-ds",
+    "displayFont": "Geist",
+    "sansFont": "Geist",
+    "presetId": "alma",
+    "calibration": {}
+  },
+  "colors": {
+    "profile": "hct",
+    "steps": [0, 25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, 975, 1000],
+    "supplementalTones": ["accent/550"],
+    "sources": [
+      {
+        "id": "accent",
+        "name": "lime",
+        "hex": "#d7f75b",
+        "role": "Accent"
+      },
+      {
+        "id": "action",
+        "name": "gray",
+        "hex": "#687076",
+        "role": "Action"
+      },
+      {
+        "id": "neutral",
+        "name": "gray",
+        "hex": "#687076",
+        "role": "Neutral"
+      },
+      {
+        "id": "danger",
+        "name": "red",
+        "hex": "#E5484D",
+        "role": "Danger"
+      },
+      {
+        "id": "success",
+        "name": "green",
+        "hex": "#46A758",
+        "role": "Success"
+      },
+      {
+        "id": "warning",
+        "name": "yellow",
+        "hex": "#f5ef24",
+        "role": "Warning"
+      },
+      {
+        "id": "info",
+        "name": "blue",
+        "hex": "#2E90FA",
+        "role": "Info"
+      },
+      {
+        "id": "custom-1790227143248",
+        "name": "cyan",
+        "hex": "#00cdcd",
+        "role": "Custom"
+      }
+    ]
+  },
+  "themes": {
+    "aliases": [
+      {
+        "id": "theme/default/models/surface/intent/neutral/treatment/solid/prominence/low/background",
+        "label": "Surface / neutral / solid / Low / background",
+        "light": "neutral/50",
+        "dark": "neutral/800",
+        "required": true
+      },
+      {
+        "id": "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/background",
+        "label": "Surface / neutralInverse / solid / Low / background",
+        "light": "neutral/950",
+        "dark": "neutral/25",
+        "required": true
+      },
+      {
+        "id": "view/primary/background",
+        "label": "View / Primary / Background",
+        "light": "neutral/25",
+        "dark": "theme/default/archetypes/canvas/background",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/view/primary/background",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/view/primary/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "view",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "view/secondary/background",
+        "label": "View / Secondary / Background",
+        "light": "neutral/25",
+        "dark": "theme/default/archetypes/sidebar/mode/default/background",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/view/secondary/background",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/view/secondary/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "view",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "track/background",
+        "label": "Track / Background",
+        "light": "neutral/200",
+        "dark": "neutral/800",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/track/background",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/track/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "track",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "thumb/background",
+        "label": "Thumb / Background",
+        "light": "action/500",
+        "dark": "action/400",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/thumb/background",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/thumb/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "thumb",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "thumb/border",
+        "label": "Thumb / Border",
+        "light": "neutral/100",
+        "dark": "neutral/900",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/thumb/border",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/thumb/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "thumb",
+          "axes": [],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "indicator/background",
+        "label": "Indicator / Background",
+        "light": "action/500",
+        "dark": "action/400",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/indicator/background",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/indicator/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "indicator",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "indicator/foreground",
+        "label": "Indicator / Foreground",
+        "light": "neutral/50",
+        "dark": "neutral/950",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/indicator/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/indicator/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "indicator",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "icon/foreground",
+        "label": "Icon / Foreground",
+        "light": "neutral/700",
+        "dark": "neutral/300",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/icon/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/icon/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "icon",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "thumbnail/background",
+        "label": "Thumbnail / Background",
+        "light": "neutral/100",
+        "dark": "neutral/900",
+        "required": true,
+        "lightOrigin": "auto",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/thumbnail/background",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/thumbnail/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "thumbnail",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "canvas/background",
+        "label": "Canvas / Background",
+        "light": "neutral/0",
+        "dark": "neutral/950",
+        "required": true,
+        "exportId": "theme/default/archetypes/canvas/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/canvas/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "canvas",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "page/background",
+        "label": "Page / Background",
+        "light": "neutral/0",
+        "dark": "neutral/950",
+        "required": true,
+        "exportId": "theme/default/archetypes/page/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/page/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "page",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "sidebar/mode/default/background",
+        "label": "Sidebar / Background",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/sidebar/mode/default/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/sidebar/mode/default/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "sidebar",
+          "axes": [
+            {
+              "axis": "mode",
+              "value": "default"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "sidebar/mode/default/border",
+        "label": "Sidebar / Border",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/sidebar/mode/default/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/sidebar/mode/default/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "sidebar",
+          "axes": [
+            {
+              "axis": "mode",
+              "value": "default"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "panel/background",
+        "label": "Panel / Background",
+        "light": "neutral/50",
+        "dark": "neutral/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/panel/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/panel/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "panel",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "panel/border",
+        "label": "Panel / Border",
+        "light": "neutral/50",
+        "dark": "neutral/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/panel/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/panel/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "panel",
+          "axes": [],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "card/intent/neutral/treatment/subtle/background",
+        "label": "Card / neutral / subtle / Background",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/neutral/treatment/subtle/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/neutral/treatment/subtle/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "card/intent/neutral/treatment/subtle/foreground",
+        "label": "Card / neutral / subtle / Foreground",
+        "light": "neutral/900",
+        "dark": "neutral/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/neutral/treatment/subtle/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/neutral/treatment/subtle/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "card/intent/neutral/treatment/subtle/border",
+        "label": "Card / neutral / subtle / Border",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/neutral/treatment/subtle/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/neutral/treatment/subtle/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "card/intent/neutral/treatment/solid/background",
+        "label": "Card / neutral / solid / Background",
+        "light": "neutral/600",
+        "dark": "neutral/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/neutral/treatment/solid/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/neutral/treatment/solid/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "card/intent/neutral/treatment/solid/foreground",
+        "label": "Card / neutral / solid / Foreground",
+        "light": "neutral/50",
+        "dark": "neutral/50",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/neutral/treatment/solid/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/neutral/treatment/solid/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "card/intent/neutral/treatment/solid/border",
+        "label": "Card / neutral / solid / Border",
+        "light": "neutral/600",
+        "dark": "neutral/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/neutral/treatment/solid/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/neutral/treatment/solid/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "card/intent/accent/treatment/subtle/background",
+        "label": "Card / accent / subtle / Background",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/accent/treatment/subtle/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/accent/treatment/subtle/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "card/intent/accent/treatment/subtle/foreground",
+        "label": "Card / accent / subtle / Foreground",
+        "light": "accent/900",
+        "dark": "accent/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/accent/treatment/subtle/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/accent/treatment/subtle/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "card/intent/accent/treatment/subtle/border",
+        "label": "Card / accent / subtle / Border",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/accent/treatment/subtle/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/accent/treatment/subtle/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "card/intent/accent/treatment/solid/background",
+        "label": "Card / accent / solid / Background",
+        "light": "accent/600",
+        "dark": "accent/700",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/accent/treatment/solid/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/accent/treatment/solid/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "card/intent/accent/treatment/solid/foreground",
+        "label": "Card / accent / solid / Foreground",
+        "light": "accent/50",
+        "dark": "accent/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/accent/treatment/solid/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/accent/treatment/solid/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "card/intent/accent/treatment/solid/border",
+        "label": "Card / accent / solid / Border",
+        "light": "accent/600",
+        "dark": "accent/700",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/accent/treatment/solid/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/accent/treatment/solid/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "card/intent/info/treatment/subtle/background",
+        "label": "Card / info / subtle / Background",
+        "light": "info/100",
+        "dark": "info/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/info/treatment/subtle/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/info/treatment/subtle/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "card/intent/info/treatment/subtle/foreground",
+        "label": "Card / info / subtle / Foreground",
+        "light": "info/900",
+        "dark": "info/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/info/treatment/subtle/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/info/treatment/subtle/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "card/intent/info/treatment/subtle/border",
+        "label": "Card / info / subtle / Border",
+        "light": "info/100",
+        "dark": "info/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/info/treatment/subtle/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/info/treatment/subtle/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "card/intent/info/treatment/solid/background",
+        "label": "Card / info / solid / Background",
+        "light": "info/600",
+        "dark": "info/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/info/treatment/solid/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/info/treatment/solid/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "card/intent/info/treatment/solid/foreground",
+        "label": "Card / info / solid / Foreground",
+        "light": "info/50",
+        "dark": "info/0",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/info/treatment/solid/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/info/treatment/solid/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "card/intent/info/treatment/solid/border",
+        "label": "Card / info / solid / Border",
+        "light": "info/600",
+        "dark": "info/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/card/intent/info/treatment/solid/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/card/intent/info/treatment/solid/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "card",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "message/intent/neutral/background",
+        "label": "Message / Neutral / Background",
+        "light": "neutral/100",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/neutral/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/neutral/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "message/intent/neutral/foreground",
+        "label": "Message / Neutral / Foreground",
+        "light": "neutral/900",
+        "dark": "neutral/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/neutral/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/neutral/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "message/intent/neutral/border",
+        "label": "Message / Neutral / Border",
+        "light": "neutral/200",
+        "dark": "neutral/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/neutral/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/neutral/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "neutral"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "message/intent/info/background",
+        "label": "Message / Info / Background",
+        "light": "info/100",
+        "dark": "info/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/info/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/info/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "message/intent/info/foreground",
+        "label": "Message / Info / Foreground",
+        "light": "info/800",
+        "dark": "info/200",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/info/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/info/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "message/intent/info/border",
+        "label": "Message / Info / Border",
+        "light": "info/200",
+        "dark": "info/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/info/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/info/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "message/intent/success/background",
+        "label": "Message / Success / Background",
+        "light": "success/100",
+        "dark": "success/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/success/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/success/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "message/intent/success/foreground",
+        "label": "Message / Success / Foreground",
+        "light": "success/800",
+        "dark": "success/200",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/success/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/success/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "message/intent/success/border",
+        "label": "Message / Success / Border",
+        "light": "success/200",
+        "dark": "success/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/success/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/success/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "message/intent/warning/background",
+        "label": "Message / Warning / Background",
+        "light": "warning/100",
+        "dark": "warning/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/warning/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/warning/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "message/intent/warning/foreground",
+        "label": "Message / Warning / Foreground",
+        "light": "warning/900",
+        "dark": "warning/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/warning/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/warning/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "message/intent/warning/border",
+        "label": "Message / Warning / Border",
+        "light": "warning/200",
+        "dark": "warning/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/warning/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/warning/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "message/intent/danger/background",
+        "label": "Message / Danger / Background",
+        "light": "danger/100",
+        "dark": "danger/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/danger/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/danger/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "message/intent/danger/foreground",
+        "label": "Message / Danger / Foreground",
+        "light": "danger/800",
+        "dark": "danger/200",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/danger/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/danger/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "message/intent/danger/border",
+        "label": "Message / Danger / Border",
+        "light": "danger/200",
+        "dark": "danger/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/message/intent/danger/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/message/intent/danger/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "message",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "popover/polarity/default/background",
+        "label": "Popover / Default / Background",
+        "light": "neutral/50",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/popover/polarity/default/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/popover/polarity/default/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "popover",
+          "axes": [
+            {
+              "axis": "polarity",
+              "value": "default"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "popover/polarity/default/border",
+        "label": "Popover / Default / Border",
+        "light": "neutral/200",
+        "dark": "neutral/700",
+        "required": true,
+        "exportId": "theme/default/archetypes/popover/polarity/default/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/popover/polarity/default/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "popover",
+          "axes": [
+            {
+              "axis": "polarity",
+              "value": "default"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "popover/polarity/inverse/background",
+        "label": "Popover / Inverse / Background",
+        "light": "neutral/900",
+        "dark": "neutral/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/popover/polarity/inverse/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/popover/polarity/inverse/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "popover",
+          "axes": [
+            {
+              "axis": "polarity",
+              "value": "inverse"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "popover/polarity/inverse/border",
+        "label": "Popover / Inverse / Border",
+        "light": "neutral/700",
+        "dark": "neutral/300",
+        "required": true,
+        "exportId": "theme/default/archetypes/popover/polarity/inverse/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/popover/polarity/inverse/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "popover",
+          "axes": [
+            {
+              "axis": "polarity",
+              "value": "inverse"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "modal/background",
+        "label": "Modal / Background",
+        "light": "neutral/100",
+        "dark": "neutral/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/modal/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/modal/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "modal",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "modal/border",
+        "label": "Modal / Border",
+        "light": "neutral/300",
+        "dark": "neutral/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/modal/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/modal/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "modal",
+          "axes": [],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "tooltip/background",
+        "label": "Tooltip / Background",
+        "light": "neutral/900",
+        "dark": "neutral/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/tooltip/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/tooltip/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "tooltip",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "tooltip/foreground",
+        "label": "Tooltip / Foreground",
+        "light": "neutral/50",
+        "dark": "neutral/950",
+        "required": true,
+        "exportId": "theme/default/archetypes/tooltip/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/tooltip/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "tooltip",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "tooltip/border",
+        "label": "Tooltip / Border",
+        "light": "neutral/700",
+        "dark": "neutral/300",
+        "required": true,
+        "exportId": "theme/default/archetypes/tooltip/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/tooltip/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "tooltip",
+          "axes": [],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "overlay/background",
+        "label": "Overlay / Background",
+        "light": "neutral/900",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/overlay/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/overlay/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "overlay",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "elevation/low/background",
+        "label": "Elevation / Low / Background",
+        "light": "neutral/800",
+        "dark": "neutral/950",
+        "required": true,
+        "exportId": "theme/default/archetypes/elevation/low/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/elevation/low/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "elevation",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "elevation/medium/background",
+        "label": "Elevation / Medium / Background",
+        "light": "neutral/900",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/elevation/medium/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/elevation/medium/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "elevation",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "elevation/high/background",
+        "label": "Elevation / High / Background",
+        "light": "neutral/950",
+        "dark": "neutral/950",
+        "required": true,
+        "exportId": "theme/default/archetypes/elevation/high/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/elevation/high/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "elevation",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "highlight/background",
+        "label": "Highlight / Background",
+        "light": "accent/100",
+        "dark": "accent/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/highlight/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/highlight/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "highlight",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "highlight/foreground",
+        "label": "Highlight / Foreground",
+        "light": "accent/950",
+        "dark": "accent/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/highlight/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/highlight/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "highlight",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "scrollbar/track/background",
+        "label": "Scrollbar / Track / Background",
+        "light": "neutral/100",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/scrollbar/track/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/scrollbar/track/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "scrollbar",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "scrollbar/thumb/background",
+        "label": "Scrollbar / Thumb / Background",
+        "light": "neutral/400",
+        "dark": "neutral/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/scrollbar/thumb/background",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/scrollbar/thumb/background",
+          "namespace": "theme/default/archetypes",
+          "owner": "scrollbar",
+          "axes": [],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "scrollbar/thumb/border",
+        "label": "Scrollbar / Thumb / Border",
+        "light": "neutral/300",
+        "dark": "neutral/700",
+        "required": true,
+        "exportId": "theme/default/archetypes/scrollbar/thumb/border",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/scrollbar/thumb/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "scrollbar",
+          "axes": [],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "caret/foreground",
+        "label": "Caret / Foreground",
+        "light": "neutral/950",
+        "dark": "neutral/50",
+        "required": true,
+        "exportId": "theme/default/archetypes/caret/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/caret/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "caret",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "separator/subtle",
+        "label": "Separator / Subtle",
+        "light": "neutral/100",
+        "dark": "neutral/900",
+        "required": true,
+        "exportId": "theme/default/archetypes/separator/subtle",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/separator/subtle",
+          "namespace": "theme/default/archetypes",
+          "owner": "separator",
+          "axes": [],
+          "channel": "subtle"
+        }
+      },
+      {
+        "id": "separator/default",
+        "label": "Separator / Default",
+        "light": "neutral/200",
+        "dark": "neutral/800",
+        "required": true,
+        "exportId": "theme/default/archetypes/separator/default",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/separator/default",
+          "namespace": "theme/default/archetypes",
+          "owner": "separator",
+          "axes": [],
+          "channel": "default"
+        }
+      },
+      {
+        "id": "separator/strong",
+        "label": "Separator / Strong",
+        "light": "neutral/300",
+        "dark": "neutral/700",
+        "required": true,
+        "exportId": "theme/default/archetypes/separator/strong",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/separator/strong",
+          "namespace": "theme/default/archetypes",
+          "owner": "separator",
+          "axes": [],
+          "channel": "strong"
+        }
+      },
+      {
+        "id": "text/primary/foreground",
+        "label": "Text / primary / Foreground",
+        "light": "neutral/900",
+        "dark": "neutral/100",
+        "required": true,
+        "exportId": "theme/default/archetypes/text/primary/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/text/primary/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "text",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "text/secondary/foreground",
+        "label": "Text / secondary / Foreground",
+        "light": "neutral/700",
+        "dark": "neutral/300",
+        "required": true,
+        "exportId": "theme/default/archetypes/text/secondary/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/text/secondary/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "text",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "text/tertiary/foreground",
+        "label": "Text / tertiary / Foreground",
+        "light": "neutral/600",
+        "dark": "neutral/300",
+        "required": true,
+        "exportId": "theme/default/archetypes/text/tertiary/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/text/tertiary/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "text",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "text/disabled/foreground",
+        "label": "Text / disabled / Foreground",
+        "light": "neutral/600",
+        "dark": "neutral/300",
+        "required": true,
+        "exportId": "theme/default/archetypes/text/disabled/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/text/disabled/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "text",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "text/inverse/foreground",
+        "label": "Text / inverse / Foreground",
+        "light": "neutral/400",
+        "dark": "neutral/600",
+        "required": true,
+        "exportId": "theme/default/archetypes/text/inverse/foreground",
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/text/inverse/foreground",
+          "namespace": "theme/default/archetypes",
+          "owner": "text",
+          "axes": [],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/background",
+        "label": "Interactive / accent / solid / background",
+        "light": "accent/600",
+        "dark": "accent/600",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/foreground",
+        "label": "Interactive / accent / solid / foreground",
+        "light": "accent/50",
+        "dark": "accent/50",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/border",
+        "label": "Interactive / accent / solid / border",
+        "light": "accent/500",
+        "dark": "accent/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/background",
+        "label": "Interactive / accent / subtle / background",
+        "light": "accent/500",
+        "dark": "accent/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/foreground",
+        "label": "Interactive / accent / subtle / foreground",
+        "light": "accent/800",
+        "dark": "accent/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/border",
+        "label": "Interactive / accent / subtle / border",
+        "light": "accent/600",
+        "dark": "accent/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/background",
+        "label": "Interactive / accent / transparent / background",
+        "light": "accent/500",
+        "dark": "accent/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/foreground",
+        "label": "Interactive / accent / transparent / foreground",
+        "light": "accent/800",
+        "dark": "accent/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/border",
+        "label": "Interactive / accent / transparent / border",
+        "light": "accent/600",
+        "dark": "accent/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "accent"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/background",
+        "label": "Interactive / action / solid / background",
+        "light": "action/200",
+        "dark": "action/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/foreground",
+        "label": "Interactive / action / solid / foreground",
+        "light": "action/950",
+        "dark": "action/50",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/border",
+        "label": "Interactive / action / solid / border",
+        "light": "action/300",
+        "dark": "action/700",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/solid/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/background",
+        "label": "Interactive / action / subtle / background",
+        "light": "action/200",
+        "dark": "action/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/foreground",
+        "label": "Interactive / action / subtle / foreground",
+        "light": "action/800",
+        "dark": "action/200",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/border",
+        "label": "Interactive / action / subtle / border",
+        "light": "action/300",
+        "dark": "action/700",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/subtle/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/background",
+        "label": "Interactive / action / transparent / background",
+        "light": "action/200",
+        "dark": "action/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/foreground",
+        "label": "Interactive / action / transparent / foreground",
+        "light": "action/800",
+        "dark": "action/200",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/border",
+        "label": "Interactive / action / transparent / border",
+        "light": "action/300",
+        "dark": "action/700",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/action/treatment/transparent/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "action"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/background",
+        "label": "Interactive / danger / solid / background",
+        "light": "danger/500",
+        "dark": "danger/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/foreground",
+        "label": "Interactive / danger / solid / foreground",
+        "light": "danger/50",
+        "dark": "danger/50",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/border",
+        "label": "Interactive / danger / solid / border",
+        "light": "danger/600",
+        "dark": "danger/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/background",
+        "label": "Interactive / danger / subtle / background",
+        "light": "danger/500",
+        "dark": "danger/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/foreground",
+        "label": "Interactive / danger / subtle / foreground",
+        "light": "danger/800",
+        "dark": "danger/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/border",
+        "label": "Interactive / danger / subtle / border",
+        "light": "danger/600",
+        "dark": "danger/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/background",
+        "label": "Interactive / danger / transparent / background",
+        "light": "danger/500",
+        "dark": "danger/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/foreground",
+        "label": "Interactive / danger / transparent / foreground",
+        "light": "danger/800",
+        "dark": "danger/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/border",
+        "label": "Interactive / danger / transparent / border",
+        "light": "danger/600",
+        "dark": "danger/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "danger"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/background",
+        "label": "Interactive / success / solid / background",
+        "light": "success/500",
+        "dark": "success/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/foreground",
+        "label": "Interactive / success / solid / foreground",
+        "light": "success/50",
+        "dark": "success/50",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/border",
+        "label": "Interactive / success / solid / border",
+        "light": "success/600",
+        "dark": "success/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/solid/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/background",
+        "label": "Interactive / success / subtle / background",
+        "light": "success/500",
+        "dark": "success/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/foreground",
+        "label": "Interactive / success / subtle / foreground",
+        "light": "success/800",
+        "dark": "success/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/border",
+        "label": "Interactive / success / subtle / border",
+        "light": "success/600",
+        "dark": "success/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/background",
+        "label": "Interactive / success / transparent / background",
+        "light": "success/500",
+        "dark": "success/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/foreground",
+        "label": "Interactive / success / transparent / foreground",
+        "light": "success/800",
+        "dark": "success/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/border",
+        "label": "Interactive / success / transparent / border",
+        "light": "success/600",
+        "dark": "success/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "success"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/background",
+        "label": "Interactive / warning / solid / background",
+        "light": "warning/500",
+        "dark": "warning/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/foreground",
+        "label": "Interactive / warning / solid / foreground",
+        "light": "warning/950",
+        "dark": "warning/950",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/border",
+        "label": "Interactive / warning / solid / border",
+        "light": "warning/600",
+        "dark": "warning/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/background",
+        "label": "Interactive / warning / subtle / background",
+        "light": "warning/500",
+        "dark": "warning/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/foreground",
+        "label": "Interactive / warning / subtle / foreground",
+        "light": "warning/800",
+        "dark": "warning/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/border",
+        "label": "Interactive / warning / subtle / border",
+        "light": "warning/600",
+        "dark": "warning/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/background",
+        "label": "Interactive / warning / transparent / background",
+        "light": "warning/500",
+        "dark": "warning/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/foreground",
+        "label": "Interactive / warning / transparent / foreground",
+        "light": "warning/800",
+        "dark": "warning/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/border",
+        "label": "Interactive / warning / transparent / border",
+        "light": "warning/600",
+        "dark": "warning/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "warning"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/background",
+        "label": "Interactive / info / solid / background",
+        "light": "info/500",
+        "dark": "info/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/foreground",
+        "label": "Interactive / info / solid / foreground",
+        "light": "info/50",
+        "dark": "info/50",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/border",
+        "label": "Interactive / info / solid / border",
+        "light": "info/600",
+        "dark": "info/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/solid/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "solid"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/background",
+        "label": "Interactive / info / subtle / background",
+        "light": "info/500",
+        "dark": "info/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/foreground",
+        "label": "Interactive / info / subtle / foreground",
+        "light": "info/800",
+        "dark": "info/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/border",
+        "label": "Interactive / info / subtle / border",
+        "light": "info/600",
+        "dark": "info/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "subtle"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/background",
+        "label": "Interactive / info / transparent / background",
+        "light": "info/500",
+        "dark": "info/500",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/background",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/background",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "background"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/foreground",
+        "label": "Interactive / info / transparent / foreground",
+        "light": "info/800",
+        "dark": "info/800",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/foreground",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/foreground",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "foreground"
+        }
+      },
+      {
+        "id": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/border",
+        "label": "Interactive / info / transparent / border",
+        "light": "info/600",
+        "dark": "info/400",
+        "required": true,
+        "lightOrigin": "user",
+        "darkOrigin": "user",
+        "exportId": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/border",
+        "semantic": {
+          "canonicalPath": "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/border",
+          "namespace": "theme/default/models",
+          "owner": "surface",
+          "axes": [
+            {
+              "axis": "intent",
+              "value": "info"
+            },
+            {
+              "axis": "treatment",
+              "value": "transparent"
+            },
+            {
+              "axis": "prominence",
+              "value": "strong"
+            }
+          ],
+          "channel": "border"
+        }
+      },
+      {
+        "id": "accessibility/focus-ring/border",
+        "label": "Accessibility / Focus Ring / Border",
+        "light": "accent/550",
+        "dark": "accent/400",
+        "required": true,
+        "lightOrigin": "preset",
+        "darkOrigin": "auto",
+        "exportId": "theme/default/archetypes/accessibility/focus-ring/border",
+        "semantic": {
+          "canonicalPath": "theme/default/archetypes/accessibility/focus-ring/border",
+          "namespace": "theme/default/archetypes",
+          "owner": "accessibility",
+          "axes": [],
+          "channel": "border"
+        }
+      }
+    ],
+    "statePattern": {
+      "hover": 1,
+      "pressed": 1,
+      "selected": 16,
+      "disabledOpacity": 38,
+      "focus": 8,
+      "dragged": 16,
+      "strategy": "auto",
+      "focused": 1
+    },
+    "stateOverrides": {
+      "theme/default/models/surface/intent/neutral/treatment/solid/prominence/low/state/pressed/background": {
+        "light": "neutral/300",
+        "dark": "neutral/600",
+        "lightOrigin": "user",
+        "darkOrigin": "auto"
+      },
+      "theme/default/models/surface/intent/neutral/treatment/solid/prominence/low/state/pressed/foreground": {
+        "light": "neutral/800",
+        "dark": "neutral/25",
+        "lightOrigin": "auto",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutral/treatment/solid/prominence/low/state/disabled/foreground": {
+        "light": "neutral/300",
+        "dark": "neutral/500",
+        "lightOrigin": "user",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/hover/background": {
+        "light": "neutral/800",
+        "dark": "neutral/50",
+        "lightOrigin": "user",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/pressed/background": {
+        "light": "neutral/700",
+        "dark": "neutral/100",
+        "lightOrigin": "user",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/pressed/foreground": {
+        "light": "neutral/100",
+        "dark": "neutral/900",
+        "lightOrigin": "user",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/focused/background": {
+        "light": "neutral/975",
+        "dark": "neutral/25",
+        "lightOrigin": "auto",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/selected/background": {
+        "light": "neutral/975",
+        "dark": "neutral/25",
+        "lightOrigin": "auto",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/disabled/background": {
+        "light": "neutral/900",
+        "dark": "neutral/100",
+        "lightOrigin": "auto",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/neutralInverse/treatment/solid/prominence/low/state/disabled/foreground": {
+        "light": "neutral/500",
+        "dark": "neutral/400",
+        "lightOrigin": "user",
+        "darkOrigin": "user"
+      },
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/state/default/foreground": {
+        "light": "accent/800",
+        "dark": "accent/800"
+      },
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/state/hover/foreground": {
+        "light": "accent/800",
+        "dark": "accent/800"
+      },
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/state/pressed/foreground": {
+        "light": "accent/800",
+        "dark": "accent/800"
+      },
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/state/focused/foreground": {
+        "light": "accent/800",
+        "dark": "accent/800"
+      },
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/state/selected/foreground": {
+        "light": "accent/800",
+        "dark": "accent/800"
+      },
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/state/disabled/foreground": {
+        "light": "accent/800",
+        "dark": "accent/800"
+      },
+      "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/state/default/foreground": {
+        "light": "accent/800",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/state/hover/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/state/pressed/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/state/focused/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/state/selected/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/subtle/prominence/high/state/disabled/foreground": {
+        "light": "accent/800",
+        "dark": "accent/700"
+      },
+      "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/state/default/foreground": {
+        "light": "accent/800",
+        "dark": "accent/700"
+      },
+      "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/state/hover/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/state/pressed/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/state/focused/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/state/selected/foreground": {
+        "light": "accent/900",
+        "dark": "accent/600"
+      },
+      "theme/default/models/surface/intent/accent/treatment/transparent/prominence/high/state/disabled/foreground": {
+        "light": "accent/800",
+        "dark": "accent/700"
+      },
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/state/default/foreground": {
+        "light": "danger/900",
+        "dark": "danger/900"
+      },
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/state/hover/foreground": {
+        "light": "accent/100",
+        "dark": "danger/800"
+      },
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/state/pressed/foreground": {
+        "light": "accent/100",
+        "dark": "danger/800"
+      },
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/state/focused/foreground": {
+        "light": "accent/100",
+        "dark": "danger/800"
+      },
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/state/selected/foreground": {
+        "light": "accent/100",
+        "dark": "danger/800"
+      },
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/state/disabled/foreground": {
+        "light": "danger/800",
+        "dark": "accent/100"
+      },
+      "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/state/default/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/state/hover/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/state/pressed/foreground": {
+        "light": "danger/800",
+        "dark": "danger/400"
+      },
+      "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/state/focused/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/state/selected/foreground": {
+        "light": "danger/800",
+        "dark": "danger/400"
+      },
+      "theme/default/models/surface/intent/danger/treatment/subtle/prominence/high/state/disabled/foreground": {
+        "light": "danger/700",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/state/default/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/state/hover/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/state/pressed/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/state/focused/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/state/selected/foreground": {
+        "light": "danger/800",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/danger/treatment/transparent/prominence/high/state/disabled/foreground": {
+        "light": "danger/700",
+        "dark": "danger/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/state/default/foreground": {
+        "light": "success/900",
+        "dark": "success/900"
+      },
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/state/hover/foreground": {
+        "light": "success/950",
+        "dark": "success/900"
+      },
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/state/pressed/foreground": {
+        "light": "success/950",
+        "dark": "success/900"
+      },
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/state/focused/foreground": {
+        "light": "success/950",
+        "dark": "success/900"
+      },
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/state/selected/foreground": {
+        "light": "success/950",
+        "dark": "success/900"
+      },
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/state/disabled/foreground": {
+        "light": "success/900",
+        "dark": "success/950"
+      },
+      "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/state/default/foreground": {
+        "light": "success/800",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/state/hover/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/state/pressed/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/state/focused/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/state/selected/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/subtle/prominence/high/state/disabled/foreground": {
+        "light": "success/800",
+        "dark": "success/600"
+      },
+      "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/state/default/foreground": {
+        "light": "success/800",
+        "dark": "success/600"
+      },
+      "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/state/hover/foreground": {
+        "light": "success/900",
+        "dark": "success/600"
+      },
+      "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/state/pressed/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/state/focused/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/state/selected/foreground": {
+        "light": "success/900",
+        "dark": "success/500"
+      },
+      "theme/default/models/surface/intent/success/treatment/transparent/prominence/high/state/disabled/foreground": {
+        "light": "success/800",
+        "dark": "success/600"
+      },
+      "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/state/default/foreground": {
+        "light": "warning/800",
+        "dark": "warning/600"
+      },
+      "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/state/hover/foreground": {
+        "light": "warning/800",
+        "dark": "warning/500"
+      },
+      "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/state/pressed/foreground": {
+        "light": "warning/800",
+        "dark": "warning/500"
+      },
+      "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/state/focused/foreground": {
+        "light": "warning/800",
+        "dark": "warning/500"
+      },
+      "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/state/selected/foreground": {
+        "light": "warning/800",
+        "dark": "warning/500"
+      },
+      "theme/default/models/surface/intent/warning/treatment/subtle/prominence/high/state/disabled/foreground": {
+        "light": "warning/700",
+        "dark": "warning/600"
+      },
+      "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/state/default/foreground": {
+        "light": "warning/800",
+        "dark": "warning/600"
+      },
+      "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/state/hover/foreground": {
+        "light": "warning/800",
+        "dark": "warning/600"
+      },
+      "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/state/pressed/foreground": {
+        "light": "warning/800",
+        "dark": "warning/500"
+      },
+      "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/state/focused/foreground": {
+        "light": "warning/800",
+        "dark": "warning/600"
+      },
+      "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/state/selected/foreground": {
+        "light": "warning/800",
+        "dark": "warning/500"
+      },
+      "theme/default/models/surface/intent/warning/treatment/transparent/prominence/high/state/disabled/foreground": {
+        "light": "warning/700",
+        "dark": "warning/600"
+      },
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/state/default/foreground": {
+        "light": "info/800",
+        "dark": "info/800"
+      },
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/state/hover/foreground": {
+        "light": "info/950",
+        "dark": "info/800"
+      },
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/state/pressed/foreground": {
+        "light": "info/950",
+        "dark": "info/800"
+      },
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/state/focused/foreground": {
+        "light": "info/950",
+        "dark": "info/800"
+      },
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/state/selected/foreground": {
+        "light": "info/950",
+        "dark": "info/800"
+      },
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/state/disabled/foreground": {
+        "light": "info/800",
+        "dark": "info/950"
+      },
+      "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/state/default/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/state/hover/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/state/pressed/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/state/focused/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/state/selected/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/subtle/prominence/high/state/disabled/foreground": {
+        "light": "info/700",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/state/default/foreground": {
+        "light": "info/800",
+        "dark": "info/600"
+      },
+      "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/state/hover/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/state/pressed/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/state/focused/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/state/selected/foreground": {
+        "light": "info/800",
+        "dark": "info/500"
+      },
+      "theme/default/models/surface/intent/info/treatment/transparent/prominence/high/state/disabled/foreground": {
+        "light": "info/700",
+        "dark": "info/600"
+      }
+    },
+    "states": [
+      "default",
+      "hover",
+      "pressed",
+      "focused",
+      "selected",
+      "disabled"
+    ],
+    "extended": {
+      "code": {
+        "enabled": true
+      },
+      "roles": []
+    },
+    "enforceWcagAA": true,
+    "transparency": {
+      "preset": "opaque",
+      "categoryRules": {},
+      "overrides": {}
+    },
+    "stateApplications": {
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/solid/foreground": "custom",
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/subtle/foreground": "custom",
+      "theme/default/models/surface/intent/accent/treatment/solid/prominence/high/transparent/foreground": "custom",
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/solid/foreground": "custom",
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/subtle/foreground": "custom",
+      "theme/default/models/surface/intent/danger/treatment/solid/prominence/high/transparent/foreground": "custom",
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/solid/foreground": "custom",
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/subtle/foreground": "custom",
+      "theme/default/models/surface/intent/success/treatment/solid/prominence/high/transparent/foreground": "custom",
+      "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/subtle/foreground": "custom",
+      "theme/default/models/surface/intent/warning/treatment/solid/prominence/high/transparent/foreground": "custom",
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/solid/foreground": "custom",
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/subtle/foreground": "custom",
+      "theme/default/models/surface/intent/info/treatment/solid/prominence/high/transparent/foreground": "custom"
+    },
+    "surfaceModel": {
+      "version": 2,
+      "prominences": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "medium": {
+        "source": "high",
+        "steps": 1,
+        "direction": "toward-page",
+        "metric": "linear-rgb-distance"
+      },
+      "low": {
+        "source": "high",
+        "pageOffset": 1,
+        "direction": "from-page-toward-source",
+        "metric": "linear-rgb-distance",
+        "stateRule": "source-position-delta"
+      }
+    }
+  },
+  "components": {
+    "dimensions": {
+      "sidebar": {
+        "mode": {
+          "default": {
+            "paddingInline": "spacing/5",
+            "radius": "radius/2"
+          }
+        }
+      },
+      "stack": {
+        "sm": {
+          "gap": "spacing/2"
+        },
+        "md": {
+          "gap": "spacing/3"
+        },
+        "lg": {
+          "gap": "spacing/4"
+        }
+      },
+      "inline": {
+        "sm": {
+          "gap": "spacing/1"
+        },
+        "md": {
+          "gap": "spacing/2"
+        },
+        "lg": {
+          "gap": "spacing/3"
+        }
+      },
+      "separator": {
+        "thin": {
+          "borderWidth": "strokeWidth/1"
+        },
+        "default": {
+          "borderWidth": "strokeWidth/2"
+        }
+      },
+      "accessibility": {
+        "focusRing": {
+          "borderWidth": "strokeWidth/2",
+          "offset": "spacing/2"
+        }
+      },
+      "panel": {
+        "sm": {
+          "paddingInlineStart": "spacing/6",
+          "paddingInlineEnd": "spacing/6",
+          "paddingBlock": "spacing/6",
+          "radius": "radius/2"
+        },
+        "md": {
+          "paddingInlineStart": "spacing/7",
+          "paddingInlineEnd": "spacing/7",
+          "paddingBlock": "spacing/7",
+          "radius": "radius/3"
+        },
+        "lg": {
+          "paddingInlineStart": "spacing/8",
+          "paddingInlineEnd": "spacing/8",
+          "paddingBlock": "spacing/8",
+          "radius": "radius/4"
+        }
+      },
+      "card": {
+        "sm": {
+          "padding": "spacing/2",
+          "radius": "radius/3"
+        },
+        "md": {
+          "padding": "spacing/3",
+          "radius": "radius/4"
+        },
+        "lg": {
+          "padding": "spacing/4",
+          "radius": "radius/5"
+        }
+      },
+      "modal": {
+        "sm": {
+          "padding": "spacing/3",
+          "radius": "radius/3"
+        },
+        "md": {
+          "padding": "spacing/4",
+          "radius": "radius/4"
+        },
+        "lg": {
+          "padding": "spacing/6",
+          "radius": "radius/5"
+        }
+      },
+      "message": {
+        "paddingInline": "spacing/4",
+        "gap": "spacing/2",
+        "radius": "radius/3",
+        "paddingBlock": "spacing/7"
+      },
+      "inlineLabel": {
+        "paddingInline": "spacing/6",
+        "paddingBlock": "spacing/2",
+        "gap": "spacing/4",
+        "radius": "radius/1"
+      },
+      "popover": {
+        "sm": {
+          "paddingInline": "spacing/6",
+          "paddingBlock": "spacing/5",
+          "radius": "radius/3"
+        },
+        "md": {
+          "paddingInline": "spacing/7",
+          "paddingBlock": "spacing/6",
+          "radius": "radius/4"
+        },
+        "lg": {
+          "paddingInline": "spacing/8",
+          "paddingBlock": "spacing/7",
+          "radius": "radius/5"
+        }
+      },
+      "tooltip": {
+        "paddingInline": "spacing/2",
+        "paddingBlock": "spacing/1",
+        "radius": "radius/2"
+      },
+      "item": {
+        "sm": {
+          "height": "sizing/6",
+          "paddingInline": "spacing/6",
+          "gap": "spacing/6",
+          "radius": "radius/3"
+        },
+        "md": {
+          "height": "sizing/7",
+          "paddingInline": "spacing/7",
+          "gap": "spacing/6",
+          "radius": "radius/3"
+        },
+        "lg": {
+          "height": "sizing/8",
+          "paddingInline": "spacing/8",
+          "gap": "spacing/7",
+          "radius": "radius/3"
+        }
+      },
+      "field": {
+        "sm": {
+          "gap": "spacing/1"
+        },
+        "md": {
+          "gap": "spacing/2"
+        },
+        "lg": {
+          "gap": "spacing/3"
+        }
+      },
+      "track": {
+        "sm": {
+          "thickness": "sizing/2"
+        },
+        "md": {
+          "thickness": "sizing/4"
+        },
+        "lg": {
+          "thickness": "sizing/5"
+        }
+      },
+      "icon": {
+        "sm": {
+          "size": "sizing/2"
+        },
+        "md": {
+          "size": "sizing/4"
+        },
+        "lg": {
+          "size": "sizing/5"
+        }
+      },
+      "indicator": {
+        "sm": {
+          "size": "sizing/2",
+          "innerSize": "sizing/0",
+          "radius": "radius/1"
+        },
+        "md": {
+          "size": "sizing/5",
+          "innerSize": "sizing/2",
+          "radius": "radius/1"
+        },
+        "lg": {
+          "size": "sizing/6",
+          "innerSize": "sizing/4",
+          "radius": "radius/2"
+        }
+      },
+      "thumb": {
+        "sm": {
+          "crossAxisSize": "sizing/4",
+          "minMainAxisSize": "sizing/4",
+          "radius": "radius/full"
+        },
+        "md": {
+          "crossAxisSize": "sizing/5",
+          "minMainAxisSize": "sizing/5",
+          "radius": "radius/full"
+        },
+        "lg": {
+          "crossAxisSize": "sizing/6",
+          "minMainAxisSize": "sizing/6",
+          "radius": "radius/full"
+        }
+      },
+      "thumbnail": {
+        "sm": {
+          "size": "sizing/6",
+          "radius": "radius/2"
+        },
+        "md": {
+          "size": "sizing/7",
+          "radius": "radius/3"
+        },
+        "lg": {
+          "size": "sizing/9",
+          "radius": "radius/4"
+        }
+      },
+      "scrollbar": {
+        "thickness": "sizing/4",
+        "gutterPadding": "spacing/1"
+      },
+      "control": {
+        "sm": {
+          "height": "sizing/6",
+          "paddingInline": "spacing/6",
+          "gap": "spacing/6",
+          "radius": "radius/3",
+          "minHeight": "sizing/6",
+          "paddingBlock": "spacing/5"
+        },
+        "md": {
+          "height": "sizing/7",
+          "paddingInline": "spacing/7",
+          "gap": "spacing/6",
+          "radius": "radius/3",
+          "minHeight": "sizing/7",
+          "paddingBlock": "spacing/6"
+        },
+        "lg": {
+          "height": "sizing/8",
+          "paddingInline": "spacing/8",
+          "gap": "spacing/7",
+          "radius": "radius/3",
+          "minHeight": "sizing/8",
+          "paddingBlock": "spacing/6"
+        }
+      },
+      "view": {
+        "shell": {
+          "padding": "spacing/4",
+          "radius": "radius/5"
+        },
+        "primary": {
+          "radius": "radius/0"
+        },
+        "secondary": {
+          "padding": "spacing/5",
+          "radius": "radius/5"
+        }
+      }
+    },
+    "enabled": [],
+    "overrides": [
+      {
+        "id": "component/default/composed/sheet/padding",
+        "reference": "spacing/4",
+        "density": {
+          "default": "spacing/4",
+          "compact": "spacing/3",
+          "comfortable": "spacing/5"
+        }
+      },
+      {
+        "id": "component/default/composed/sheet/radius",
+        "reference": "radius/4",
+        "density": {
+          "default": "radius/4",
+          "compact": "radius/3",
+          "comfortable": "radius/5"
+        }
+      }
+    ],
+    "card": {
+      "version": 1,
+      "profile": "desktop",
+      "density": {
+        "default": {
+          "sm": {
+            "paddingInline": "spacing/8",
+            "paddingBlock": "spacing/7",
+            "radius": "radius/3"
+          },
+          "md": {
+            "paddingInline": "spacing/9",
+            "paddingBlock": "spacing/8",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "paddingInline": "spacing/9",
+            "paddingBlock": "spacing/8",
+            "radius": "radius/5"
+          }
+        },
+        "compact": {
+          "sm": {
+            "paddingInline": "spacing/8",
+            "paddingBlock": "spacing/7",
+            "radius": "radius/2"
+          },
+          "md": {
+            "paddingInline": "spacing/2",
+            "paddingBlock": "spacing/2",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "paddingInline": "spacing/9",
+            "paddingBlock": "spacing/8",
+            "radius": "radius/4"
+          }
+        },
+        "comfortable": {
+          "sm": {
+            "paddingInline": "spacing/8",
+            "paddingBlock": "spacing/7",
+            "radius": "radius/4"
+          },
+          "md": {
+            "paddingInline": "spacing/4",
+            "paddingBlock": "spacing/4",
+            "radius": "radius/5"
+          },
+          "lg": {
+            "paddingInline": "spacing/9",
+            "paddingBlock": "spacing/8",
+            "radius": "radius/0"
+          }
+        }
+      }
+    }
+  },
+  "opacity": [
+    {
+      "id": "opacity/surface/treatment/solid/state/default/background",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/hover/background",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/pressed/background",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/focused/background",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/selected/background",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/disabled/background",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/default/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/hover/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/pressed/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/focused/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/selected/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/disabled/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/default/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/hover/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/pressed/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/focused/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/selected/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/solid/state/disabled/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/default/background",
+      "reference": "opacity/12"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/hover/background",
+      "reference": "opacity/16"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/pressed/background",
+      "reference": "opacity/24"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/focused/background",
+      "reference": "opacity/16"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/selected/background",
+      "reference": "opacity/24"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/disabled/background",
+      "reference": "opacity/8"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/default/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/hover/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/pressed/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/focused/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/selected/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/disabled/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/default/border",
+      "reference": "opacity/24"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/hover/border",
+      "reference": "opacity/32"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/pressed/border",
+      "reference": "opacity/40"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/focused/border",
+      "reference": "opacity/40"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/selected/border",
+      "reference": "opacity/40"
+    },
+    {
+      "id": "opacity/surface/treatment/subtle/state/disabled/border",
+      "reference": "opacity/12"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/default/background",
+      "reference": "opacity/8"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/hover/background",
+      "reference": "opacity/8"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/pressed/background",
+      "reference": "opacity/16"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/focused/background",
+      "reference": "opacity/12"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/selected/background",
+      "reference": "opacity/16"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/disabled/background",
+      "reference": "opacity/0"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/default/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/hover/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/pressed/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/focused/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/selected/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/disabled/foreground",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/default/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/hover/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/pressed/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/focused/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/selected/border",
+      "reference": "opacity/100"
+    },
+    {
+      "id": "opacity/surface/treatment/transparent/state/disabled/border",
+      "reference": "opacity/100"
+    }
+  ],
+  "axes": {
+    "selection": {
+      "platform": "desktop",
+      "appearance": "light",
+      "density": "default"
+    },
+    "appearance": {
+      "light": {
+        "id": "light",
+        "label": "Light",
+        "colorMode": "light",
+        "colorOverrides": {},
+        "typographyOverrides": {}
+      },
+      "dark": {
+        "id": "dark",
+        "label": "Dark",
+        "colorMode": "dark",
+        "colorOverrides": {},
+        "typographyOverrides": {}
+      }
+    },
+    "density": {
+      "compact": {
+        "sidebar": {
+          "mode": {
+            "default": {
+              "paddingInline": "spacing/4",
+              "radius": "radius/1"
+            }
+          }
+        },
+        "stack": {
+          "sm": {
+            "gap": "spacing/1"
+          },
+          "md": {
+            "gap": "spacing/2"
+          },
+          "lg": {
+            "gap": "spacing/3"
+          }
+        },
+        "inline": {
+          "sm": {
+            "gap": "spacing/1"
+          },
+          "md": {
+            "gap": "spacing/1"
+          },
+          "lg": {
+            "gap": "spacing/2"
+          }
+        },
+        "separator": {
+          "thin": {
+            "borderWidth": "strokeWidth/1"
+          },
+          "default": {
+            "borderWidth": "strokeWidth/1"
+          }
+        },
+        "accessibility": {
+          "focusRing": {
+            "borderWidth": "strokeWidth/1",
+            "offset": "spacing/1"
+          }
+        },
+        "panel": {
+          "sm": {
+            "paddingInlineStart": "spacing/5",
+            "paddingInlineEnd": "spacing/5",
+            "radius": "radius/1",
+            "paddingBlock": "spacing/2"
+          },
+          "md": {
+            "paddingInlineStart": "spacing/6",
+            "paddingInlineEnd": "spacing/6",
+            "radius": "radius/2",
+            "paddingBlock": "spacing/3"
+          },
+          "lg": {
+            "paddingInlineStart": "spacing/7",
+            "paddingInlineEnd": "spacing/7",
+            "radius": "radius/3",
+            "paddingBlock": "spacing/5"
+          }
+        },
+        "card": {
+          "sm": {
+            "padding": "spacing/1",
+            "radius": "radius/2"
+          },
+          "md": {
+            "padding": "spacing/2",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "padding": "spacing/3",
+            "radius": "radius/4"
+          }
+        },
+        "modal": {
+          "sm": {
+            "padding": "spacing/2",
+            "radius": "radius/2"
+          },
+          "md": {
+            "padding": "spacing/3",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "padding": "spacing/5",
+            "radius": "radius/4"
+          }
+        },
+        "message": {
+          "paddingInline": "spacing/3",
+          "gap": "spacing/1",
+          "radius": "radius/2",
+          "paddingBlock": "spacing/6"
+        },
+        "inlineLabel": {
+          "paddingInline": "spacing/5",
+          "paddingBlock": "spacing/1",
+          "gap": "spacing/3",
+          "radius": "radius/1"
+        },
+        "popover": {
+          "sm": {
+            "paddingInline": "spacing/1",
+            "paddingBlock": "spacing/1",
+            "radius": "radius/2"
+          },
+          "md": {
+            "paddingInline": "spacing/2",
+            "paddingBlock": "spacing/2",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "paddingInline": "spacing/3",
+            "paddingBlock": "spacing/3",
+            "radius": "radius/4"
+          }
+        },
+        "tooltip": {
+          "paddingInline": "spacing/1",
+          "paddingBlock": "spacing/1",
+          "radius": "radius/1"
+        },
+        "item": {
+          "sm": {
+            "height": "sizing/5",
+            "paddingInline": "spacing/5",
+            "gap": "spacing/5",
+            "radius": "radius/2"
+          },
+          "md": {
+            "height": "sizing/6",
+            "paddingInline": "spacing/6",
+            "gap": "spacing/5",
+            "radius": "radius/2"
+          },
+          "lg": {
+            "height": "sizing/7",
+            "paddingInline": "spacing/7",
+            "gap": "spacing/6",
+            "radius": "radius/2"
+          }
+        },
+        "field": {
+          "sm": {
+            "gap": "spacing/1"
+          },
+          "md": {
+            "gap": "spacing/1"
+          },
+          "lg": {
+            "gap": "spacing/2"
+          }
+        },
+        "track": {
+          "sm": {
+            "thickness": "sizing/1"
+          },
+          "md": {
+            "thickness": "sizing/2"
+          },
+          "lg": {
+            "thickness": "sizing/4"
+          }
+        },
+        "icon": {
+          "sm": {
+            "size": "sizing/1"
+          },
+          "md": {
+            "size": "sizing/2"
+          },
+          "lg": {
+            "size": "sizing/4"
+          }
+        },
+        "indicator": {
+          "sm": {
+            "size": "sizing/1",
+            "innerSize": "sizing/0",
+            "radius": "radius/1"
+          },
+          "md": {
+            "size": "sizing/4",
+            "innerSize": "sizing/1",
+            "radius": "radius/1"
+          },
+          "lg": {
+            "size": "sizing/5",
+            "innerSize": "sizing/2",
+            "radius": "radius/1"
+          }
+        },
+        "thumb": {
+          "sm": {
+            "crossAxisSize": "sizing/2",
+            "minMainAxisSize": "sizing/2",
+            "radius": "radius/full"
+          },
+          "md": {
+            "crossAxisSize": "sizing/4",
+            "minMainAxisSize": "sizing/4",
+            "radius": "radius/full"
+          },
+          "lg": {
+            "crossAxisSize": "sizing/5",
+            "minMainAxisSize": "sizing/5",
+            "radius": "radius/full"
+          }
+        },
+        "thumbnail": {
+          "sm": {
+            "size": "sizing/5",
+            "radius": "radius/1"
+          },
+          "md": {
+            "size": "sizing/6",
+            "radius": "radius/2"
+          },
+          "lg": {
+            "size": "sizing/8",
+            "radius": "radius/3"
+          }
+        },
+        "scrollbar": {
+          "thickness": "sizing/2",
+          "gutterPadding": "spacing/1"
+        },
+        "control": {
+          "sm": {
+            "height": "sizing/5",
+            "paddingInline": "spacing/5",
+            "gap": "spacing/5",
+            "radius": "radius/2",
+            "minHeight": "sizing/5",
+            "paddingBlock": "spacing/4"
+          },
+          "md": {
+            "height": "sizing/6",
+            "paddingInline": "spacing/6",
+            "gap": "spacing/5",
+            "radius": "radius/2",
+            "minHeight": "sizing/6",
+            "paddingBlock": "spacing/5"
+          },
+          "lg": {
+            "height": "sizing/7",
+            "paddingInline": "spacing/7",
+            "gap": "spacing/6",
+            "radius": "radius/2",
+            "minHeight": "sizing/7",
+            "paddingBlock": "spacing/5"
+          }
+        },
+        "view": {
+          "shell": {
+            "padding": "spacing/4",
+            "radius": "radius/5"
+          },
+          "primary": {
+            "radius": "radius/0"
+          },
+          "secondary": {
+            "padding": "spacing/5",
+            "radius": "radius/5"
+          }
+        }
+      },
+      "default": {
+        "sidebar": {
+          "mode": {
+            "default": {
+              "paddingInline": "spacing/5",
+              "radius": "radius/2"
+            }
+          }
+        },
+        "stack": {
+          "sm": {
+            "gap": "spacing/2"
+          },
+          "md": {
+            "gap": "spacing/3"
+          },
+          "lg": {
+            "gap": "spacing/4"
+          }
+        },
+        "inline": {
+          "sm": {
+            "gap": "spacing/1"
+          },
+          "md": {
+            "gap": "spacing/2"
+          },
+          "lg": {
+            "gap": "spacing/3"
+          }
+        },
+        "separator": {
+          "thin": {
+            "borderWidth": "strokeWidth/1"
+          },
+          "default": {
+            "borderWidth": "strokeWidth/2"
+          }
+        },
+        "accessibility": {
+          "focusRing": {
+            "borderWidth": "strokeWidth/2",
+            "offset": "spacing/2"
+          }
+        },
+        "panel": {
+          "sm": {
+            "paddingInlineStart": "spacing/6",
+            "paddingInlineEnd": "spacing/6",
+            "paddingBlock": "spacing/6",
+            "radius": "radius/2"
+          },
+          "md": {
+            "paddingInlineStart": "spacing/7",
+            "paddingInlineEnd": "spacing/7",
+            "paddingBlock": "spacing/7",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "paddingInlineStart": "spacing/8",
+            "paddingInlineEnd": "spacing/8",
+            "paddingBlock": "spacing/8",
+            "radius": "radius/4"
+          }
+        },
+        "card": {
+          "sm": {
+            "padding": "spacing/2",
+            "radius": "radius/3"
+          },
+          "md": {
+            "padding": "spacing/3",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "padding": "spacing/4",
+            "radius": "radius/5"
+          }
+        },
+        "modal": {
+          "sm": {
+            "padding": "spacing/3",
+            "radius": "radius/3"
+          },
+          "md": {
+            "padding": "spacing/4",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "padding": "spacing/6",
+            "radius": "radius/5"
+          }
+        },
+        "message": {
+          "paddingInline": "spacing/4",
+          "gap": "spacing/2",
+          "radius": "radius/3",
+          "paddingBlock": "spacing/7"
+        },
+        "inlineLabel": {
+          "paddingInline": "spacing/6",
+          "paddingBlock": "spacing/2",
+          "gap": "spacing/4",
+          "radius": "radius/1"
+        },
+        "popover": {
+          "sm": {
+            "paddingInline": "spacing/6",
+            "paddingBlock": "spacing/5",
+            "radius": "radius/3"
+          },
+          "md": {
+            "paddingInline": "spacing/7",
+            "paddingBlock": "spacing/6",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "paddingInline": "spacing/8",
+            "paddingBlock": "spacing/7",
+            "radius": "radius/5"
+          }
+        },
+        "tooltip": {
+          "paddingInline": "spacing/2",
+          "paddingBlock": "spacing/1",
+          "radius": "radius/2"
+        },
+        "item": {
+          "sm": {
+            "height": "sizing/6",
+            "paddingInline": "spacing/6",
+            "gap": "spacing/6",
+            "radius": "radius/3"
+          },
+          "md": {
+            "height": "sizing/7",
+            "paddingInline": "spacing/7",
+            "gap": "spacing/6",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "height": "sizing/8",
+            "paddingInline": "spacing/8",
+            "gap": "spacing/7",
+            "radius": "radius/3"
+          }
+        },
+        "field": {
+          "sm": {
+            "gap": "spacing/1"
+          },
+          "md": {
+            "gap": "spacing/2"
+          },
+          "lg": {
+            "gap": "spacing/3"
+          }
+        },
+        "track": {
+          "sm": {
+            "thickness": "sizing/2"
+          },
+          "md": {
+            "thickness": "sizing/4"
+          },
+          "lg": {
+            "thickness": "sizing/5"
+          }
+        },
+        "icon": {
+          "sm": {
+            "size": "sizing/2"
+          },
+          "md": {
+            "size": "sizing/4"
+          },
+          "lg": {
+            "size": "sizing/5"
+          }
+        },
+        "indicator": {
+          "sm": {
+            "size": "sizing/2",
+            "innerSize": "sizing/0",
+            "radius": "radius/1"
+          },
+          "md": {
+            "size": "sizing/5",
+            "innerSize": "sizing/2",
+            "radius": "radius/1"
+          },
+          "lg": {
+            "size": "sizing/6",
+            "innerSize": "sizing/4",
+            "radius": "radius/2"
+          }
+        },
+        "thumb": {
+          "sm": {
+            "crossAxisSize": "sizing/4",
+            "minMainAxisSize": "sizing/4",
+            "radius": "radius/full"
+          },
+          "md": {
+            "crossAxisSize": "sizing/5",
+            "minMainAxisSize": "sizing/5",
+            "radius": "radius/full"
+          },
+          "lg": {
+            "crossAxisSize": "sizing/6",
+            "minMainAxisSize": "sizing/6",
+            "radius": "radius/full"
+          }
+        },
+        "thumbnail": {
+          "sm": {
+            "size": "sizing/6",
+            "radius": "radius/2"
+          },
+          "md": {
+            "size": "sizing/7",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "size": "sizing/9",
+            "radius": "radius/4"
+          }
+        },
+        "scrollbar": {
+          "thickness": "sizing/4",
+          "gutterPadding": "spacing/1"
+        },
+        "control": {
+          "sm": {
+            "height": "sizing/6",
+            "paddingInline": "spacing/6",
+            "gap": "spacing/6",
+            "radius": "radius/3",
+            "minHeight": "sizing/6",
+            "paddingBlock": "spacing/5"
+          },
+          "md": {
+            "height": "sizing/7",
+            "paddingInline": "spacing/7",
+            "gap": "spacing/6",
+            "radius": "radius/3",
+            "minHeight": "sizing/7",
+            "paddingBlock": "spacing/6"
+          },
+          "lg": {
+            "height": "sizing/8",
+            "paddingInline": "spacing/8",
+            "gap": "spacing/7",
+            "radius": "radius/3",
+            "minHeight": "sizing/8",
+            "paddingBlock": "spacing/6"
+          }
+        },
+        "view": {
+          "shell": {
+            "padding": "spacing/4",
+            "radius": "radius/5"
+          },
+          "primary": {
+            "radius": "radius/0"
+          },
+          "secondary": {
+            "padding": "spacing/5",
+            "radius": "radius/5"
+          }
+        }
+      },
+      "comfortable": {
+        "sidebar": {
+          "mode": {
+            "default": {
+              "paddingInline": "spacing/6",
+              "radius": "radius/3"
+            }
+          }
+        },
+        "stack": {
+          "sm": {
+            "gap": "spacing/3"
+          },
+          "md": {
+            "gap": "spacing/4"
+          },
+          "lg": {
+            "gap": "spacing/5"
+          }
+        },
+        "inline": {
+          "sm": {
+            "gap": "spacing/2"
+          },
+          "md": {
+            "gap": "spacing/3"
+          },
+          "lg": {
+            "gap": "spacing/4"
+          }
+        },
+        "separator": {
+          "thin": {
+            "borderWidth": "strokeWidth/2"
+          },
+          "default": {
+            "borderWidth": "strokeWidth/3"
+          }
+        },
+        "accessibility": {
+          "focusRing": {
+            "borderWidth": "strokeWidth/3",
+            "offset": "spacing/3"
+          }
+        },
+        "panel": {
+          "sm": {
+            "paddingInlineStart": "spacing/7",
+            "paddingInlineEnd": "spacing/7",
+            "radius": "radius/3",
+            "paddingBlock": "spacing/4"
+          },
+          "md": {
+            "paddingInlineStart": "spacing/8",
+            "paddingInlineEnd": "spacing/8",
+            "radius": "radius/4",
+            "paddingBlock": "spacing/5"
+          },
+          "lg": {
+            "paddingInlineStart": "spacing/9",
+            "paddingInlineEnd": "spacing/9",
+            "radius": "radius/5",
+            "paddingBlock": "spacing/7"
+          }
+        },
+        "card": {
+          "sm": {
+            "padding": "spacing/3",
+            "radius": "radius/4"
+          },
+          "md": {
+            "padding": "spacing/4",
+            "radius": "radius/5"
+          },
+          "lg": {
+            "padding": "spacing/5",
+            "radius": "radius/6"
+          }
+        },
+        "modal": {
+          "sm": {
+            "padding": "spacing/4",
+            "radius": "radius/4"
+          },
+          "md": {
+            "padding": "spacing/5",
+            "radius": "radius/5"
+          },
+          "lg": {
+            "padding": "spacing/7",
+            "radius": "radius/6"
+          }
+        },
+        "message": {
+          "paddingInline": "spacing/5",
+          "gap": "spacing/3",
+          "radius": "radius/4",
+          "paddingBlock": "spacing/8"
+        },
+        "inlineLabel": {
+          "paddingInline": "spacing/7",
+          "paddingBlock": "spacing/3",
+          "gap": "spacing/5",
+          "radius": "radius/2"
+        },
+        "popover": {
+          "sm": {
+            "paddingInline": "spacing/3",
+            "paddingBlock": "spacing/3",
+            "radius": "radius/4"
+          },
+          "md": {
+            "paddingInline": "spacing/4",
+            "paddingBlock": "spacing/4",
+            "radius": "radius/5"
+          },
+          "lg": {
+            "paddingInline": "spacing/5",
+            "paddingBlock": "spacing/5",
+            "radius": "radius/5"
+          }
+        },
+        "tooltip": {
+          "paddingInline": "spacing/3",
+          "paddingBlock": "spacing/2",
+          "radius": "radius/3"
+        },
+        "item": {
+          "sm": {
+            "height": "sizing/7",
+            "paddingInline": "spacing/7",
+            "gap": "spacing/7",
+            "radius": "radius/4"
+          },
+          "md": {
+            "height": "sizing/8",
+            "paddingInline": "spacing/8",
+            "gap": "spacing/7",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "height": "sizing/9",
+            "paddingInline": "spacing/9",
+            "gap": "spacing/8",
+            "radius": "radius/4"
+          }
+        },
+        "field": {
+          "sm": {
+            "gap": "spacing/2"
+          },
+          "md": {
+            "gap": "spacing/3"
+          },
+          "lg": {
+            "gap": "spacing/4"
+          }
+        },
+        "track": {
+          "sm": {
+            "thickness": "sizing/4"
+          },
+          "md": {
+            "thickness": "sizing/5"
+          },
+          "lg": {
+            "thickness": "sizing/6"
+          }
+        },
+        "icon": {
+          "sm": {
+            "size": "sizing/4"
+          },
+          "md": {
+            "size": "sizing/5"
+          },
+          "lg": {
+            "size": "sizing/6"
+          }
+        },
+        "indicator": {
+          "sm": {
+            "size": "sizing/4",
+            "innerSize": "sizing/0",
+            "radius": "radius/2"
+          },
+          "md": {
+            "size": "sizing/6",
+            "innerSize": "sizing/4",
+            "radius": "radius/2"
+          },
+          "lg": {
+            "size": "sizing/7",
+            "innerSize": "sizing/5",
+            "radius": "radius/3"
+          }
+        },
+        "thumb": {
+          "sm": {
+            "crossAxisSize": "sizing/5",
+            "minMainAxisSize": "sizing/5",
+            "radius": "radius/full"
+          },
+          "md": {
+            "crossAxisSize": "sizing/6",
+            "minMainAxisSize": "sizing/6",
+            "radius": "radius/full"
+          },
+          "lg": {
+            "crossAxisSize": "sizing/7",
+            "minMainAxisSize": "sizing/7",
+            "radius": "radius/full"
+          }
+        },
+        "thumbnail": {
+          "sm": {
+            "size": "sizing/7",
+            "radius": "radius/3"
+          },
+          "md": {
+            "size": "sizing/8",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "size": "sizing/9",
+            "radius": "radius/5"
+          }
+        },
+        "scrollbar": {
+          "thickness": "sizing/5",
+          "gutterPadding": "spacing/2"
+        },
+        "control": {
+          "sm": {
+            "height": "sizing/7",
+            "paddingInline": "spacing/7",
+            "gap": "spacing/7",
+            "radius": "radius/4",
+            "minHeight": "sizing/7",
+            "paddingBlock": "spacing/6"
+          },
+          "md": {
+            "height": "sizing/8",
+            "paddingInline": "spacing/8",
+            "gap": "spacing/7",
+            "radius": "radius/4",
+            "minHeight": "sizing/8",
+            "paddingBlock": "spacing/7"
+          },
+          "lg": {
+            "height": "sizing/9",
+            "paddingInline": "spacing/9",
+            "gap": "spacing/8",
+            "radius": "radius/4",
+            "minHeight": "sizing/9",
+            "paddingBlock": "spacing/7"
+          }
+        },
+        "view": {
+          "shell": {
+            "padding": "spacing/4",
+            "radius": "radius/5"
+          },
+          "primary": {
+            "radius": "radius/0"
+          },
+          "secondary": {
+            "padding": "spacing/5",
+            "radius": "radius/5"
+          }
+        }
+      }
+    },
+    "platform": {
+      "web": {
+        "minTargetSize": 44
+      },
+      "desktop": {
+        "minTargetSize": 32
+      },
+      "mobile": {
+        "minTargetSize": 44
+      },
+      "hmi": {
+        "minTargetSize": 56
+      }
+    },
+    "presets": [
+      {
+        "id": "web-light",
+        "label": "Web Light",
+        "selection": {
+          "platform": "web",
+          "appearance": "light",
+          "density": "default"
+        }
+      },
+      {
+        "id": "hmi-dark",
+        "label": "HMI Dark",
+        "selection": {
+          "platform": "hmi",
+          "appearance": "dark",
+          "density": "default"
+        }
+      }
+    ]
+  },
+  "relationships": {
+    "layout": {
+      "compact": {
+        "base": {
+          "sm": {
+            "paddingInline": "spacing/2",
+            "paddingBlock": "spacing/2",
+            "radius": "radius/1"
+          },
+          "md": {
+            "paddingInline": "spacing/3",
+            "paddingBlock": "spacing/3",
+            "radius": "radius/2"
+          },
+          "lg": {
+            "paddingInline": "spacing/5",
+            "paddingBlock": "spacing/5",
+            "radius": "radius/3"
+          }
+        },
+        "sidebar": {
+          "mode": {
+            "default": {
+              "paddingInlineOffset": 1,
+              "paddingBlockOffset": 0,
+              "radiusOffset": -1,
+              "isRounded": true,
+              "isElevated": false,
+              "marginInline": "spacing/0",
+              "marginBlock": "spacing/0"
+            }
+          }
+        },
+        "panel": {
+          "sm": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          },
+          "md": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          },
+          "lg": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          }
+        },
+        "modal": {
+          "sm": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          },
+          "md": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          },
+          "lg": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          }
+        },
+        "composition": {
+          "stack": {
+            "sm": {
+              "gap": "spacing/1"
+            },
+            "md": {
+              "gap": "spacing/2"
+            },
+            "lg": {
+              "gap": "spacing/3"
+            }
+          },
+          "inline": {
+            "sm": {
+              "gap": "spacing/1"
+            },
+            "md": {
+              "gap": "spacing/1"
+            },
+            "lg": {
+              "gap": "spacing/2"
+            }
+          }
+        }
+      },
+      "default": {
+        "base": {
+          "sm": {
+            "paddingInline": "spacing/3",
+            "paddingBlock": "spacing/3",
+            "radius": "radius/2"
+          },
+          "md": {
+            "paddingInline": "spacing/4",
+            "paddingBlock": "spacing/4",
+            "radius": "radius/3"
+          },
+          "lg": {
+            "paddingInline": "spacing/6",
+            "paddingBlock": "spacing/6",
+            "radius": "radius/4"
+          }
+        },
+        "sidebar": {
+          "mode": {
+            "default": {
+              "paddingInlineOffset": 1,
+              "paddingBlockOffset": 0,
+              "radiusOffset": -1,
+              "isRounded": true,
+              "isElevated": false,
+              "marginInline": "spacing/0",
+              "marginBlock": "spacing/0"
+            }
+          }
+        },
+        "panel": {
+          "sm": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          },
+          "md": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          },
+          "lg": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          }
+        },
+        "modal": {
+          "sm": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          },
+          "md": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          },
+          "lg": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          }
+        },
+        "composition": {
+          "stack": {
+            "sm": {
+              "gap": "spacing/2"
+            },
+            "md": {
+              "gap": "spacing/3"
+            },
+            "lg": {
+              "gap": "spacing/4"
+            }
+          },
+          "inline": {
+            "sm": {
+              "gap": "spacing/1"
+            },
+            "md": {
+              "gap": "spacing/2"
+            },
+            "lg": {
+              "gap": "spacing/3"
+            }
+          }
+        }
+      },
+      "comfortable": {
+        "base": {
+          "sm": {
+            "paddingInline": "spacing/4",
+            "paddingBlock": "spacing/4",
+            "radius": "radius/3"
+          },
+          "md": {
+            "paddingInline": "spacing/5",
+            "paddingBlock": "spacing/5",
+            "radius": "radius/4"
+          },
+          "lg": {
+            "paddingInline": "spacing/7",
+            "paddingBlock": "spacing/7",
+            "radius": "radius/5"
+          }
+        },
+        "sidebar": {
+          "mode": {
+            "default": {
+              "paddingInlineOffset": 1,
+              "paddingBlockOffset": 0,
+              "radiusOffset": -1,
+              "isRounded": true,
+              "isElevated": false,
+              "marginInline": "spacing/0",
+              "marginBlock": "spacing/0"
+            }
+          }
+        },
+        "panel": {
+          "sm": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          },
+          "md": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          },
+          "lg": {
+            "paddingInlineOffset": 0,
+            "paddingInlineEndOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 0
+          }
+        },
+        "modal": {
+          "sm": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          },
+          "md": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          },
+          "lg": {
+            "paddingInlineOffset": 0,
+            "paddingBlockOffset": 0,
+            "radiusOffset": 1
+          }
+        },
+        "composition": {
+          "stack": {
+            "sm": {
+              "gap": "spacing/3"
+            },
+            "md": {
+              "gap": "spacing/4"
+            },
+            "lg": {
+              "gap": "spacing/5"
+            }
+          },
+          "inline": {
+            "sm": {
+              "gap": "spacing/2"
+            },
+            "md": {
+              "gap": "spacing/3"
+            },
+            "lg": {
+              "gap": "spacing/4"
+            }
+          }
+        }
+      }
+    },
+    "content": {
+      "card": {
+        "contentNeutralBase": {
+          "light": "neutral/500",
+          "dark": "neutral/500"
+        },
+        "solidToneOffset": -1,
+        "borderToneOffset": 0
+      },
+      "popover": {
+        "surfaceAnchors": {
+          "default": {
+            "light": "neutral/100",
+            "dark": "neutral/900"
+          },
+          "inverse": {
+            "light": "neutral/900",
+            "dark": "neutral/100"
+          }
+        },
+        "panelToneOffset": 1
+      }
+    }
+  },
+  "composition": {
+    "profile": "desktop",
+    "view": {
+      "inset": {
+        "none": "spacing/0",
+        "xs": "spacing/4",
+        "sm": "spacing/6",
+        "md": "spacing/7",
+        "lg": "spacing/8",
+        "xl": "spacing/9"
+      },
+      "gap": {
+        "none": "spacing/0",
+        "xs": "spacing/4",
+        "sm": "spacing/6",
+        "md": "spacing/7",
+        "lg": "spacing/8",
+        "xl": "spacing/9"
+      }
+    },
+    "mappings": {},
+    "themes": {}
+  }
+}

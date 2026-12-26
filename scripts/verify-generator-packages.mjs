@@ -64,3 +64,37 @@ const tokens=materialThemeToDtcg(theme,'dark');
 `);
 execFileSync(process.execPath,[join(root,'node_modules/typescript/bin/tsc'),'--noEmit','--strict','--target','ES2022','--module','NodeNext','--moduleResolution','NodeNext',join(consumer,'types.mts')],{cwd:consumer,stdio:'inherit'});
 console.log(`Packed generators: TypeScript declarations passed. Artifacts: ${temp}`);
+
+const compiler=join(root,'packages/core/compiler');
+execFileSync('pnpm',['--dir',compiler,'build'],{stdio:'inherit'});
+for (const dir of ['packages/core/tokens','packages/tokens','packages/core/compiler']) {
+  const folder=join(root,dir);
+  const {name,version}=JSON.parse(readFileSync(join(folder,'package.json')));
+  execFileSync('pnpm',['--dir',folder,'pack','--pack-destination',temp],{stdio:'pipe'});
+  const target=join(consumer,'node_modules',name);
+  mkdirSync(target,{recursive:true});
+  execFileSync('tar',['-xzf',join(temp,name.slice(1).replace('/','-')+'-'+version+'.tgz'),'-C',target,'--strip-components=1']);
+}
+writeFileSync(join(consumer,'headless.mjs'),`
+import assert from 'node:assert/strict';
+import * as api from '@alma-tokens/compiler';
+const config=api.normalizeEditorConfig(api.defaultConfig());
+const {generated}=api.buildTheme(config,'light');
+const product=api.emptyProduct();
+const rules=api.productRules(config,generated,product);
+assert(rules.recipes.Button);
+assert(api.CONCRETE_COMPONENTS.length);
+product.definitions.sample=api.definition('sample','Sample',[{id:'root',name:'Root',component:'text',label:'Example'}]);
+const ctx={catalog:{text:{name:'Text',group:'Content',axes:{},outlets:{},required:[]}},dimensions:{},variants:{}};
+assert.deepEqual(api.validateComposition(product,ctx),[]);
+assert.deepEqual(api.resolveComponent(product,ctx,'sample').issues,[]);
+const registry=api.readRegistry(config);
+const opts={prefix:'alma'};
+assert(registry.tokens.length && registry.tokens[0].metadata.id);
+assert(Object.keys(api.resolvePackage(api.prepareRegistry(registry,opts))).length);
+assert(api.webFiles(registry,opts)['alma.css'].includes('--alma-'));
+assert(JSON.parse(api.exportComponentRecipes(config)).recipes.length);
+assert(api.compositionDocumentation(config).includes('# Component recipes'));
+console.log('Packed compiler passed with Core',registry.coreVersion);
+`);
+execFileSync(process.execPath,[join(consumer,'headless.mjs')],{cwd:consumer,stdio:'inherit'});

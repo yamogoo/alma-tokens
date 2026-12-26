@@ -1,0 +1,36 @@
+{
+  "name": "@alma-tokens/compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "src",
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=neutral --format=esm --packages=bundle --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@alma-tokens/colors": "workspace:*",
+    "@alma-tokens/foundations": "workspace:*",
+    "@alma-tokens/typography": "workspace:*",
+    "@alma-tokens/core-tokens": "workspace:*",
+    "@alma-tokens/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "ajv": "8.20.0"
+  }
+}

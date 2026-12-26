@@ -1,0 +1,176 @@
+import {resolveStates,channelAllowed} from './projectInteraction';
+import {materialFacet} from './materials';
+import {materialOwners,materialParts,type MaterialOwner} from '@alma-tokens/tokens/materials';
+import {projectStyles} from './recipeStyles';
+import {semanticAxes,appearanceReference,canonicalSemanticPath,SURFACE_MODEL_ROOT} from '../semanticPath';
+import type {ResolvedAlias,ThemeBuilderConfig,TypographyRow} from './domain';
+import {appearancePath,COMPONENT_APPEARANCE_CONTRACT_VERSIONS,COMPONENT_GEOMETRY_CONTRACT_VERSIONS,CONCRETE_COMPONENTS,concreteAppearanceSlots,RECIPES,type ComponentDefinition,type ComponentToken,type ConcreteAppearanceBinding,type ConcreteMaterialization,type RecipeDefinition} from './tokenArchitecture';
+
+export const COMPONENT_RECIPE_EXPORT_VERSION=2;
+export interface RecipeTokenReferences {
+ foundations:string[];
+ effects:string[];
+ geometry:string[];
+ appearance:string[];
+ composition:string[];
+ typography:string[];
+ materialized:string[];
+}
+export interface ComponentRecipeRecord extends RecipeDefinition {
+ material?:ReturnType<typeof materialFacet>;
+ contract?:{
+  id:string;
+  category:ComponentDefinition['category'];
+  enabled:boolean;
+  materialization:ConcreteMaterialization;
+  appearanceContractVersion?:string;
+  geometryContractVersion?:string;
+  appearanceBindings:ConcreteAppearanceBinding[];
+ };
+ tokenRefs:RecipeTokenReferences;
+}
+export interface ComponentRecipeDocument {
+ recipeOverrides?:import('./recipeStyles').RecipeOverrides;
+ surfaceMaterials?:ReturnType<typeof import('./materials').materialDocument>;
+ backgrounds?:import('@alma-tokens/tokens/backgrounds').BackgroundCollection;
+ schemaVersion:typeof COMPONENT_RECIPE_EXPORT_VERSION;
+ semanticCoreVersion:number;
+ recipes:ComponentRecipeRecord[];
+ publicNames?:Record<string,string>;
+}
+const within=(path:string,root:string)=>path===root||path.startsWith(root+'/');
+const unique=(paths:string[])=>[...new Set(paths)].sort();
+
+export function materialRecipe(owner: MaterialOwner): RecipeDefinition {
+ const slot=materialParts[owner];
+ const appearance=owner==='Surface'?'panel':owner.toLowerCase();
+ return {id:owner,geometry:[appearance],appearance:[appearance],slots:[slot],anatomy:[slot],
+  behavior:['Apply material only to '+slot+'. Preserve content, border, shadow and focus.'],
+  styles:{base:{[slot]:{backgroundColor:{token:'theme/default/archetypes/'+appearance+({panel:'/background',popover:'/polarity/default/background',sidebar:'/mode/default/background'}[appearance] ?? '/background')}}},
+   size:{md:{}},defaults:{size:'md',state:'default'},states:{default:{}},statePriority:['default'],variants:{},compoundVariants:[]},
+  stateModel:['default']};
+}
+
+// These profiles publish a fixed typography vocabulary. Keep authored role
+// exclusions in advanced-ds intact instead of silently substituting a role.
+const typographyRows: Record<string, Record<string,string>> = {
+ 'apple-hig': {
+  'label-sm':'subheadline', 'label-md':'headline', 'label-lg':'headline',
+  'body-md':'body', 'body-sm':'footnote', 'caption-md':'caption', 'code-md':'body',
+ },
+ material3: {'caption-md':'body-sm', 'code-md':'body-md'},
+};
+
+// Both the inspector and export must use the same materialized slot when present.
+export function recipeColorReference(id:string, bindings:ConcreteAppearanceBinding[], concrete:ReadonlySet<string>){
+ const aliases=new Map<string,string>();
+ const component=CONCRETE_COMPONENTS.find(item=>item.id===id);
+ const owner='theme/default/'+component?.category+'/'+id;
+ if(component && id!=='button' && concrete.size){
+  for(const binding of bindings){
+   const path=canonicalSemanticPath(owner+'/'+binding.slot);
+   if(!concrete.has(path))continue;
+   const part=id==='input'?binding.slot.split('/').find(key=>['container','value','placeholder','icon'].includes(key)):'';
+   aliases.set(binding.source+'#'+part,path);
+  }
+ }
+ return (token:string,slot:string)=>{
+  if(id==='button' && token.startsWith(SURFACE_MODEL_ROOT+'/')){
+   const path=owner+token.slice(SURFACE_MODEL_ROOT.length);
+   return concrete.has(path)?path:token;
+  }
+  const part=id!=='input'?'':slot==='input'?'value':slot==='root'?(token.endsWith('/foreground')?'value':'container'):slot;
+  return aliases.get(token+'#'+part)??token;
+ };
+}
+
+export function recipeGeometryReference(component: ComponentDefinition, token: string, available: { has(path: string): boolean }) {
+ const prefix = 'component/default/archetypes/';
+ if (!token.startsWith(prefix)) return token;
+ const local = token.slice(prefix.length);
+ if (!component.geometryArchetypes.includes(local.split('/')[0])) return token;
+ const candidate = 'component/default/' + component.category + '/' + component.id + '/' +
+   (component.flatGeometry ? local.slice(local.indexOf('/') + 1) : local);
+ return available.has(candidate) ? candidate : token;
+}
+
+/** Recipes exist independently of optional concrete aliases. References come from the generated inventory. */
+export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:ComponentToken[],appearance:ResolvedAlias[],compositions:ComponentToken[],typography:TypographyRow[],foundations:readonly {name:string}[],effects:readonly {id:string}[]):ComponentRecipeRecord[]{
+ const geometryPaths=geometry.map(token=>token.id),appearancePaths=appearance.map(appearancePath);
+ const paths=[...geometryPaths,...appearancePaths,...compositions.map(token=>token.id)];
+ const rows=typographyRows[config.typography.model ?? 'advanced-ds'];
+ const groups=new Map<string,keyof RecipeTokenReferences>();
+ for(const {name} of foundations)groups.set(name,'foundations');
+ for(const {id} of effects)groups.set(id,'effects');
+ for(const path of geometryPaths)groups.set(path,'geometry');
+ for(const path of appearancePaths)groups.set(path,'appearance');
+ for(const {id} of compositions)groups.set(id,'composition');
+ for(const {id} of typography)groups.set('typography/'+id,'typography');
+ const configMaterials=config.themes.surfaceMaterials;
+ const recipes = [...RECIPES];
+ if(configMaterials)for(const owner of materialOwners) {
+  if(!recipes.some(r=>r.id===owner))recipes.push(materialRecipe(owner));
+ }
+ return recipes.map(recipe=>{
+  const component=CONCRETE_COMPONENTS.find(definition=>definition.recipe===recipe.id);
+  const appearanceBindings=component?concreteAppearanceSlots(component.id).map(binding=>({...binding,source:appearanceReference(binding.source)})):[];
+  // Button materializes the whole Surface model. Expose its channel bindings even
+  // in presets without aliases, without changing the generated Core inventory.
+  if(component?.id==='button')for(const source of appearancePaths){
+   if(source.startsWith(SURFACE_MODEL_ROOT+'/'))appearanceBindings.push({slot:source.slice(SURFACE_MODEL_ROOT.length+1),source});
+  }
+  const bindingSources=new Set(appearanceBindings.map(binding=>binding.source));
+  const compositionRoots=Object.values(recipe.composition??{}).map(path=>path.startsWith('view/')?`component/default/archetypes/${path}`:canonicalSemanticPath(path));
+  const materialized=component?paths.filter(path=>{
+   const [kind,,category,owner]=path.split('/');
+   return (kind==='theme'||kind==='component')&&category===component.category&&owner===component.id;
+  }):[];
+  const tokenRefs:RecipeTokenReferences={
+   foundations:[],effects:[],
+   geometry:geometryPaths.filter(path=>recipe.geometry.some(owner=>within(path,`component/default/archetypes/${owner}`))),
+   appearance:appearancePaths.filter(path=>bindingSources.has(path)||recipe.appearance.some(owner=>within(path,`theme/default/archetypes/${owner}`)||within(path,`theme/default/models/${owner}`))),
+   composition:paths.filter(path=>compositionRoots.some(root=>within(path,root))),
+   typography:typography.filter(row=>row.role===recipe.typography).map(row=>`typography/${row.id}`),
+   materialized,
+  };
+  const concrete=new Set(materialized);
+  const localColor=recipeColorReference(component?.id??'',appearanceBindings,concrete);
+  const states=resolveStates(config.settings?.interaction,recipe.id,recipe.stateModel).shared;
+  const usable=(path:string)=>{
+    const state=semanticAxes(path).state;
+    return !state||states.includes(state)&&channelAllowed(config.settings?.interaction,path.split('/').at(-1)!);
+  };
+  if(config.settings?.interaction){
+    tokenRefs.appearance=tokenRefs.appearance.filter(usable);
+    tokenRefs.materialized=tokenRefs.materialized.filter(usable);
+  }
+  const styles=projectStyles(recipe.styles,(ref,slot)=>{
+   if(config.settings?.interaction&&ref.token.startsWith('theme/')&&!usable(ref.token))return;
+   if(rows && ref.field){
+    const row=rows[ref.token.slice('typography/'.length)];
+    if(row)ref={...ref,token:'typography/'+row};
+   }
+   const group=groups.get(ref.token);
+   // Optional typography roles may be disabled by the author.
+   if(!group && ref.field)return;
+   if(!group)throw new Error(`Unknown ${recipe.id} style token ${ref.token}`);
+   tokenRefs[group].push(ref.token);
+   if(!component)return ref;
+   const candidate = group === 'geometry' ? recipeGeometryReference(component, ref.token, concrete)
+    : group === 'appearance' ? localColor(ref.token,slot) : ref.token;
+   return candidate !== ref.token ? {token:candidate} : ref;
+  },(axis,value)=>axis!=='state'||states.includes(value));
+  for(const key of Object.keys(tokenRefs) as (keyof RecipeTokenReferences)[])tokenRefs[key]=unique(tokenRefs[key]);
+  const owner=recipe.id as MaterialOwner;
+  const record={...recipe,stateModel:styles.statePriority,styles,tokenRefs,...(configMaterials && materialOwners.includes(owner)?{material:materialFacet(configMaterials,owner)}:{})};
+  if(!component)return record;
+  const enabled=config.components.enabled.includes(component.id);
+  return {...record,contract:{
+   id:component.id,category:component.category,enabled,
+   materialization:enabled?config.components.materialization?.[component.id]??component.materialization:'none',
+   appearanceContractVersion:COMPONENT_APPEARANCE_CONTRACT_VERSIONS[component.id as keyof typeof COMPONENT_APPEARANCE_CONTRACT_VERSIONS],
+   geometryContractVersion:COMPONENT_GEOMETRY_CONTRACT_VERSIONS[component.id as keyof typeof COMPONENT_GEOMETRY_CONTRACT_VERSIONS],
+   appearanceBindings:config.settings?.interaction?appearanceBindings.filter(b=>usable(b.source)):appearanceBindings,
+  }};
+ });
+}
