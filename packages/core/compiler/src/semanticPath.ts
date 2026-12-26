@@ -112,7 +112,7 @@ export function geometryModelPath(path: string): string {
 
 export function surfaceGenerationPath(path:string):string {
  const projected=relationshipModelPath(path);
- return projected.startsWith(SURFACE_MODEL_ROOT+'/')?projected.replace(/\/(solid|subtle|transparent)\/high(?=\/|$)/,'/$1'):projected;
+ return projected.startsWith(SURFACE_MODEL_ROOT+'/')?projected.replace(/\/(solid|subtle|transparent|outline)\/high(?=\/|$)/,'/$1'):projected;
 }
 
 export function appearanceReference(path:string):string {

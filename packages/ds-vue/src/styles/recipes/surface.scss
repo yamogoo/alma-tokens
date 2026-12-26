@@ -7,3 +7,9 @@
   background-color: var(--#{$prefix}-color-page-bg);
   border-color: var(--#{$prefix}-color-panel-border);
 }
+[data-panel-treatment='outline'] {
+  --#{$prefix}-material-color: var(--#{$prefix}-color-card-neutral-outline-bg);
+  background-color: var(--#{$prefix}-material-color);
+  color: var(--#{$prefix}-color-card-neutral-outline-fg);
+  box-shadow: inset 0 0 0 var(--#{$prefix}-sizing-strokewidth-2) var(--#{$prefix}-color-card-neutral-outline-border);
+}

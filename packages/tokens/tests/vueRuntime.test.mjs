@@ -124,8 +124,8 @@ test('runtime Surface declares all canonical facets in both appearances', () => 
   const profile=readFileSync(new URL('../css/alma.css',import.meta.url),'utf8');
   const expected=new Set();
   for(const intent of ['neutral','neutralInverse','accent','action','danger','success','warning','info'])
-    for(const treatment of ['solid','subtle','transparent'])
-      for(const prominence of ['low','medium','high'])
+    for(const treatment of ['solid','subtle','transparent','outline'])
+      for(const prominence of treatment==='outline'?['low','high']:['low','medium','high'])
         for(const state of ['default','hover','pressed','focused','selected','disabled'])
           for(const channel of ['background','foreground','border'])
             expected.add("--"+publicName({id:"surface",family:"appearance",category:"color",owner:"surface",archetype:"surface",intent,treatment,prominence,state,property:channel},{prefix:"alma"}).replaceAll(".","-"));
@@ -134,7 +134,7 @@ test('runtime Surface declares all canonical facets in both appearances', () => 
   for(const mode of ['light','dark']){
     const specific=scopes.get(mode==='light'?':root, [data-theme="light"]':'[data-theme="dark"]');
     const declarations=[...new Map([...shared,...specific]).keys()].filter(name=>/^--alma-color-surface-.*-(?:bg|fg|border)$/.test(name));
-    assert.equal(expected.size,1296);
+    assert.equal(expected.size,1296+8*2*6*3);
     assert.deepEqual(new Set(declarations),expected);
   }
 });

@@ -1,3 +1,4 @@
+@use "sass:string";
 @use "../../../../tokens/scss/prefix" as *;
 
 /* Button facet values. Contract axes live in ../../../contracts/button.json. */
@@ -3896,6 +3897,25 @@
         --#{$prefix}-button-surface-disabled-background: transparent;
         --#{$prefix}-button-surface-disabled-border: transparent;
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-250);
+      }
+    }
+  }
+}
+
+// Outline uses the same inside stroke and state cascade as all other controls.
+.#{$prefix}-button[data-button-contract='surface'][data-button-treatment='outline'] {
+  @each $intent in accent, action, neutral, neutralInverse, success, info, danger, warning {
+    &[data-button-intent='#{$intent}'] {
+      @each $level in low, high {
+        $selector: "[data-button-prominence='#{$level}']";
+        &#{$selector} {
+          @each $state in default, hover, pressed, focused, selected, disabled {
+            @each $channel, $part in (background: bg, foreground: fg, border: border) {
+              $source: --#{$prefix}-color-surface-#{string.to-lower-case($intent)}-outline-#{$level}-#{$state}-#{$part};
+              --#{$prefix}-button-surface-#{$state}-#{$channel}: var(#{$source});
+            }
+          }
+        }
       }
     }
   }

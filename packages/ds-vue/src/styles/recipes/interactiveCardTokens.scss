@@ -288,3 +288,12 @@
     }
   }
 }
+
+// Historical Figma samples keep their authored fill outside revisioned themes.
+@each $intent in accent, neutral {
+  .#{$prefix}-interactive-card[data-card-surface][data-intent='#{$intent}'][data-treatment='outline'] {
+    --#{$prefix}-interactive-card-background-default: var(--#{$prefix}-color-card-#{$intent}-outline-bg);
+    --#{$prefix}-interactive-card-border-default: var(--#{$prefix}-color-card-#{$intent}-outline-border);
+    color: var(--#{$prefix}-color-card-#{$intent}-outline-fg);
+  }
+}

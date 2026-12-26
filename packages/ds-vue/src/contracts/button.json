@@ -14,7 +14,8 @@
     "treatment": [
       "solid",
       "subtle",
-      "transparent"
+      "transparent",
+      "outline"
     ],
     "prominence": [
       "high",

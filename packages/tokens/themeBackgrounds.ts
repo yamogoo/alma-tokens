@@ -53,12 +53,12 @@ export interface PaintLibrary {
 }
 
 export const backgroundOwners = [
-  'surface/solid', 'surface/subtle', 'surface/transparent',
+  'surface/solid', 'surface/subtle', 'surface/transparent', 'surface/outline',
   'canvas', 'page', 'view', 'sidebar', 'panel', 'card', 'modal', 'popover',
   'tooltip', 'message', 'thumbnail', 'overlay', 'track', 'thumb', 'indicator', 'highlight', 'scrollbar',
 ] as const
 export type BackgroundOwner = typeof backgroundOwners[number]
-export type BackgroundTarget = BackgroundOwner | `${'button' | 'input'}/${'solid' | 'subtle' | 'transparent'}`
+export type BackgroundTarget = BackgroundOwner | `${'button' | 'input'}/${'solid' | 'subtle' | 'transparent' | 'outline'}`
 export interface BackgroundAppearance {
   /** Maximum alpha; existing more transparent states retain their opacity. */
   opacity?: string;
@@ -71,7 +71,7 @@ export const backgroundEffectId = (owner: BackgroundOwner) => `effect/background
 export function defaultBackgrounds(theme: 'alma' | 'alma-frost'): Record<string, BackgroundAppearance> {
   const backgrounds: Record<string, BackgroundAppearance> = {};
   for (const owner of backgroundOwners) {
-    if (owner === 'canvas' || ['track','thumb','indicator','highlight','scrollbar'].includes(owner)) continue;
+    if (owner === 'surface/outline' || owner === 'canvas' || ['track','thumb','indicator','highlight','scrollbar'].includes(owner)) continue;
     const id = backgroundEffectId(owner);
     if (theme === 'alma') {
       backgrounds[id] = {opacity: 'opacity/80'};

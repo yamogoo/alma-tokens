@@ -5,7 +5,7 @@ import { materialFields, materialOwners, validateMaterials, type MaterialConfig,
 import { backgroundDeclarations, libraryDeclarations, type BackgroundBindings, type BackgroundTarget, type PaintLibrary } from '@alma-tokens/tokens/backgrounds'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 import {
-  isTokenPath, resolveScope, tokenPatch, tokenValue, type Appearance, type Density,
+  isTokenPath, profileValue, resolveScope, tokenPatch, tokenValue, type Appearance, type Density,
   type Scope, type TokenOverrides, type TokenPath,
 } from '@alma-tokens/tokens/theme'
 import { axes, builtins, type ControlSize, type Visual } from './contracts/visual.ts'
@@ -264,7 +264,21 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     const values = resolveScope({ ...tokens, ...modes[mode].tokens }, mode, name, declarations)
     const bindings = mergeBackgrounds(backgrounds, modes[mode].backgrounds)
     const layers = backgroundDeclarations(paintLibrary, bindings, Object.keys(bindings) as BackgroundTarget[], dsPrefix)
-    const slots = controlSurface ? inputBindings(mode) : {}
+    const slots:Record<string,string> = controlSurface ? {...inputBindings(mode)} : {}
+    if(controlSurface && !controlSurface.prominence){
+      const prefix='--'+dsPrefix+'-color-'
+      for(const intent of controlSurface.intents){
+        const source=intent.replace('neutral-inverse','neutralinverse')
+        for(const state of ['default','hover','pressed','focused','selected','disabled']){
+          for(const channel of ['bg','fg','border']){
+            const suffix=state+'-'+channel
+            const key=prefix+'controlsurface-'+source+'-outline-'+suffix
+            const expression=profileValue(key,mode,'default')
+            if(expression)slots[key]=expression
+          }
+        }
+      }
+    }
     return Object.freeze({ ...values, ...slots, ...Object.fromEntries(paints), ...Object.fromEntries(layers) })
   }
   const scopes = reuseScopes ? parent[resolved] : Object.freeze({

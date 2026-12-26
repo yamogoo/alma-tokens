@@ -6,7 +6,8 @@ import { semanticAxes, SURFACE_MODEL_ROOT } from '../semanticPath'
 import { interactiveForegroundSeed, interactiveBackgroundSeed } from './interactiveInheritance'
 import { intentDefinitions } from './intentPolicy'
 
-import {internalSlot,treatments} from './controlSlots'
+import {COLOR_TREATMENTS as treatments} from '@alma-tokens/tokens/recipe-facets'
+import {internalSlot} from './controlSlots'
 
 export function activeControlAliases(config:ThemeBuilderConfig,aliases:SemanticAlias[]) {
   if(!config.themes.revision)return aliases
@@ -25,7 +26,7 @@ export function activeControlAliases(config:ThemeBuilderConfig,aliases:SemanticA
   for(const def of card){
     if(!def.active)continue
     const role=card.find(row=>row.roleRef===def.roleRef&&row.pattern==='default')!.name
-    for(const row of cardAppearanceSeeds(role,def.name)){
+    for(const row of cardAppearanceSeeds(role,def.name,config.themes.revision)){
       if(ids.has(row.id))continue
       for(const mode of ['light','dark'] as const){
         const step=moveScaleStep(Number(row[mode].split('/').at(-1)),0,steps)
@@ -39,9 +40,9 @@ export function activeControlAliases(config:ThemeBuilderConfig,aliases:SemanticA
     if(!def.active)continue
     const role=definitions.find(d=>d.roleRef===def.roleRef&&d.pattern==='default')!.name
     if(role.includes('/'))throw Error('Select a single-segment intent name for '+role)
-    if(def.name==='neutral-inverse' && result.some(a=>semanticAxes(a.id).intent==='neutralInverse'))continue
+    const name=def.name==='neutral-inverse' && result.some(a=>semanticAxes(a.id).intent==='neutralInverse')?'neutralInverse':def.name
     for(const treatment of treatments)for(const channel of ['foreground','background','border']) {
-      const id=SURFACE_MODEL_ROOT+'/intent/'+def.name+'/treatment/'+treatment+'/prominence/low/'+channel
+      const id=SURFACE_MODEL_ROOT+'/intent/'+name+'/treatment/'+treatment+'/prominence/low/'+channel
       if(ids.has(id))continue
       const value=(mode:ThemeMode)=>channel==='foreground'?interactiveForegroundSeed(role,treatment,mode):interactiveBackgroundSeed(role,mode)
       result.push({id,label:def.name,light:value('light'),dark:value('dark'),lightOrigin:'auto',darkOrigin:'auto'})

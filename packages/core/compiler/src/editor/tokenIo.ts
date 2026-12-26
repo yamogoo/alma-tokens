@@ -57,7 +57,7 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
  assertFiniteData(config,"config");assertFiniteData(foundations,"foundations");
  const typography=generateTypography(axis.typography),themeGeometry=compositionGeometry(config);
  for (const owner of BACKGROUND_EFFECT_OWNERS) backgroundBlur(config,axis.context.appearance,owner,foundations);
- const backgroundEffects=backgroundEffectTokens(appearance);
+ const backgroundEffects=backgroundEffectTokens(appearance,config.themes.revision);
  const componentRecipes=includeRecipes||config.components.recipeOverrides?.appearances[appearance.id]?
     componentRecipeRecords(config,components,theme,themeGeometry,typography,foundations,backgroundEffects):[];
  const contrastConfig=config.components.recipeOverrides?.appearances[appearance.id]?

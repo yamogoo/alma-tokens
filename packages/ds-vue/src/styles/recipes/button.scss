@@ -272,7 +272,7 @@ $own-interaction: ':where(:not(:has(:is(button, [role="button"], [data-button-in
   }
 }
 
-@each $treatment in "solid", "subtle", "transparent" {
+@each $treatment in "solid", "subtle", "transparent", "outline" {
   .#{$prefix}-button[data-button-contract='surface'][data-button-treatment='#{$treatment}'] {
     @include effects.backdrop(surface-treatment-#{$treatment}, button-treatment-#{$treatment});
     @include surface-state($treatment);

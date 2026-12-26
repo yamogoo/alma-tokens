@@ -3,7 +3,9 @@ export const CONTROL_SIZES = ['sm','md','lg','xl'] as const
 export const ICON_SIZES = ['sm','md','lg'] as const
 export const PROMINENCES = ['low','medium','high'] as const
 export const SURFACE_INTENTS = ['neutral','neutralInverse','accent','action','danger','success','warning','info'] as const
-export const COLOR_TREATMENTS = ['solid','subtle','transparent'] as const
+export const LEGACY_COLOR_TREATMENTS = ['solid','subtle','transparent'] as const
+export const COLOR_TREATMENTS = [...LEGACY_COLOR_TREATMENTS,'outline'] as const
+export const surfaceTreatments = (revision?:unknown) => revision ? COLOR_TREATMENTS : LEGACY_COLOR_TREATMENTS
 export const insets = ['default','insetVertical'] as const
 export const inputPresentations = ['primary','plain'] as const
 export type InputPresentation = typeof inputPresentations[number]

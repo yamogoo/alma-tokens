@@ -178,6 +178,12 @@ pnpm typecheck
 pnpm storybook
 ```
 
+### Outline treatment
+
+In Core 45, choose `outline` in the ControlSurface treatment selector to put the emphasis on the border. The default fill is transparent. Change the state bindings in the same matrix as solid, subtle and transparent. The stroke uses existing geometry and keyboard focus keeps its own ring. Check the border and text against the intended backdrop, especially over a material or image.
+
+Use `treatment="outline"` on Button, IconButton, Toggle or Input. Card can combine the treatment with `material="none"` or a material from the active library. The three original treatments remain the complete inventory for Core 44 projects.
+
 ### Geometry
 
 Open **Geometry → Contracts** for shared sizes and spacing. **Geometry → Recipes** shows the consumers of those values. **Platform → Geometry** controls the minimum interaction target separately from visual height.

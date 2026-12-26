@@ -1,3 +1,4 @@
+import {inputAxes} from '@alma-tokens/tokens/recipe-facets'
 import { metric } from '../../../storybook/metric'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
@@ -29,7 +30,7 @@ const meta = {
   argTypes: {
     intent: { control: 'inline-radio', options: ['primary', 'plain', 'accent'] },
     prominence: { control: 'inline-radio', options: ['low', 'medium', 'high'] },
-    treatment: { control: 'inline-radio', options: ['solid', 'subtle', 'transparent'] },
+    treatment: { control: 'inline-radio', options: [...inputAxes.treatment] },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
   },
   render: (args) => ({
@@ -51,6 +52,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 export const Solid: Story = { args: { treatment: 'solid', modelValue: 'Solid' } }
+export const Outline: Story = { args: { treatment: 'outline', modelValue: 'Outline' } }
 export const Subtle: Story = { args: { treatment: 'subtle', modelValue: 'Subtle' } }
 export const Transparent: Story = { args: { treatment: 'transparent', modelValue: 'Transparent' } }
 export const Filled: Story = { args: { modelValue: 'Value' } }

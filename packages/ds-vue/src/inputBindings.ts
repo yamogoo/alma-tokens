@@ -41,13 +41,15 @@ export function inputIntentBindings(intent: string, treatment: string, prominenc
   if (prominence === 'medium') throw Error('Unavailable ControlSurface prominence')
   if (!/^[a-z][a-z0-9-]*$/.test(intent)) throw Error('Invalid Input intent ' + intent)
   const prefix = '--' + dsPrefix + '-color-'
-  const variant = [intent, treatment, prominence].filter(Boolean).join('-')
+  const variant = [intent.replace('neutral-inverse','neutralinverse'), treatment, prominence].filter(Boolean).join('-')
   const original = [intent.replace('neutral-inverse','neutralinverse'), treatment, prominence ?? inputDefaults.prominence].join('-')
   const slots: Record<string,string> = {}
   for (const state of ['default','hover','focused','pressed','disabled']) {
     for (const part of ['bg','border','fg']) {
       const key = state + '-' + part
-      slots['--input-selected-' + key] = 'var(' + prefix + 'controlsurface-' + variant + '-' + key +
+      slots['--input-selected-' + key] = treatment==='outline' && !prominence
+        ? 'var(' + prefix + 'controlsurface-' + variant + '-' + key + ')'
+        : 'var(' + prefix + 'controlsurface-' + variant + '-' + key +
         ', var(' + prefix + 'surface-' + original + '-' + key + '))'
     }
   }

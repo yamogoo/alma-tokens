@@ -12,7 +12,9 @@ import { paths } from '../themeProfile.ts'
 test('theme paths match the current profile, including opaque segments and every Surface leaf', async () => {
   const source = await readFile(new URL('../css/alma.css', import.meta.url), 'utf8')
   assert.equal(themeProfile(source), await readFile(new URL('../themeProfile.ts', import.meta.url), 'utf8'))
-  assert.equal(paths.filter(path => path.startsWith('color.surface.')).length, 1296)
+  const surfaces=paths.filter(path=>path.startsWith('color.surface.'))
+  assert.equal(surfaces.filter(path=>!path.includes('.outline.')).length,1296)
+  assert.equal(surfaces.filter(path=>path.includes('.outline.')).length,8*2*6*3)
   assert.equal(paths.filter(path => path.startsWith('sizing.archetype.control.')).length, 22)
   const blocks = readProfile(source)
   for (const mode of ['light', 'dark']) {

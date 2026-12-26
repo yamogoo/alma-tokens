@@ -34,6 +34,8 @@ const selection = computed(() => {
 })
 const level = computed(() => {
   const policy = theme.value.overrides.controlSurface
+  if ((props.treatment ?? components.value.Input.treatment)==='outline' && props.prominence==='medium')
+    throw Error('Unavailable Outline prominence')
   if (!policy) return props.prominence ?? components.value.Input.prominence
   if (props.prominence === 'medium' || (!policy.prominence && props.prominence))
     throw Error('Unavailable ControlSurface prominence')

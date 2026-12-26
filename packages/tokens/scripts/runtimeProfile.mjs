@@ -40,6 +40,43 @@ export function buildProfile(prefix) {
   return scopeProfile(compiled.css, marker).replaceAll('--alma-', `--${prefix}-`);
 }
 
+// The standalone Vue profile has its own pinned palette calibration. Copy
+// role expressions, never evaluated colors or links to another treatment.
+function outlineDeclarations(base, appearances, prefix) {
+  const alpha = `--${prefix}-opacity-surface-`
+  const color = `--${prefix}-color-surface-`
+  for (const id of [...base.keys()]) {
+    if (!id.startsWith(alpha + 'solid-')) continue
+    const suffix = id.slice(alpha.length + 'solid-'.length)
+    const source = suffix === 'default-background' ? 'transparent-disabled-background' :
+      suffix.endsWith('-background') ? 'transparent-' + suffix : 'solid-' + suffix
+    const value = base.get(alpha + source)
+    if (!value) throw Error('Missing outline opacity source ' + source)
+    base.set(alpha + 'outline-' + suffix, value)
+  }
+  for (const scope of appearances) for (const [id, value] of [...scope]) {
+    if (id.startsWith('--'+prefix+'-color-card-') && id.endsWith('-subtle-fg')) {
+      const key=id.slice(0,-'subtle-fg'.length)+'outline-'
+      scope.set(key+'fg',value)
+      scope.set(key+'border',value)
+      scope.set(key+'bg','oklch(from '+value+' l c h / var(--'+prefix+'-opacity-alpha-0))')
+    }
+    if (!id.startsWith(color) || !id.includes('-subtle-') || id.includes('-medium-')) continue
+    const output = id.replace('-subtle-', '-outline-')
+    const [,,,state,channel] = id.slice(color.length).split('-')
+    const source = channel === 'border' ? scope.get(id.replace(/-border$/, '-fg')) : value
+    if (source?.startsWith('var('+color)) {
+      scope.set(output,source.replace('-subtle-','-outline-').replace(/-fg\)$/, '-'+channel+')'))
+      continue
+    }
+    if (!source?.includes('-color-role-')) throw Error('Missing profile role ' + id)
+    const part = {bg:'background',fg:'foreground',border:'border'}[channel]
+    const binding = source.replace(/-opacity-surface-subtle-[\w-]+/, '-opacity-surface-outline-' + state + '-' + part)
+    scope.set(output, binding)
+
+  }
+}
+
 export function scopeProfile(css, prefix) {
   const blocks = readProfile(css);
   const base = blocks.get(':root');
@@ -51,6 +88,7 @@ export function scopeProfile(css, prefix) {
   if (!base || !light || !dark || !compact || !comfortable || !responsive || blocks.size !== 6) {
     throw new Error('The Vue profile must define base, light/dark, compact/comfortable and responsive calibration.');
   }
+  outlineDeclarations(base,[light,dark],prefix);
   const root = new Map([...base, ...light]);
   for (const name of root.keys()) if (name !== name.toLowerCase()) throw new Error(`Non-lowercase public name: ${name}`);
   const appearanceKeys = new Set([...light.keys(), ...dark.keys()]);

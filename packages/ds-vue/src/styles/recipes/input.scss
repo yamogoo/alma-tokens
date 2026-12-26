@@ -56,10 +56,11 @@
 .#{$prefix}-input > input::placeholder { color: var(--#{$prefix}-color-text-secondary-fg); }
 .#{$prefix}-input:has(> input:disabled) { opacity: var(--#{$prefix}-opacity-disabled); }
 
-@each $treatment in 'solid', 'subtle', 'transparent' {
+@each $treatment in 'solid', 'subtle', 'transparent', 'outline' {
   .#{$prefix}-input[data-treatment='#{$treatment}'] {
     @include effects.backdrop(surface-treatment-#{$treatment}, input-treatment-#{$treatment});
-    @each $prominence in 'low', 'medium', 'high' {
+    $levels: if(sass($treatment == 'outline'): ('low', 'high'); else: ('low', 'medium', 'high'));
+    @each $prominence in $levels {
       // Share the original default declarations with fields converted to the axis-free recipe.
       $selector: "[data-prominence='#{$prominence}']";
       @if $prominence == 'low' { $selector: "#{$selector}, :not([data-prominence])"; }

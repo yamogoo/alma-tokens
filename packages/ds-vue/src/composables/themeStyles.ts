@@ -10,6 +10,14 @@ const channels = { bg: 'background', fg: 'foreground', border: 'border' } as con
 export function surfaceButtonRules(scope: Scope) {
   const rules = new Map<string, string>()
   for (const name of Object.keys(scope)) {
+    if(name.startsWith(prefix+'color-controlsurface-')){
+      const [, , intent, treatment, state, channel] = name.slice(prefix.length).split('-')
+      const facet=channels[channel as keyof typeof channels]
+      if(!facet)continue
+      const selector=`:scope .${dsPrefix}-button[data-button-contract=surface][data-button-intent="${intent}" i][data-button-treatment=${treatment}]:not([data-button-prominence])`
+      rules.set(selector,(rules.get(selector)??'')+`${prefix}button-surface-${state}-${facet}:var(${name});`)
+      continue
+    }
     if (!name.startsWith(prefix + 'color-surface-')) continue
     const [, , intent, treatment, prominence, state, channel] = name.slice(prefix.length).split('-')
     const facet = channels[channel as keyof typeof channels]

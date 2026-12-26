@@ -4318,6 +4318,9 @@
         "surface/transparent": {
           "$ref": "#/$defs/model127"
         },
+        "surface/outline": {
+          "$ref": "#/$defs/model127"
+        },
         "canvas": {
           "$ref": "#/$defs/model127"
         },
@@ -4378,6 +4381,9 @@
         "button/transparent": {
           "$ref": "#/$defs/model127"
         },
+        "button/outline": {
+          "$ref": "#/$defs/model127"
+        },
         "input/solid": {
           "$ref": "#/$defs/model127"
         },
@@ -4385,6 +4391,9 @@
           "$ref": "#/$defs/model127"
         },
         "input/transparent": {
+          "$ref": "#/$defs/model127"
+        },
+        "input/outline": {
           "$ref": "#/$defs/model127"
         }
       },
@@ -8445,6 +8454,9 @@
           "$ref": "#/$defs/model328"
         },
         "transparent": {
+          "$ref": "#/$defs/model328"
+        },
+        "outline": {
           "$ref": "#/$defs/model328"
         }
       },

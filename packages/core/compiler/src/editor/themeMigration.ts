@@ -1,6 +1,7 @@
+import {ensureOutline} from './outline'
 import type { SemanticAlias, ThemeBuilderConfig, ThemeMode } from './domain'
 import {migrateRecipePadding} from './recipeStyles'
-import { appearanceReference, canonicalSemanticPath, semanticAxes, SURFACE_MODEL_ROOT } from '../semanticPath'
+import { controlPath,appearanceReference, canonicalSemanticPath, semanticAxes, SURFACE_MODEL_ROOT } from '../semanticPath'
 import { internalSlot, inputRoot, controlRoot, treatments } from './controlSlots'
 import {inputSelection} from '@alma-tokens/tokens/recipe-facets'
 import { archetypePath } from './archetypeRevision'
@@ -143,8 +144,19 @@ export function convertPreset(legacy:ThemeBuilderConfig,origin:'new'|'migration'
   }
   revision.convertedSlots=[...defaults.keys()]
   bindings.push(...defaults.values())
+  if(theme.surfaceEffects){
+    const effects:typeof theme.surfaceEffects={}
+    for(const [id,value] of Object.entries(theme.surfaceEffects)){
+      const path=controlPath(id,revision)
+      if(Object.hasOwn(effects,path)&&JSON.stringify(effects[path])!==JSON.stringify(value))
+        throw Error('Select a Surface effect explicitly before migration: '+path)
+      effects[path]=value
+    }
+    theme.surfaceEffects=effects
+  }
   config.themes.revision=revision
   migrateRecipePadding(config.components.recipeOverrides)
+  ensureOutline(config)
   config.schemaVersion=50
   return config
 }
@@ -158,7 +170,7 @@ export function previewThemeMigration(config:ThemeBuilderConfig) {
   for (const row of [...config.themes.aliases,...config.themes.componentOverrides??[],...config.themes.default?.bindings??[]]){
     check(row.id);check(row.exportId);check(row.light);check(row.dark)
   }
-  for(const map of [config.themes.stateOverrides,config.themes.stateApplications,config.themes.surfaceBases?.branches,
+  for(const map of [config.themes.default?.surfaceEffects,config.themes.stateOverrides,config.themes.stateApplications,config.themes.surfaceBases?.branches,
     config.themes.surfaceBases?.offsets,config.themes.transparency.overrides,...Object.values(config.axes?.appearance??{}).map(a=>a.colorOverrides)])
     for (const path of Object.keys(map??{}))check(path)
   for(const [mode,entries] of Object.entries(config.components.recipeOverrides?.appearances??{}))

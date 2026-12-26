@@ -20,8 +20,8 @@ export function backgroundEffectOwner(path: string): BackgroundEffectOwner | und
 export const backgroundEffectCssName = (owner: BackgroundEffectOwner, prefix = 'alma') => `--${prefix}-${backgroundEffectId(owner).replaceAll('/', '-')}`;
 
 /** Keep the effect inventory identical in every appearance, including those without blur. */
-export function backgroundEffectTokens(appearance: AppearanceMode) {
-  return BACKGROUND_EFFECT_OWNERS.map(owner => {
+export function backgroundEffectTokens(appearance: AppearanceMode,revision?:ThemeBuilderConfig['themes']['revision']) {
+  return BACKGROUND_EFFECT_OWNERS.filter(owner=>revision||owner!=='surface/outline').map(owner => {
     const id = backgroundEffectId(owner);
     const reference = appearance.backgrounds?.[id]?.blur;
     return reference === undefined ? {id, value: 0} : {id, reference};

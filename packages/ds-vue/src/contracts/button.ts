@@ -30,6 +30,8 @@ export interface ButtonContract {
 }
 export function buttonAttributes(props: ButtonContract, hasPressed = props.pressed !== undefined, internal = false) {
   const intent = internal ? undefined : props.intent ?? (props.variant === 'transparent' ? 'action' : builtins.Button.intent)
+  if(props.treatment==='outline' && (props.prominence==='medium'||intent==='debug'))
+    throw Error('Unavailable Outline combination')
   const modern = internal ||
     props.intent !== undefined ||
     props.treatment !== undefined ||

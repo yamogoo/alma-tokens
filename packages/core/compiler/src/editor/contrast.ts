@@ -30,6 +30,10 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
   const add=(foreground:string,background:string,kind:ContrastKind,inactive=false)=>pairs.push({id:`${foreground}|${background}|${kind}`,foreground,background,kind,inactive});
   for(const path of tokens.keys())if(path.startsWith(root)||path.startsWith(SURFACE_MODEL_ROOT+'/')){
     const local=relationshipModelPath(path).slice(path.startsWith(SURFACE_MODEL_ROOT+'/')?'theme/default/models/'.length:root.length),owner=local.split("/")[0];
+    if(semanticAxes(path).treatment==='outline'&&path.endsWith('/border')){
+      const bg=path.replace(/border$/,'background')
+      if(tokens.has(bg))add(path,bg,'nonText',semanticAxes(path).state==='disabled')
+    }
     if(owner==='controlSurface'){
       if(path.endsWith('/background'))backdrops[path]=contrastPath('page/background');
       if(path.endsWith('/foreground')){
@@ -80,6 +84,10 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
       component.id==='input' && /^(?:treatment\/[^/]+\/)?(?:container|value)\/state\/[^/]+\//.test(suffix);
     if(internal && !token.light.startsWith('theme/') && !token.dark.startsWith('theme/')){
       if(path.endsWith('/background'))backdrops[path]=contrastPath('page/background');
+      if(path.includes('/treatment/outline/')&&path.endsWith('/border')){
+        const background=path.replace(/border$/,'background')
+        if(tokens.has(background))add(path,background,'nonText',semanticAxes(path).state==='disabled')
+      }
       if(path.endsWith('/foreground')&&!binding?.backgroundSlot){
         const background=path.replace('/value/state/','/container/state/').replace(/foreground$/,'background');
         if(tokens.has(background))add(path,background,'text',semanticAxes(path).state==='disabled');

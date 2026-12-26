@@ -1,3 +1,4 @@
+import {ensureOutline} from './outline'
 import {migrateRecipePadding} from './recipeStyles'
 import {validateInteraction} from './projectInteraction';
 import { validateTokenBindings } from './tokenBindings';
@@ -298,6 +299,7 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  if (canonical.colors.roles !== undefined || canonical.colors.light !== undefined || canonical.colors.dark !== undefined)
   generateColorRoles(canonical.colors);
  if(canonical.themes.revision)migrateRecipePadding(canonical.components.recipeOverrides);
+ ensureOutline(canonical)
  validateTokenBindings(canonical);
  return canonical;
 

@@ -18,7 +18,7 @@ export function interactiveBackgroundSeed(intent:string,mode:ThemeMode):string {
 
 export function interactiveForegroundSeed(family:string,treatment:string,mode:ThemeMode):string {
  const inverse=family==='neutralInverse';if(inverse)family='neutral';
- return treatment==="subtle"||treatment==="transparent"?`${family}/${mode==="light"?800:200}`:`${family}/${inverse?(mode==='light'?50:950):family==="warning"?950:50}`;
+ return treatment==="subtle"||treatment==="transparent"||treatment==="outline"?`${family}/${mode==="light"?800:200}`:`${family}/${inverse?(mode==='light'?50:950):family==="warning"?950:50}`;
 }
 
 export function resolveBaseColor(model:InteractiveBaseColors|undefined,path:string,mode:ThemeMode):{reference:string;source:string;inherited?:boolean}|undefined {

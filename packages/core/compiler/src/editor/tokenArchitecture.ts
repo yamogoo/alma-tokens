@@ -11,7 +11,8 @@ import {isUnassignedColorRole} from './colorRole';
 import {CARD_GEOMETRY_CONTRACT_VERSION,CARD_DENSITIES,CARD_PROPERTIES,CARD_SIZES,effectiveCardGeometry} from './cardGeometry';
 import {retiredGeometry} from "../layoutMigration";
 import {compositionAppearance} from "./composition";
-import {controlPath,CONTROL_SURFACE_ROOT,COLOR_TREATMENTS,SURFACE_MODEL_ROOT,appearanceReference,semanticAxes,canonicalSemanticPath,resolveSemanticIdentity,type SemanticIdentity,relationshipModelPath,geometryModelPath,semanticPathCollisions,assertCanonicalTokenPaths} from "../semanticPath";
+import {LEGACY_COLOR_TREATMENTS as COLOR_TREATMENTS} from '@alma-tokens/tokens/recipe-facets'
+import {controlPath,CONTROL_SURFACE_ROOT,SURFACE_MODEL_ROOT,appearanceReference,semanticAxes,canonicalSemanticPath,resolveSemanticIdentity,type SemanticIdentity,relationshipModelPath,geometryModelPath,semanticPathCollisions,assertCanonicalTokenPaths} from "../semanticPath";
 import {figmaOpacityRatio} from "../colorMaterialization";
 import type {
   ColorToken,
@@ -359,7 +360,7 @@ export function composeOpacity(
   return theme.map((token) => {
     const path = appearancePath(token),
       match = relationshipModelPath(path).match(
-        /^(?:theme\/default\/models|themes\/extends)\/surface\/.+\/(solid|subtle|transparent)\/(?:high\/|medium\/|low\/)?(background|foreground|border)\/(default|hover|pressed|focused|selected|disabled)$/,
+        /^(?:theme\/default\/models|themes\/extends)\/surface\/.+\/(solid|subtle|transparent|outline)\/(?:high\/|medium\/|low\/)?(background|foreground|border)\/(default|hover|pressed|focused|selected|disabled)$/,
       );
     const result = { ...token, exportId: path,semantic:resolveSemanticIdentity(path) };
     if (!match && token.extension !== "custom") return result;

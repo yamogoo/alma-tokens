@@ -41,7 +41,7 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
     minimum: Object.fromEntries(Object.entries(axes.platform).map(([k,v]) => [k,v.minTargetSize])) as ProductRules['minimum'],
   };
   const defaults = mergeLayer(product).defaults;
-  const recipes=config.themes.revision?componentRecipeRecords(config,g.components,g.canonicalTheme,g.themeGeometry,g.typography,g.foundations,backgroundEffectTokens(axes.appearance[axes.selection.appearance])):undefined;
+  const recipes=config.themes.revision?componentRecipeRecords(config,g.components,g.canonicalTheme,g.themeGeometry,g.typography,g.foundations,backgroundEffectTokens(axes.appearance[axes.selection.appearance],config.themes.revision)):undefined;
   const geometry = new Map(g.components.map(t => [t.id,t]));
   const needed = new Set<string>();
   for (const name of Object.keys(required) as Pilot[]) {

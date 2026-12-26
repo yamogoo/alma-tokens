@@ -168,7 +168,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
   function checkContrast(source: ReturnType<typeof resolveAppearance>, mode: AppearanceMode) {
     const resolvedColors = [...colors, ...colorsFor(mode)];
     const patches=config.components.recipeOverrides?.appearances[mode.id]
-    const effects=backgroundEffectTokens(mode)
+    const effects=backgroundEffectTokens(mode,config.themes.revision)
     const recipeContrast=patches?validateRecipeRules(config,mode.id,
       componentRecipeRecords(config,components,source,themeGeometry,typography,foundations,effects),
       new Set([...source.map(appearancePath),...components.map(t=>t.id),...themeGeometry.map(t=>t.id),...foundations.map(t=>t.name),...effects.map(t=>t.id)])):contrastConfig

@@ -70,6 +70,7 @@ export const Solid: Story = {
     }
   },
 }
+export const Outline: Story = { args: { intent:'action', treatment:'outline' } }
 export const Transparent: Story = { args: { intent: 'action', treatment: 'transparent' } }
 export const Subtle: Story = { args: { treatment: 'subtle' } }
 export const Small: Story = { args: { size: 'sm' } }
@@ -225,7 +226,7 @@ export const IntentsAndTreatments: Story = {
     setup: () => ({ args, intents: source.axes.intent, treatments: source.axes.treatment }),
     template: `<div style="display:grid;gap:16px">
       <div v-for="intent in intents" :key="intent" style="display:flex;flex-wrap:wrap;gap:12px;padding:12px;border-radius:16px">
-        <Button v-for="treatment in treatments" :key="treatment" v-bind="args" :intent="intent" :treatment="treatment">{{ intent }} / {{ treatment }}</Button>
+        <Button v-for="treatment in treatments.filter(t => t !== 'outline' || (intent !== 'debug' && args.prominence !== 'medium'))" :key="treatment" v-bind="args" :intent="intent" :treatment="treatment">{{ intent }} / {{ treatment }}</Button>
       </div>
     </div>`,
   }),

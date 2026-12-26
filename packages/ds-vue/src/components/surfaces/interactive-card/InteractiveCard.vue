@@ -2,6 +2,7 @@
 import { ark } from '@ark-ui/vue/factory'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
+import {useAlmaTheme} from '../../../composables/useAlmaTheme'
 import { computed, useAttrs } from 'vue'
 import { safeLinkHref, safeLinkRel } from '../../../composables/safeLink'
 defineOptions({ name: 'InteractiveCard', inheritAttrs: false })
@@ -30,6 +31,7 @@ const props = withDefaults(
 defineSlots<{ default(): unknown }>()
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const attrs = useAttrs()
+const {theme}=useAlmaTheme()
 const destination = computed(() => safeLinkHref(props.href))
 const forwarded = () => Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'rel'))
 const isDisabled = computed(() => props.disabled || props.state === 'disabled')
@@ -67,6 +69,7 @@ function activate(event: MouseEvent) {
     :tabindex="isDisabled ? -1 : undefined"
     :data-intent="intent"
     :data-treatment="treatment"
+    :data-card-surface="theme.overrides.controlSurface ? '' : undefined"
     :data-state="visualState"
     :data-forced-state="state !== undefined ? '' : undefined"
     :data-disabled="isDisabled ? '' : undefined"

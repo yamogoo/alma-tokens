@@ -66,6 +66,14 @@ export function themeProfile(css) {
   // Intern names once. Public entries come first, so the same list drives
   // type completion and expansion of references under a custom prefix.
   const ordered = [...paths].sort()
+  // Project the profile seed expressions before assigning any component
+  // context. Only selected intents are installed by the theme provider.
+  for (const scope of [base, ...Object.values(variants)]) for (const [id, expression] of [...scope]) {
+    if (!id.startsWith('--alma-color-surface-') || !id.includes('-outline-low-')) continue
+    const key = id.replace('-surface-', '-controlsurface-').replace('-outline-low-', '-outline-')
+    required.add(key)
+    scope.set(key,expression)
+  }
   const internal = [...required].filter(name => !exposed.has(name)).sort()
   const indices = new Map([...ordered.map(publicCssName), ...internal].map((name, i) => [name, i]))
   lines.push('export const paths = [', ...ordered.map(p => `  '${p.slice('alma.'.length)}',`), '] as const')

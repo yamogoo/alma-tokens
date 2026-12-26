@@ -1,6 +1,7 @@
 import type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
 export type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
 import {cleanRolePath} from './colorRole'
+import { LEGACY_COLOR_TREATMENTS } from '@alma-tokens/tokens/recipe-facets'
 import { controlPath } from '../semanticPath';
 import { patternStep, stateShift } from './intentPolicy';
 import { resolveAppearanceValues, validateRoleBindings } from '@alma-tokens/tokens/appearance';
@@ -611,7 +612,7 @@ const interactiveParts = (id: string) => {
     id.startsWith(`${candidate}/`),
   );
   return root
-    ? { root, parts: id.slice(root.length + 1).replace(/\/(solid|subtle|transparent)\/(high|medium|low)(?=\/|$)/,"/$1").split("/") }
+    ? { root, parts: id.slice(root.length + 1).replace(/\/(solid|subtle|transparent|outline)\/(high|medium|low)(?=\/|$)/,"/$1").split("/") }
     : undefined;
 };
 
@@ -826,14 +827,16 @@ export function canonicalScaleReference(reference: string, availableSteps?: read
 }
 
 /** Minimum semantic surface inventory required by the Web theme contract. */
-export function cardAppearanceSeeds(tone:string,intent=tone):SemanticAlias[]{
-  return (["subtle", "solid"] as const).flatMap((treatment) => {
+export function cardAppearanceSeeds(tone:string,intent=tone,revision?:ThemeBuilderConfig['themes']['revision']):SemanticAlias[]{
+  const treatments=revision?['subtle','solid','outline']:['subtle','solid']
+  return treatments.flatMap((treatment) => {
       const solid = treatment === "solid",
         foreground = tone === "neutral" ? "neutral" : tone;
       return [
         {
           id: `card/intent/${intent}/treatment/${treatment}/background`,
           label: `Card / ${tone} / ${treatment} / Background`,
+          ...(treatment==='outline'&&{lightOpacityRef:'opacity/0',darkOpacityRef:'opacity/0'}),
           light: solid ? `${tone}/550` : `${tone}/100`,
           dark: solid ? `${tone}/550` : `${tone}/900`,
           required: true,
@@ -848,8 +851,8 @@ export function cardAppearanceSeeds(tone:string,intent=tone):SemanticAlias[]{
         {
           id: `card/intent/${intent}/treatment/${treatment}/border`,
           label: `Card / ${tone} / ${treatment} / Border`,
-          light: solid ? `${tone}/550` : `${tone}/150`,
-          dark: solid ? `${tone}/550` : `${tone}/850`,
+          light: treatment==='outline'?interactiveForegroundSeed(tone,treatment,"light"):solid ? `${tone}/550` : `${tone}/150`,
+          dark: treatment==='outline'?interactiveForegroundSeed(tone,treatment,"dark"):solid ? `${tone}/550` : `${tone}/850`,
           required: true,
         },
       ];
@@ -4676,7 +4679,7 @@ function contentSeed(alias: SemanticAlias): SemanticAlias {
 
 export function defaultAlmaCoreAliases(): SemanticAlias[] {
   const treatmentAliases = ALMA_TREATMENT_ROLES.flatMap((role) =>
-    ALMA_COLOR_TREATMENTS.flatMap((treatment) =>
+    LEGACY_COLOR_TREATMENTS.flatMap((treatment) =>
       ["background", "foreground", "border"].map((channel) => {
         const light =
             channel === "foreground"

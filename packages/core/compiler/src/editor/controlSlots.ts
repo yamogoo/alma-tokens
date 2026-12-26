@@ -1,6 +1,6 @@
 export const inputRoot='theme/default/control/input/'
 export const controlRoot='theme/default/control/button/'
-export const treatments=['solid','subtle','transparent'] as const
+export {LEGACY_COLOR_TREATMENTS as treatments} from '@alma-tokens/tokens/recipe-facets'
 
 /** Internal controls bind to their actual slots, independently of public intent selection. */
 export function internalSlot(component:string, treatment:string, state:string, channel:string) {

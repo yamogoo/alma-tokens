@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { inputIntentBindings } from '../src/inputBindings.ts'
+import {profileValue} from '@alma-tokens/tokens/theme'
 import { inputAxes } from '@alma-tokens/tokens/recipe-facets'
 import * as sass from 'sass'
 
@@ -74,11 +75,21 @@ export function componentStyles() {
     }
     for (const m of script.matchAll(/--[\w-]+/g)) runtime.add(m[0])
   }
+  // The provider installs only the active intent subset in the current scope.
+  for(const ref of new Set(Object.values(inputIntentBindings('accent','outline')).flatMap(refs))){
+    const bindings=['light','dark'].map(mode=>{
+      const value=profileValue(ref,mode,'default')
+      if(!value || !refs(value).every(token=>profile.has(token)))throw Error('Missing profile dependency '+ref)
+      const relative=/^oklch\(from var\(--alma-color-role-[\w-]+\) l c h \/ var\(--alma-opacity-surface-outline-[\w-]+\)\)$/.test(value)
+      return {refs:refs(value),literal:!relative&&hasLiteral(ref,value)}
+    })
+    aliases.set(ref,bindings)
+  }
   // Trace the dynamic Input attributes through their actual Vue profile links.
   for (const treatment of inputAxes.treatment) {
     for (const [name, expression] of Object.entries(inputIntentBindings('accent', treatment))) {
       const references = refs(expression)
-      if (!references.some(ref => profile.has(ref))) throw Error('Missing Input channel ' + expression)
+      if (!references.some(ref => profile.has(ref)||aliases.has(ref))) throw Error('Missing Input channel ' + expression)
       if (!aliases.has(name)) aliases.set(name, [])
       aliases.get(name).push({ refs: references, literal: hasLiteral(name, expression) })
     }
