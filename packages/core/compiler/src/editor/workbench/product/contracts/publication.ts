@@ -72,6 +72,7 @@ export function publicContract(p: Product, ctx: Context, id: string) {
   });
   const members = d.kitOwner ? ctx.catalog[d.kitOwner]?.members : undefined;
   return { version: 1, identity:identityProperties(d.kitOwner??''), members, id, name: d.name, inheritedApi: d.inheritedApi, properties, projections,
+    ...(d.communication&&{communication:d.communication}),
     bindings: d.bindings, locks: d.locks, rules: d.variantOverrides, events: d.events,
     slots: d.slots.filter(slot => slot.name), facets: api.facets, parts: d.parts,
     defaults: defaults.values, issues: defaults.issues };

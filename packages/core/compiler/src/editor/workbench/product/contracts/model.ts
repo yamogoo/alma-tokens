@@ -64,6 +64,8 @@ export interface Facet extends Axis {
   interactionPart?: string;
 }
 export interface Binding {
+  mode?:'oneWay'|'twoWay';
+  write?:{from:Value;to:Value}[];
   source: string;
   map?: { from: Value; to: Value }[];
   fallback?: Value;
@@ -102,10 +104,12 @@ export interface Item {
 }
 export interface Part extends Omit<Item, 'props' | 'slots'> {
   name: string;
+  visibleWhen?:Condition;
   settings?: Values;
   when?: Condition;
 }
 export interface Definition {
+  communication?:import('./communication').Communication;
   pattern?: boolean;
   id: string;
   name: string;
@@ -143,12 +147,16 @@ export interface Product extends Layer {
   extends?: Layer & { id: string; revision: string };
 }
 export interface Call {
+  shared?:import('./communication').SharedValues;
+  record?:{key:string;values:Values};
+  environment?:Values;
+  responsive?:Values;
   interactions?: import('./interactions').InteractionOverrides;
   identity?: import('./identity').Identity;
   props?: Values;
   state?: Values;
   slots?: Record<string, Item[]>;
-  children?: Record<string, Pick<Call, 'state' | 'children'>>;
+  children?: Record<string, Pick<Call, 'state' | 'shared' | 'children'>>;
 }
 export interface Diagnostic {
   code: string;
@@ -167,6 +175,8 @@ export interface Trace {
   inheritedFrom?: string[];
 }
 export interface Node {
+  models?:Record<string,import('./communication').ModelLink>;
+  hidden?:boolean;
   interaction?: import('./interactions').Interaction;
   identity?: import('./identity').Identity;
   envVars?: { themes:import('../../../themeScopes').ThemeContext };
@@ -286,7 +296,15 @@ export const axesFor = (layer: Layer, ctx: Context, component: string): Record<s
 export function sources(def: Definition, layer: Layer, ctx: Context): Record<string, Axis> {
   const result: Record<string, Axis> = Object.fromEntries(Object.entries(def.facets).map(([key, f]) =>
     [key, { ...f, display: f.name }]));
+  for(const [id,field] of Object.entries(def.communication?.fields??{}))
+    result['@'+id]={...field,initial:field.initial??undefined,display:field.kind+' · '+field.name}
   for (const part of def.parts) {
+    const entry=get(ctx.catalog,part.component)
+    for(const name of entry?.members?.models??[]){
+      const key=address(part.id,name)
+      const meta=get(entry?.props,name)?.input
+      if(meta&&get(def.bindings,key))result[key]=meta
+    }
     for (const [key, axis] of Object.entries(axesFor(layer, ctx, part.component))) {
       const name = 'name' in axis ? String(axis.name) : key;
       result[address(part.id, key)] = { ...axis, display: address(part.name, name) };

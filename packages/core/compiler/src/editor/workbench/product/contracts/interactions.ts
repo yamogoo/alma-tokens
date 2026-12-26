@@ -1,3 +1,4 @@
+import {validatePayload,type Payload} from './events'
 import {accepts,get,validId,type Context,type Definition,type Part,type Node} from './model'
 
 const pointer=['pointerdown','pointerup','pointermove','pointerenter','pointerleave','pointerover','pointerout','pointercancel'] as const
@@ -19,7 +20,7 @@ export interface EventFilters {
   meta?:boolean
   exact?:boolean
 }
-export type InteractionAction={type:'emit'|'toggle',target:string}|{type:'set',target:string,value:boolean}
+export type InteractionAction={type:'emit',target:string,payload?:Payload}|{type:'toggle',target:string}|{type:'set',target:string,value:boolean}
 export interface EventBinding {
   id:string
   event:EventChannel
@@ -62,12 +63,12 @@ export function interactionContract(d:Definition,part:Pick<Part,'component'>,ctx
     const f=d.facets[key]
     return f.state&&!f.interactionPart&&!f.compute&&!f.private&&accepts(f,true)&&accepts(f,false)
   })
-  return {events,states,outputs:Object.keys(d.events),control,pointer:hasPointer,modifiers:eventModifiers,
+  return {events,states,outputs:[...Object.keys(d.events),...Object.entries(d.communication?.events??{}).filter(([,e])=>e.publishers.includes((part as Part).id)).map(([id])=>id)],control,pointer:hasPointer,modifiers:eventModifiers,
     required:control?['activation','focus','keyboard']:id==='form'?['submission']:[]}
 }
 
 type Report=(code:string,key:string,reason:string,fix:string)=>void
-export function resolveInteraction(d:Definition,part:Pick<Part,'id'|'component'|'interaction'>,ctx:Context,local:Interaction|undefined,fail:Report){
+export function resolveInteraction(d:Definition,part:Pick<Part,'id'|'component'|'interaction'>,ctx:Context,local:Interaction|undefined,fail:Report,sources:Record<string,import('./model').Axis>={}){
   const base=part.interaction
   if(!base&&!local)return
   const address=part.id+'.interaction'
@@ -125,6 +126,10 @@ export function resolveInteraction(d:Definition,part:Pick<Part,'id'|'component'|
     if(action!==undefined&&(!action||!validId(action.target)||!(action.type==='emit'?outputs.includes(action.target):
       (action.type==='toggle'||action.type==='set'&&typeof action.value==='boolean')&&states.includes(action.target))))
       error('INVALID_INTERACTION_TARGET','Action requires a declared output or writable boolean state','Select an available target')
+    if(action?.type==='emit'){
+      const event=get(d.communication?.events,action.target)
+      if(event&&!validatePayload(event,action.payload,sources))error('INVALID_EVENT_PAYLOAD','Check payload keys and source types')
+    }
     if(valid)bindings.push(binding)
   }
   return {...result,bindings}

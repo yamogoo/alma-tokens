@@ -49,8 +49,23 @@ export function decisions(product: Product, ctx: Context, d: Definition, key: st
 export function validate(p: Product, ctx: Context): Diagnostic[] {
   try { if (p.responsive) validatePresentation(p.responsive); }
   catch (error) { return [{ code: 'responsive', address: 'Select.overlay', reason: String(error), chain: [], fix: 'Repair the rule or reset the branch' }]; }
-  const ids = Object.keys(mergeLayer(p).definitions);
-  const issues = ids.length ? ids.flatMap(id => resolve(p, ctx, id).issues) : resolve(p, ctx, '').issues.filter(issue => issue.address !== '/');
+  const definitions=mergeLayer(p).definitions
+  const nested=new Set(Object.values(definitions).flatMap(d=>d.parts.map(part=>part.component)))
+  // Check children with their actual providers. An intermediate layout cannot
+  // be evaluated in isolation if its descendant expects an ancestor channel.
+  const remaining=new Set(Object.keys(definitions))
+  function visited(tree:Instance){
+    remaining.delete(tree.id)
+    Object.values(tree.children).forEach(visited)
+  }
+  function inspect(id:string){
+    const tree=resolve(p,ctx,id)
+    visited(tree)
+    return tree.issues
+  }
+  const issues=remaining.size?[...remaining].filter(id=>!nested.has(id)).flatMap(inspect):resolve(p,ctx,'').issues.filter(i=>i.address!=='/')
+  // Unreachable nodes and disconnected cycles must also be checked.
+  for(const id of remaining)issues.push(...inspect(id))
   const report = (code: string, address: string, reason: string, warning = false) =>
     issues.push({ code, address, reason, chain: [address], fix: 'Review the composition contract', ...(warning && {warning}) });
   if (p.validation && !['strict','extended'].includes(p.validation)) report('mode', 'validation', 'Unknown validation mode');
@@ -197,7 +212,7 @@ export function pack(p: Product) {
     const base = get(result.extends?.definitions, id);
     if (!base) continue;
     changes[id] = Object.fromEntries(Object.entries(d).filter(([key, v]) => JSON.stringify(v) !== JSON.stringify(base[key as keyof Definition])));
-    for (const key of ['projections','directProps','privateProps','variantOverrides','inheritedApi','motion'] as const)
+    for (const key of ['projections','directProps','privateProps','variantOverrides','inheritedApi','motion','communication'] as const)
       if (base[key] !== undefined && d[key] === undefined) Object.assign(changes[id], { [key]: null });
     if (base.host && !d.host) Object.assign(changes[id], { host: null });
     delete result.definitions[id];
@@ -221,7 +236,7 @@ export function unpack(raw: ReturnType<typeof pack>) {
     const base = get(p.extends?.definitions, id);
     if (!base) throw Error('Restore the pinned definition ' + id + ' before applying structural changes.');
     const def = { ...base, ...change };
-    for (const key of ['projections','directProps','privateProps','variantOverrides','inheritedApi','motion'] as const)
+    for (const key of ['projections','directProps','privateProps','variantOverrides','inheritedApi','motion','communication'] as const)
       if (def[key] === null) delete def[key];
     if (def.host === null) delete def.host;
     p.definitions[id] = def;

@@ -3,12 +3,14 @@ import { accepts, axesFor, get, type Condition, type Context, type Definition, t
 
 export { test } from './binding';
 export function operands(c: Condition): [string, Value[]][] {
+  if ('compare' in c)return [[c.compare[0],c.compare[2]===undefined?[]:[c.compare[2]]]];
   if ('equals' in c) return [[c.equals[0], [c.equals[1]]]];
   if ('in' in c) return [c.in];
   if ('not' in c) return operands(c.not);
   return ('any' in c ? c.any : c.all).flatMap(operands);
 }
 export function describe(c: Condition): string {
+  if ('compare' in c)return c.compare.join(' ');
   if ('equals' in c) return c.equals.join(' = ');
   if ('in' in c) return c.in[0] + ' ∈ [' + c.in[1].join(', ') + ']';
   if ('not' in c) return 'NOT (' + describe(c.not) + ')';
@@ -86,7 +88,7 @@ export function dependencies(def: Definition, key: string) {
     if (route.source === key || route.target === key) refs.add(id);
   for (const [name, b] of Object.entries(def.bindings)) if (b.source === key) refs.add(name);
   for (const [name, b] of Object.entries(def.variantOverrides ?? {})) if (b.source === key) refs.add(name);
-  for (const p of def.parts) check(p.id, p.when);
+  for (const p of def.parts) {check(p.id,p.when);check(p.id,p.visibleWhen)}
   for (const s of def.slots) {
     check(s.id, s.when);
     for (const rule of s.accept) check(s.id, rule.when);

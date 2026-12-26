@@ -239,6 +239,8 @@ In a composition, select a part and expand **Identity** to set or clear its opti
 
 In Product DS, open **Availability** to review affected definitions and instance paths before excluding a component. Diagnostics replace unavailable previews, including internal dependencies. Re-enable the component to restore them. Resolve every affected path before exporting.
 
+Use **Communication** to declare a shared field on a composition. In **Facets**, bind a compatible property to the field. Enable **Two-way** for a writable model. A provided alias can cross layout boundaries to a typed context consumer. Each instance owns its live values. Use **Event scope** to declare senders and subscribers, then choose the corresponding output in **Interactions**. **Show when** removes the part from the active tree. **Visibility** keeps it mounted. In Interact, open **Communication log** to inspect changes or reset the runtime.
+
 In the component inspector, open **Interactions** on a part to configure pointer hit testing, ordered event guards, listener options and actions. Choose **Instance** for a local override. Use **Interact** to try it. A child with explicit **auto** can receive pointer input beneath a parent with **none**. Keyboard focus stays independent. Use a declared output or a writable boolean state as an action target.
 
 Use **Build inclusion** to select definitions, parts or workspace branches for delivery. Excluding an ancestor keeps each local choice. **Build Preview** shows the effective selection. Download **Build manifest** to inspect excluded IDs, dependencies, assets and diagnostics. The project preserves the editing source, while Product JSON contains only the effective build.

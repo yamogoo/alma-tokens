@@ -5,6 +5,20 @@
   "properties": {
     "id": { "$ref": "#/definitions/id" },
     "name": { "type": "string" },
+    "communication":{"type":"object","additionalProperties":false,"properties":{
+      "isolate":{"type":"boolean"},
+      "fields":{"type":"object","additionalProperties":{"type":"object","required":["kind","name","choices"],
+        "properties":{"kind":{"enum":["state","record","context","environment","responsive"]},"name":{"type":"string"},
+          "choices":{"type":"array","items":{"$ref":"#/definitions/value"}},"readonly":{"type":"boolean"},"exposed":{"type":"boolean"},"nullable":{"type":"boolean"}}}},
+      "provide":{"type":"object","additionalProperties":{"type":"string"}},
+      "forward":{"type":"object","additionalProperties":{"type":"string"}},
+      "events":{"type":"object","additionalProperties":{"type":"object","required":["name","payload","publishers","subscriptions"],
+        "properties":{"name":{"type":"string"},"payload":{"type":"object","additionalProperties":{"type":"object","required":["choices"],"properties":{"choices":{"type":"array"}}}},
+          "publishers":{"type":"array","items":{"$ref":"#/definitions/id"}},
+          "subscriptions":{"type":"array","items":{"type":"object","required":["part","action"],
+            "properties":{"part":{"$ref":"#/definitions/id"},"action":{"type":"object","required":["type"],"properties":{"type":{"enum":["toggle","reset","emit","focus","set"]}}}}}}
+        }}}
+    }},
     "kitOwner": { "$ref": "#/definitions/id" },
     "inheritedApi": { "$ref": "#/definitions/id" },
     "parts": { "type": "array", "items": { "type": "object", "required": ["id","component","name"],
@@ -66,7 +80,7 @@
               "alt":{"type":"boolean"},"meta":{"type":"boolean"},"exact":{"type":"boolean"}
             }},
             "action":{"type":"object","additionalProperties":false,"required":["type","target"],
-              "properties":{"type":{"enum":["emit","toggle","set"]},"target":{"$ref":"#/definitions/id"},"value":{"type":"boolean"}}}
+              "properties":{"type":{"enum":["emit","toggle","set"]},"target":{"$ref":"#/definitions/id"},"value":{"type":"boolean"},"payload":{"type":"object"}}}
           }
         }}
       }

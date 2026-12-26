@@ -61,6 +61,10 @@ function projectLayer(layer:Layer,excluded:Set<string>,hidden:Set<string>){
     const rows=partEntries(d,excluded,buildEntry(excluded,buildKey('definition',d.id),d.name))
     const keep=(id:string)=>rows.get(id)?.included!==false
     d.parts=d.parts.filter(p=>keep(p.id))
+    for(const event of Object.values(d.communication?.events??{})){
+      event.publishers=event.publishers.filter(keep)
+      event.subscriptions=event.subscriptions.filter(s=>keep(s.part))
+    }
     d.slots=d.slots.filter(s=>keep(s.owner))
     for(const slot of d.slots){
       slot.fallback=slot.fallback.filter(keep)

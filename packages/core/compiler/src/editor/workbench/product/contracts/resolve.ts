@@ -1,3 +1,4 @@
+import {checkCommunication,scopeChannels,modelInputs,type Provided} from './communication';
 import {resolveInteraction,checkNativeNesting} from './interactions';
 import {availabilityIssues} from './availability';
 import {identityErrors,instanceIdentities,registeredScreens} from './identity';
@@ -11,7 +12,7 @@ import { accepts, address, axesFor, compatible, componentApi, core, exposed, get
   type Diagnostic, type Instance, type Item, type Layer, type Node, type Part, type Product, type Result,
   type Slot, type Trace, type Value, type Values } from './model';
 import { isImageContent } from '../../../imageAsset';
-import { choices, groups, matches, operands, test, validPair } from './rules';
+import { dependencies, choices, groups, matches, operands, test, validPair } from './rules';
 
 type Report = (code: string, address: string, reason: string, fix?: string, chain?: string[], warning?: boolean) => void;
 
@@ -78,6 +79,16 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
       else group.forEach(check => condition(owner, check));
       return;
     }
+    if('compare' in c){
+      const [key,op,value]=c.compare
+      const domain=ref(owner,key)
+      const valid=op==='exists'||op==='isEmpty'||(op==='isTrue'||op==='isFalse')&&accepts(domain,true)||
+        op==='notEquals'&&accepts(domain,value)||op==='includes'&&typeof value==='string'&&accepts(domain,'')||
+        ['greaterThan','greaterThanOrEqual','lessThan','lessThanOrEqual'].includes(op)&&typeof value==='number'&&
+          !!(domain?.range||domain?.scalar==='number'||domain?.choices.every(v=>typeof v==='number'))
+      if(!valid)fail('condition',owner,'Invalid typed comparison','Choose a compatible operator')
+      return
+    }
     if (!('equals' in c || 'in' in c)) throw Error(owner + ' unknown operator');
     const [key, values] = operands(c)[0];
     if (!Array.isArray('in' in c ? c.in : c.equals) || ('in' in c ? c.in : c.equals).length !== 2 || typeof key !== 'string')
@@ -101,6 +112,7 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
       if (!accepts(get(domains, target), value) || ['modelValue','defaultValue'].includes(key)) fail('property', target, 'Unsupported property or value');
     }
     condition('?' + p.id, p.when);
+    condition('visible/' + p.id, p.visibleWhen);
   }
   const outlets = new Set<string>();
   const names = new Set<string>();
@@ -248,6 +260,7 @@ function graph(d: Definition, layer: Layer, ctx: Context, domains: Record<string
     if (targets.has(key) || !get(domains, key) || !(kind === 'value' ? get(locals, key) !== undefined : kind === 'binding' && get(d.bindings, key)))
       fail('lock', key, 'Lock requires its own value or binding', 'Remove Expose or unlock');
   }
+  checkCommunication(d,ctx,domains,fail);
   checkProjections(d, domains, fail, edge);
   const done = new Set<string>();
   function visit(id: string, route: string[]) {
@@ -325,7 +338,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
   }
   inspect(id, []);
   function run(key: string, path: string, input: Call, enabled: boolean, stack: string[], incoming: Record<string, Trace> = {},
-    supplied: Record<string, Node[]> = {}, parentThemes=scopes?.registry.root): Instance {
+    supplied: Record<string, Node[]> = {}, parentThemes=scopes?.registry.root, provided:Provided=new Map()): Instance {
     const values: Values = {}, traces: Record<string, Trace> = {}, active: Record<string, boolean> = {};
     const instance: Instance = { id: key, path, values, traces, active, roots: [], children: {}, issues: [] };
     const fail = report(path);
@@ -394,9 +407,12 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       traces[name] = { value, source, chain, ...extra };
     }
     for (const [name, child] of Object.entries(input.children ?? {})) {
-      if (!parts.has(name) || Object.keys(child).some(k => k !== 'state' && k !== 'children'))
+      if (!parts.has(name) || Object.keys(child).some(k => k !== 'state' && k !== 'shared' && k !== 'children'))
         fail('private', name, 'Only host state can cross a nested boundary', 'Use the published API');
     }
+    const channels=scopeChannels(d,path,input,provided,fail)
+    if(input.record&&!input.record.key?.trim())fail('INVALID_RECORD',path,'Stable record key required')
+    for(const [name,value] of Object.entries(channels.values))put(name,value,'State',channels.chains.get(name)!)
     const args: Values = {};
     const direct = new Map<string, string>();
     for (const [name, f] of Object.entries(api.facets)) {
@@ -439,6 +455,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     }
     function read(name: string): Value | undefined {
       if (Object.hasOwn(values, name)) return values[name];
+      if(name.startsWith('@'))return
       const f = get(d.facets, name);
       const projection = projected(name, routes, read);
       if (projection) {
@@ -507,7 +524,9 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     function materialize(item: Item, visible: boolean, outlets: Record<string, Node[]>, incoming: Record<string, Trace>, themes:ThemeContext|undefined, external = false): Node[] {
       const props = item.props ?? {};
       const location = path + '/' + item.id;
-      const interaction=resolveInteraction(d,item,ctx,external?undefined:get(input.interactions,item.id),fail);
+      const hidden=!external&&parts.get(item.id)?.visibleWhen
+      const visibility=hidden&&!test(hidden,readActive)?{hidden:true}:{}
+      const interaction=resolveInteraction(d,item,ctx,external?undefined:get(input.interactions,item.id),fail,domains);
       if (external) {
         const start = issues.length;
         checkItem(item, ctx, layer, fail);
@@ -516,11 +535,19 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       }
       const nested = get(layer.definitions, item.component);
       if (nested) {
+        for(const [key,ref] of Object.entries(nested.communication?.forward??{})){
+          const from=get(nested.communication?.events,key)
+          const to=get(d.communication?.events,ref)
+          if(!from?.exposed||!to?.publishers.includes(item.id)||Object.keys(from.payload).length!==Object.keys(to.payload).length||
+            Object.entries(from.payload).some(([id,domain])=>!get(to.payload,id)||!compatible(domain,to.payload[id])))
+            fail('COMMUNICATION_SCOPE_VIOLATION',item.id,'Incompatible forwarded event','Declare matching public payloads')
+        }
         const state = get(input.children, item.id);
-        const child = run(item.component, location, { props, slots: item.slots, state: state?.state, children: state?.children },
-          visible, [...stack, key], incoming, outlets, themes);
+        const child = run(item.component, location, { props, slots: item.slots, state: state?.state, children: state?.children,shared:state?.shared,
+          record:input.record,environment:input.environment,responsive:input.responsive },
+          visible, [...stack, key], incoming, outlets, themes,providedValues);
         instance.children[item.id] = child;
-        return visible ? [{ id: item.id, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
+        return visible ? [{ id: item.id, ...visibility, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
           props: Object.fromEntries(Object.keys(publicAxes(apiOf(nested))).map(k => [k, child.values[k]])), slots: { default: child.roots } }] : [];
       }
       const axes = axesFor(layer, ctx, item.component);
@@ -530,7 +557,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
         const value = get(props, axis) ?? resolveAssignment(get(layer.defaults[item.component], axis) ?? descriptor.initial);
         if (value !== undefined && accepts(descriptor, value)) effective[axis] = value;
       }
-      for (const [axis, value] of Object.entries(props)) if (!accepts(get(axes, axis), value))
+      for (const [axis, value] of Object.entries(props)) if (!accepts(get(axes, axis)??(!external&&get(d.bindings,address(item.id,axis))?get(modelInputs(ctx,item.component),axis):undefined), value))
         fail('private', location + '/' + axis, 'Unsupported property');
       // Vue props without a finite product axis are only supplied by the
       // validated public call. Never forward keys from arbitrary slot records.
@@ -538,22 +565,34 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
         const [owner, name] = target.split('.');
         if (owner === item.id && !get(axes, name) && get(args, id) !== undefined) effective[name] = args[id];
       }
+      const models:NonNullable<Node['models']>={}
+      if(!external)for(const name of Object.keys(modelInputs(ctx,item.component))){
+        const binding=get(d.bindings,address(item.id,name))
+        if(!binding)continue
+        const value=get(props,name)
+        if(value!==undefined)effective[name]=value
+        if(binding.mode==='twoWay'){
+          const link=channels.links.get(binding.source)
+          if(link)models[name]={...link,write:binding.write}
+        }
+      }
       if (visible && !validPair(effective)) fail('combination', location, 'Debug requires high prominence');
       const event = !external && Object.keys(d.events).find(k => d.events[k].part === item.id);
       const selectionInherited = (incoming.material?.source === 'Inherited' || !incoming.material && props.material === undefined)
         && get(layer.defaults[item.component], 'material') === undefined;
       const material = partMaterials(ctx.surfaceMaterials ?? {}, ctx.catalog[item.component]?.name, effective, selectionInherited);
-      return visible ? [{ id: item.id, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
+      return visible ? [{ id: item.id, ...visibility, ...(Object.keys(models).length&&{models}), ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
         ...(item.component === 'container' && p.layoutPresets ? { presets: p.layoutPresets } : {}),
         ...(material ? { material } : {}), slots: outlets,
         ...(item.label ? { label: item.label } : {}), ...(item.glyph ? { glyph: item.glyph } : {}),
         ...(item.image ? { image: item.image } : {}),
         ...(item.search ? { search: true } : {}), ...(event ? { event } : {}) }] : [];
     }
+    const providedValues=channels.provide(readActive)
     const used = new Set(parts.keys());
     function build(part: Part): Node[] {
       const props: Values = {}, inputs: Record<string, Trace> = {}, outlets: Record<string, Node[]> = {};
-      for (const axis of Object.keys(axesFor(layer, ctx, part.component))) {
+      for (const axis of Object.keys({...modelInputs(ctx,part.component),...axesFor(layer, ctx, part.component)})) {
         const trace = get(traces, address(part.id, axis));
         if (trace) {
           if (trace.source !== 'Inherited' || !get(layer.definitions, part.component)) props[axis] = trace.value;
@@ -622,6 +661,11 @@ export function resolvePublic(product: Product, ctx: Context, id: string, call: 
     if (!def) return source;
     const api = componentApi(def, ctx);
     const result: Call = source.interactions?{interactions:source.interactions}:{};
+    for(const [key,value] of Object.entries(source.shared??{})){
+      const field=get(def.communication?.fields,key)
+      if(field?.kind==='state'&&field.exposed)(result.shared??={})[key]=value
+      else errors.push({code:'private',address:path+'/'+key,chain:[key],reason:'Private shared state',fix:'Expose the field first'})
+    }
     const unknown = (key: string) => errors.push({ code: 'private', address: path + '/' + key,
       chain: [path, key], reason: 'Unknown or private API name', fix: 'Use a published name' });
     for (const bag of ['props','state'] as const) {
@@ -653,4 +697,54 @@ export function resolvePublic(product: Product, ctx: Context, id: string, call: 
   const tree = resolve(product, ctx, id, convert(id, call, id));
   tree.issues.push(...errors);
   return tree;
+}
+
+// A session is owned by a single immutable definition/context pair and caller.
+// Reuse unrelated branches while typing in a root controlled text field.
+// Structural conditions, context providers and mapped writes use full resolution.
+export function componentSession(p:Product,ctx:Context,id:string,scopes?:ScopeInput){
+  const d=get(mergeLayer(p).definitions,id)
+  const direct=new Map<string,string>()
+  if(d)for(const [target,b] of Object.entries(d.bindings)){
+    const [part,key]=target.split('.')
+    if(key!=='modelValue'||!b.source.startsWith('@')||b.mode!=='twoWay'||b.map||b.fallback!==undefined||
+      Object.values(d.communication?.provide??{}).includes(b.source)||dependencies(d,target).length||
+      dependencies(d,b.source).length!==1||d.slots.some(s=>s.content?.includes(part)||s.fallback.includes(part)))continue
+    const f=get(d.communication?.fields,b.source.slice(1))
+    if(f?.kind==='state'&&f.scalar==='text'&&!f.nullable&&!f.readonly)direct.set(b.source.slice(1),target)
+  }
+  let last:Instance|undefined
+  let signature:string|undefined
+  let indexes=new Map<string,number>()
+  return (call:Call={})=>{
+    if(!direct.size)return resolve(p,ctx,id,call,scopes)
+    const {shared,...rest}=call
+    const key=JSON.stringify(rest)
+    const fields=Object.entries(shared??{})
+    if(last&&key===signature&&!last.issues.length&&fields.length===direct.size&&
+      fields.every(([id,value])=>indexes.has(id)&&typeof value==='string')){
+      let next=last
+      for(const [id,value] of fields){
+        if(next.values['@'+id]===value)continue
+        const target=direct.get(id)!
+        const index=indexes.get(id)!
+        const node=next.roots[index]
+        const roots=next.roots.slice()
+        roots[index]={...node,props:{...node.props,modelValue:value!}}
+        const values={...next.values,['@'+id]:value!,[target]:value!}
+        const channel={...next.traces['@'+id],value:value!,chain:[next.path+'/state/'+id]}
+        const traces={...next.traces,['@'+id]:channel,[target]:{...next.traces[target],value:value!,chain:[target,'@'+id,...channel.chain]}}
+        next={...next,roots,values,traces}
+      }
+      return last=next
+    }
+    signature=key
+    last=resolve(p,ctx,id,call,scopes)
+    indexes=new Map()
+    last.roots.forEach((node,i)=>{
+      const field=node.models?.modelValue?.field
+      if(field&&direct.get(field)===node.id+'.modelValue'&&last?.traces[node.id+'.modelValue']?.source==='Bound')indexes.set(field,i)
+    })
+    return last
+  }
 }

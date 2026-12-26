@@ -1,6 +1,8 @@
 // This dependency-free lookup is also shipped with the TypeScript mapping schemes.
 type Scalar = string | number | boolean;
+export type Comparison='notEquals'|'greaterThan'|'greaterThanOrEqual'|'lessThan'|'lessThanOrEqual'|'includes'|'exists'|'isEmpty'|'isTrue'|'isFalse';
 export type Condition =
+  | { compare: [string,Comparison,Scalar?] }
   | { equals: [string, Scalar] }
   | { in: [string, Scalar[]] }
   | { all: Condition[] }
@@ -8,6 +10,22 @@ export type Condition =
   | { not: Condition };
 type Immutable<T> = { readonly [K in keyof T]: Immutable<T[K]> };
 export function test(c: Immutable<Condition>, read: (key: string) => Scalar | undefined): boolean {
+  if ('compare' in c) {
+    const [key,op,operand]=c.compare;
+    const value=read(key);
+    switch(op){
+      case 'exists':return value!==undefined;
+      case 'isEmpty':return value===undefined||value==='';
+      case 'isTrue':return value===true;
+      case 'isFalse':return value===false;
+      case 'notEquals':return value!==operand;
+      case 'includes':return typeof value==='string'&&typeof operand==='string'&&value.includes(operand);
+      default:
+        if(typeof value!=='number'||typeof operand!=='number')return false;
+        return op==='greaterThan'?value>operand:op==='greaterThanOrEqual'?value>=operand:
+          op==='lessThan'?value<operand:op==='lessThanOrEqual'&&value<=operand;
+    }
+  }
   if ('equals' in c) return read(c.equals[0]) === c.equals[1];
   if ('in' in c) return c.in[1].includes(read(c.in[0])!);
   if ('not' in c) return !test(c.not, read);
