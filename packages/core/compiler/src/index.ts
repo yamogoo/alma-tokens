@@ -37,3 +37,4 @@ export {validateThemeParity,type ThemeSchema,type SemanticField} from './editor/
 export {reviewExtensions} from './editor/extensionReview'
 export * from './editor/workbench/product/contracts/registry'
 export * from './editor/workbench/product/contracts/availability'
+export * from './editor/workbench/product/contracts/build'

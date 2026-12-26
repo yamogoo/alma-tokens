@@ -130,6 +130,7 @@ export interface Layer {
 }
 export interface Product extends Layer {
   excluded?: string[];
+  buildExcluded?: string[];
   intents?: Record<string,import('../../../intentPolicy').IntentSelection>;
   validation?: 'strict' | 'extended';
   layoutPresets?: Record<string, import('@alma-tokens/tokens/layout').Preset>;

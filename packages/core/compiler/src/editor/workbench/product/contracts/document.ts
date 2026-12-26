@@ -1,3 +1,4 @@
+import {buildProduct,checkBuildKeys} from './build';
 import {checkRules,effective} from '../../motion/rules';
 import { resolvePreset, presets, spacing } from '@alma-tokens/tokens/layout';
 import validateDefinition from './apiValidator.js';
@@ -167,7 +168,9 @@ export function instructions(p: Product, ctx: Context, d: Definition, input?: Ca
   return { defaults, call, sample, tables, markdown: lines.join('\n').replaceAll('<', '&lt;') };
 }
 export function agent(p: Product, ctx: Context) {
-  const issues = validate(p, ctx);
+  const build=buildProduct(p);
+  p=build.product;
+  const issues = [...build.issues,...validate(p, ctx)];
   if (issues.some(issue => !issue.warning)) throw Error(issues.map(diagnostic).join('\n'));
   const layer = mergeLayer(p);
   const docs = Object.values(layer.definitions).map(d => [d.id, instructions(p, ctx, d)] as const);
@@ -203,6 +206,7 @@ export function pack(p: Product) {
 }
 export function unpack(raw: ReturnType<typeof pack>) {
   const { changes, ...p } = copy(raw);
+  if(p.buildExcluded!==undefined)checkBuildKeys(p.buildExcluded);
   if(p.excluded!==undefined&&(!Array.isArray(p.excluded)||p.excluded.some(id=>!validId(id)||id==='debugComponent')||
     new Set(p.excluded).size!==p.excluded.length))throw Error('Invalid component availability');
   for (const [id, change] of Object.entries(changes ?? {})) {
