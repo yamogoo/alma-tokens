@@ -7,7 +7,7 @@ import {generateColors,generateColorRoles,type ThemeBuilderConfig} from '../doma
 import {createColorMaterializer} from '../../colorMaterialization';
 import {contractCssName} from '../dtcg/css';
 import {generateTokenDocument} from '../tokenIo';
-import {scopeRegistry,uiThemeConfig,type ScopeStyles} from '../scopeColors';
+import {syntaxDeclarations,scopeRegistry,uiThemeConfig,type ScopeStyles} from '../scopeColors';
 import {emptyScopes} from '../themeScopes';
 
 // Compile once per UI definition. The instance tree only carries IDs.
@@ -41,8 +41,7 @@ export function scopeStyles(config:ThemeBuilderConfig) {
    }
   }
   if(def.domain==='syntax'){
-   for(const [role,{ref}] of Object.entries(registry.values(def)))
-    vars['--'+dsPrefix+'-color-extension-'+role.replaceAll('/','-')]=tone(ref);
+   Object.assign(vars,syntaxDeclarations(registry.values(def),tone));
    continue;
   }
   const {draft,mode}=uiThemeConfig(config,registry,def);

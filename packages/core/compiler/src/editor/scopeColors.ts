@@ -1,3 +1,4 @@
+import {dsPrefix} from '@alma-tokens/tokens/prefix'
 import {borderPattern} from './borderPattern';
 import {themeTypography} from './themeGeometry';
 import {almaCodeRoleSchema,moduleThemeAliases,resolveColorSteps,type ThemeBuilderConfig,type ThemeMode} from './domain';
@@ -69,6 +70,12 @@ export function uiThemeConfig(config:ThemeBuilderConfig,registry:ThemeRegistry,t
  if(draft.themes.default)delete draft.themes.default.scopes;
  draft.axes!.selection.appearance=mode;
  return {mode,draft};
+}
+
+export function syntaxDeclarations(values:ReturnType<ThemeRegistry['values']>,tone:(ref:string)=>string) {
+ return Object.fromEntries(Object.entries(values).map(([role,{ref}])=>[
+  '--'+dsPrefix+'-color-extension-'+role.replaceAll('/','-'),tone(ref)
+ ]))
 }
 
 export function syntaxWarnings(values:ReturnType<ThemeRegistry['values']>,colors:Map<string,string>,minimum:number) {
