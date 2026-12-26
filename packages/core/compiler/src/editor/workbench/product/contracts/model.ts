@@ -19,6 +19,7 @@ export interface Axis extends Domain {
   capability?: { id: string; property: string; value: Value };
   recipeLocked?: boolean; initial?: Assignment; display?: string }
 export interface CatalogEntry {
+  nonInteractiveHost?:boolean;
   structure?: import('./uiKit').ComponentStructure;
   passesThemes?: boolean;
   themeDomains?: import('../../../themeScopes').Domain[];
@@ -33,6 +34,7 @@ export interface CatalogEntry {
 }
 export type Catalog = Record<string, CatalogEntry>;
 export interface Context {
+  capabilities?: import('@alma-tokens/core-tokens/product').ResolvedPlatformContext['capabilities'];
   surfaceMaterials?: import('@alma-tokens/tokens/materials').MaterialConfig;
   catalog: Catalog;
   dimensions: Record<string, number>;
@@ -87,6 +89,7 @@ export interface Slot {
   content?: string[];
 }
 export interface Item {
+  interaction?: import('./interactions').Interaction;
   identity?: import('./identity').Identity;
   id: string;
   component: string;
@@ -140,6 +143,7 @@ export interface Product extends Layer {
   extends?: Layer & { id: string; revision: string };
 }
 export interface Call {
+  interactions?: import('./interactions').InteractionOverrides;
   identity?: import('./identity').Identity;
   props?: Values;
   state?: Values;
@@ -163,6 +167,7 @@ export interface Trace {
   inheritedFrom?: string[];
 }
 export interface Node {
+  interaction?: import('./interactions').Interaction;
   identity?: import('./identity').Identity;
   envVars?: { themes:import('../../../themeScopes').ThemeContext };
   presets?: Product['layoutPresets'];

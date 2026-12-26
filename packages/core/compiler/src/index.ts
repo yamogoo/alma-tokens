@@ -1,4 +1,5 @@
 export * from './editor/workbench/product/contracts/identity'
+export * from './editor/workbench/product/contracts/interactions'
 export * from './editor/workbench/product/contracts/uiKit'
 export * from './editor/themeModules'
 export * from './editor/namedChannels'

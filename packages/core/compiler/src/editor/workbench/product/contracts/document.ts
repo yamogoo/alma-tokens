@@ -204,6 +204,14 @@ export function pack(p: Product) {
   }
   return { ...result, changes };
 }
+export function checkInteractionOverrides(d:Definition,values:Call['interactions']){
+  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Invalid interaction overrides')
+  for(const [key,value] of Object.entries(values)){
+    const part=d.parts.find(p=>p.id===key)
+    if(!part||!value||value.locked!==undefined||!validateDefinition({...d,parts:[{...part,interaction:value}]}))
+      throw Error('Invalid instance interaction · '+key)
+  }
+}
 export function unpack(raw: ReturnType<typeof pack>) {
   const { changes, ...p } = copy(raw);
   if(p.buildExcluded!==undefined)checkBuildKeys(p.buildExcluded);

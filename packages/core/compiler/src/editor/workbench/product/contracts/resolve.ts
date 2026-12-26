@@ -1,3 +1,4 @@
+import {resolveInteraction,checkNativeNesting} from './interactions';
 import {availabilityIssues} from './availability';
 import {identityErrors,instanceIdentities,registeredScreens} from './identity';
 import {nodeContext,rebaseSlot,type ScopeInput} from './scopeContext';
@@ -339,6 +340,11 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     const routes = routesFor(d, domains);
     if (routes.length && issues.slice(before).some(issue => !issue.warning)) return instance;
     const parts = new Map(d.parts.map(part => [part.id, part]));
+    for(const id of Object.keys(input.interactions??{}))if(!parts.has(id))
+      fail('INVALID_INTERACTION_TARGET',id,'Unknown interaction owner','Reset the instance override');
+    for(const part of p.extends?.definitions[key]?.parts??[])if(part.interaction?.locked&&
+      JSON.stringify(parts.get(part.id)?.interaction)!==JSON.stringify(part.interaction))
+      fail('LOCKED_INTERACTION',part.id,'Inherited interaction is locked','Restore the pinned configuration');
     // Layout ownership is independent of facet decisions and material selection.
     const contexts=new Map<string,ThemeContext>();
     function contextFor(part:Part):ThemeContext|undefined {
@@ -501,6 +507,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     function materialize(item: Item, visible: boolean, outlets: Record<string, Node[]>, incoming: Record<string, Trace>, themes:ThemeContext|undefined, external = false): Node[] {
       const props = item.props ?? {};
       const location = path + '/' + item.id;
+      const interaction=resolveInteraction(d,item,ctx,external?undefined:get(input.interactions,item.id),fail);
       if (external) {
         const start = issues.length;
         checkItem(item, ctx, layer, fail);
@@ -513,7 +520,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
         const child = run(item.component, location, { props, slots: item.slots, state: state?.state, children: state?.children },
           visible, [...stack, key], incoming, outlets, themes);
         instance.children[item.id] = child;
-        return visible ? [{ id: item.id, ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
+        return visible ? [{ id: item.id, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}),
           props: Object.fromEntries(Object.keys(publicAxes(apiOf(nested))).map(k => [k, child.values[k]])), slots: { default: child.roots } }] : [];
       }
       const axes = axesFor(layer, ctx, item.component);
@@ -536,7 +543,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
       const selectionInherited = (incoming.material?.source === 'Inherited' || !incoming.material && props.material === undefined)
         && get(layer.defaults[item.component], 'material') === undefined;
       const material = partMaterials(ctx.surfaceMaterials ?? {}, ctx.catalog[item.component]?.name, effective, selectionInherited);
-      return visible ? [{ id: item.id, ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
+      return visible ? [{ id: item.id, ...(interaction && {interaction}), ...(item.identity && {identity:item.identity}), path: location, component: item.component, scope: path, ...(themes && {envVars:{themes}}), props: effective,
         ...(item.component === 'container' && p.layoutPresets ? { presets: p.layoutPresets } : {}),
         ...(material ? { material } : {}), slots: outlets,
         ...(item.label ? { label: item.label } : {}), ...(item.glyph ? { glyph: item.glyph } : {}),
@@ -588,6 +595,7 @@ export function resolve(p: Product, ctx: Context, id: string, call: Call = {}, s
     return instance;
   }
   const result = run(id, id, call, true, []);
+  checkNativeNesting(result.roots,ctx,problem);
   if(call.identity){
     const component=get(layer.definitions,id)?.kitOwner??id
     for(const issue of identityErrors([{id,component,identity:call.identity}]))problem('identity',id,issue.reason)
@@ -613,7 +621,7 @@ export function resolvePublic(product: Product, ctx: Context, id: string, call: 
     const def = get(layer.definitions, component);
     if (!def) return source;
     const api = componentApi(def, ctx);
-    const result: Call = {};
+    const result: Call = source.interactions?{interactions:source.interactions}:{};
     const unknown = (key: string) => errors.push({ code: 'private', address: path + '/' + key,
       chain: [path, key], reason: 'Unknown or private API name', fix: 'Use a published name' });
     for (const bag of ['props','state'] as const) {

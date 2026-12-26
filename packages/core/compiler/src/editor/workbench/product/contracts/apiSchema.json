@@ -8,7 +8,7 @@
     "kitOwner": { "$ref": "#/definitions/id" },
     "inheritedApi": { "$ref": "#/definitions/id" },
     "parts": { "type": "array", "items": { "type": "object", "required": ["id","component","name"],
-      "properties": { "identity": { "type": "object", "additionalProperties": false, "properties": {
+      "properties": { "interaction": { "$ref": "#/definitions/interaction" }, "identity": { "type": "object", "additionalProperties": false, "properties": {
         "id": { "$ref": "#/definitions/id" },
         "addressable": { "type":"boolean" },
         "screenId": { "type":"string", "pattern":"^[a-zA-Z][a-zA-Z0-9_-]*([.][a-zA-Z][a-zA-Z0-9_-]*)*$" },
@@ -51,6 +51,26 @@
     }
   },
   "definitions": {
+    "interaction": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "pointerPolicy": {"enum":["auto","none"]}, "locked":{"type":"boolean"},
+        "bindings":{"type":"array","items":{
+          "type":"object","additionalProperties":false,"required":["id","event","modifiers"],
+          "properties":{
+            "id":{"$ref":"#/definitions/id"},"event":{"type":"string"},
+            "modifiers":{"type":"array","items":{"type":"string"}},
+            "filters":{"type":"object","additionalProperties":false,"properties":{
+              "pointer":{"enum":["mouse","pen","touch"]},"button":{"enum":["primary","secondary","auxiliary"]},
+              "key":{"type":"string"},"ctrl":{"type":"boolean"},"shift":{"type":"boolean"},
+              "alt":{"type":"boolean"},"meta":{"type":"boolean"},"exact":{"type":"boolean"}
+            }},
+            "action":{"type":"object","additionalProperties":false,"required":["type","target"],
+              "properties":{"type":{"enum":["emit","toggle","set"]},"target":{"$ref":"#/definitions/id"},"value":{"type":"boolean"}}}
+          }
+        }}
+      }
+    },
     "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
     "target": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+[.][a-zA-Z0-9_-]+$" },
     "targets": { "type": "array", "items": { "$ref": "#/definitions/target" } },
