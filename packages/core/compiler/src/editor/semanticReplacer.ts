@@ -1,7 +1,8 @@
+import {gradientsOf} from './gradientRegistry'
 import { cleanRolePath, NO_COLOR_ROLE } from './colorRole'
 import { intentDefinitions } from './intentPolicy'
 import { stableJson } from './dtcg/graph'
-import { generateTokenDocument } from './tokenIo'
+import { exportAppearances } from './tokenIo'
 import { metaColorPath } from './keyColorReference'
 import { moduleThemeAliases,resolveColorSteps,type ThemeBuilderConfig } from './domain'
 import type { Product } from './workbench/product/contracts/model'
@@ -145,6 +146,7 @@ export function reviewRoleChanges(input:RoleScope,operations:RoleChange[]):Repla
   }
   if(t.default?.meta?.color)t.default.meta.color=rekey(t.default.meta.color,key=>removedNames.has(key)?undefined:mapping.get(key)??key)
   const slot=(id:string)=>{
+    if(id.startsWith("theme/default/meta/color/"))return ref("meta",id)
     const old=id.match(/\/intent\/([^/]+)/)?.[1]
     if(old&&removedNames.has(old)&&revision.convertedSlots?.includes(id))return
     return redirectIntent(id,mapping)
@@ -192,12 +194,16 @@ export function reviewRoleChanges(input:RoleScope,operations:RoleChange[]):Repla
   for(const [key,values] of Object.entries(bases?.branches??{}))
     for(const mode of ['light','dark'] as const)if(values[mode])values[mode]=ref(key,values[mode])
   if(bases)bases.branches=rekey(bases.branches,slot)
-  for(const gradient of Object.values(t.gradients??{}))
+  for(const gradient of Object.values(gradientsOf(t)??{}))
     for(const variant of [gradient,...Object.values(gradient.states??{})])
       for(const layer of variant.layers??[])for(const stop of layer.stops)stop.color=ref('gradient.'+gradient.name,stop.color)
   for(const product of config.products)for(const token of product.tokens)
     for(const mode of ['light','dark'] as const)token[mode].ref=ref(product.id+'.'+token.id,token[mode].ref)
   for(const mode of Object.values(config.axes?.appearance??{})){
+    if(mode.backgroundSources){
+      mode.backgroundSources=rekey(mode.backgroundSources,slot)
+      for(const [path,source] of Object.entries(mode.backgroundSources))if(source.type==='color')source.ref=ref(path,source.ref)
+    }
     mode.colorOverrides=rekey(mode.colorOverrides,slot)
     for(const [key,value] of Object.entries(mode.colorOverrides))mode.colorOverrides[key]=ref(key,value)
   }
@@ -210,15 +216,15 @@ export function reviewRoleChanges(input:RoleScope,operations:RoleChange[]):Repla
   }
   if(plan.conflicts.length)return plan
   try{
-    const document=generateTokenDocument(config)
-    for(const issue of document.issues)(issue.severity==='error'?plan.conflicts:plan.diagnostics).push(issue.path+' — '+issue.message)
+    const {documents}=exportAppearances(config)
+    for(const document of documents.values())for(const issue of document.issues)(issue.severity==='error'?plan.conflicts:plan.diagnostics).push(issue.path+' — '+issue.message)
     if(!plan.conflicts.length)plan.candidate=candidate
   }catch(error){conflict((error as Error).message)}
   return plan
 }
 
 function redirectIntent(value:string,mapping:ReadonlyMap<string,string>){
-  return value.replace(/^(theme\/default\/(?:models\/surface|archetypes\/controlSurface|control\/(?:button\/controlSurface|input))\/intent\/)([^/]+)/,
+  return value.replace(/^(theme\/default\/(?:models\/surface|archetypes\/(?:controlSurface|cardSurface)|control\/(?:button\/controlSurface|input))\/intent\/)([^/]+)/,
     (_,prefix,id)=>prefix+(mapping.get(id)??id))
 }
 

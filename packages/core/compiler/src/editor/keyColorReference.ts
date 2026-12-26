@@ -7,7 +7,7 @@ export const metaChannel = (keyPath:string, channel:'color'|'opacity') =>
 export const validMetaName = (name: string) => typeof name === 'string' && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name);
 
 
-// The immutable slug is the UI-domain ID. Only the display label is editable.
+// Label edits leave the slug intact. Structural renames go through renameKeyColor.
 export function keyColorReference(value:string) {
   const name=value.startsWith('theme.color.')?value.slice('theme.color.'.length):'';
   return validMetaName(name)?metaColorPath(name):value;

@@ -70,7 +70,7 @@ export function themeRegistry(builtins:ThemeDefinition[], scopes:ThemeScopes, av
     const result = parent===undefined ? {} : {...values(lookup(def.domain,parent),[...trail,def.id])};
     const keys = lookup(def.domain,fallback).values;
     for(const [key,ref] of Object.entries(def.values)) {
-      if (!Object.hasOwn(keys,key) || !available.has(ref)) throw Error(def.name+' / '+key+' · unresolved token '+ref);
+      if (!Object.hasOwn(keys,key) || !available.has(ref)) throw Error('Theme Contract Parity · '+def.name+' / '+key+' · unresolved token '+ref);
       result[key]={ref,from:def.id};
     }
     resolved.set(def.id,result);

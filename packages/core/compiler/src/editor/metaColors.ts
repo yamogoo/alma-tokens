@@ -4,7 +4,7 @@ import {resolveBaseColor} from './interactiveInheritance';
 import {moveScaleStep, resolveColorSteps} from './colorScales';
 import type {SemanticAlias, ThemeBuilderConfig} from './domain';
 
-export type MetaColor = {name: string; label?:string; fromSurface?:Partial<Record<'light'|'dark',boolean>>; lightOpacityRef?:string; darkOpacityRef?:string; light: string; dark: string};
+export type MetaColor = {name: string; sourceName?:string; label?:string; fromSurface?:Partial<Record<'light'|'dark',boolean>>; lightOpacityRef?:string; darkOpacityRef?:string; light: string; dark: string};
 export * from './keyColorReference';
 const keyName=(role:string)=>role.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase());
 export function surfaceColors(config:ThemeBuilderConfig):MetaColor[] {
@@ -73,7 +73,7 @@ export function metaColors(config: ThemeBuilderConfig): MetaColor[] {
   if(!rows)return [];
   const defaults=new Map(surfaceColors(config).map(row=>[row.name,row]));
   return Object.entries(rows).map(([name,value])=>{
-    const row={...value,name}, source=defaults.get(name);
+    const row={...value,name}, source=defaults.get(value.sourceName??name);
     for(const mode of ['light','dark'] as const) if(source && row.fromSurface?.[mode])row[mode]=source[mode];
     return row;
   });
@@ -84,6 +84,17 @@ export function saveKeyColors(config:ThemeBuilderConfig, rows:MetaColor[]) {
   for (const {name} of rows) {
     if (!validMetaName(name) || names.has(name) || name in Object.prototype) throw Error('Invalid or duplicate Key Color '+name);
     names.add(name);
+  }
+  if(config.themes.revision){
+    const used=metaColorUses(config)
+    for(const name of Object.keys(config.themes.default?.meta?.color??{}))
+      if(!names.has(name)&&used.has(metaColorPath(name)))throw Error('Choose a replacement for '+name)
+    for(const row of rows){
+      roleStep(row.light)
+      roleStep(row.dark)
+    }
+    ((config.themes.default ??= {}).meta ??= {}).color = Object.fromEntries(rows.map(({name,...value})=>[name,value]))
+    return
   }
   // Bulk replacement can remove a key without using the interactive replacement dialog.
   for (const alias of config.themes.aliases) {
@@ -160,7 +171,49 @@ function rewriteReferences(config:ThemeBuilderConfig, replace:(ref:string)=>stri
   }
   const t=config.themes;
   for(const bag of [t.aliases,t.default?.bindings,t.componentOverrides,t.stateOverrides,t.surfaceBases?.branches,t.surfaceBases?.defaults,t.extended,config.components.recipeOverrides,config.products]) visit(bag);
-  for (const mode of Object.values(config.axes?.appearance??{})) visit(mode.colorOverrides);
+  for (const mode of Object.values(config.axes?.appearance??{})) {
+    visit(mode.colorOverrides)
+    if(t.revision)visit(mode.backgroundSources)
+  }
+  if(t.revision){
+    visit(t.revision.appearanceBindings)
+    visit(t.contrast?.pairs)
+    visit(t.contrast?.backdrops)
+  }
+}
+
+// Preflight every sparse key before updating references. A replacement must never
+// overwrite a second local definition in the same theme.
+function moveKey(config:ThemeBuilderConfig,name:string,next:string){
+  const from=metaColorPath(name),to=metaColorPath(next)
+  const moves:(()=>void)[]=[]
+  function rekey<T>(values:Record<string,T>|undefined,key:string,destination:string){
+    if(!values||!Object.hasOwn(values,key))return
+    if(Object.hasOwn(values,destination)&&values[key]!==values[destination])
+      throw Error('Conflicting theme override for '+destination)
+    moves.push(()=>{values[destination]=values[key];delete values[key]})
+  }
+  for(const theme of config.themes.default?.scopes?.definitions??[])
+    if(theme.domain==='ui')rekey(theme.values,name,next)
+  for(const mode of Object.values(config.axes?.appearance??{}))rekey(mode.colorOverrides,from,to)
+  rekey(config.themes.contrast?.backdrops,from,to)
+  for(const group of config.themes.extended.organization?.sections.flatMap(section=>section.groups)??[]){
+    if(group.tokens.includes('color:'+name))moves.push(()=>{
+      group.tokens=[...new Set(group.tokens.map(id=>id==='color:'+name?'color:'+next:id))]
+    })
+  }
+  for(const move of moves)move()
+  rewriteReferences(config,ref=>ref===from?to:ref)
+}
+
+export function renameKeyColor(config:ThemeBuilderConfig,name:string,next:string){
+  const rows=config.themes.default?.meta?.color
+  if(!config.themes.revision||!rows||!Object.hasOwn(rows,name)||!validMetaName(next)||
+    next==='prototype'||next in Object.prototype||Object.hasOwn(rows,next))throw Error('Invalid Key Color rename')
+  moveKey(config,name,next)
+  const row=rows[name]
+  rows[next]={...row,sourceName:row.sourceName??name}
+  delete rows[name]
 }
 
 export function replaceKeyColor(config:ThemeBuilderConfig,name:string,replacement?:string) {
@@ -168,6 +221,12 @@ export function replaceKeyColor(config:ThemeBuilderConfig,name:string,replacemen
   const from=metaColorPath(name);
   if (replacement===name || (replacement && !rows.some(row=>row.name===replacement))) throw Error('Invalid replacement');
   if (metaColorUses(config).has(from) && !replacement) throw Error('Choose a replacement for '+name);
+  if(config.themes.revision){
+    if(!rows.some(row=>row.name===name))throw Error('Unknown Key Color '+name)
+    if(replacement)moveKey(config,name,replacement)
+    delete config.themes.default!.meta!.color![name]
+    return
+  }
   if (replacement) rewriteReferences(config,ref=>ref===from ? metaColorPath(replacement) : ref);
   for(const theme of config.themes.default?.scopes?.definitions??[]) if(theme.domain==='ui') delete theme.values[name];
   saveKeyColors(config,rows.filter(row=>row.name!==name));
@@ -223,6 +282,20 @@ export function metaColorUses(config: ThemeBuilderConfig): Map<string, Set<strin
   }
   for(const [path,ref] of Object.entries(surfaceBases?.defaults??{})) {
     if((['light','dark'] as const).some(mode=>resolveBaseColor(surfaceBases,path,mode)?.reference===ref))visit(ref,path);
+  }
+  if(config.themes.revision){
+    visit(surfaceBases?.defaults,'defaults')
+    visit(config.themes.revision.appearanceBindings,'appearanceBindings')
+    visit(config.themes.contrast?.pairs,'contrast')
+    visit(config.themes.contrast?.backdrops,'backdrops')
+    for(const key of Object.keys(config.themes.contrast?.backdrops??{}))visit(key,'backdrops')
+    for(const appearance of Object.values(config.axes?.appearance??{})){
+      for(const key of Object.keys(appearance.colorOverrides))visit(key,appearance.id)
+      visit(appearance.backgroundSources,appearance.id)
+    }
+    for(const row of [...aliases,...config.themes.default?.bindings??[],...componentOverrides??[]])
+      for(const mode of ['light','dark'] as const)visit(row[mode],row.exportId??row.id)
+    visit(stateOverrides,'states')
   }
   visit(surfaceBases?.branches, '');
   visit(config.themes.extended, 'extends');

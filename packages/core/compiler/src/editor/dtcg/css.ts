@@ -1,3 +1,5 @@
+import {gradientId} from '../gradientRegistry'
+import {backgroundStyle,type BackgroundSource} from '@alma-tokens/tokens/backgrounds'
 import {effectDeclarations} from '../metaEffects';
 import {isMetaColor} from '../metaColors';
 import {backgroundDeclarations,libraryDeclarations,type BackgroundTarget} from '@alma-tokens/tokens/backgrounds';
@@ -77,6 +79,21 @@ export function renderTokens(registry:Registry,options:ExportOptions,mode: Color
  const paints=library?libraryDeclarations(library,prefix):new Map<string,string>();
  const targets=new Set(Object.values(library?.appearances??{}).flatMap(bindings=>Object.keys(bindings) as BackgroundTarget[]).filter(id=>!id.startsWith('button/')&&!id.startsWith('input/')));
  const layers=new Map(registry.axes.appearance.contexts.map(id=>[id,library?backgroundDeclarations(library,library.appearances[id]??{},targets,prefix):new Map<string,string>()]));
+ for(const token of tokens){
+  const sources=token.extensions?.['org.alma.background'] as Record<string,BackgroundSource>|undefined
+  if(!sources)continue
+  const name=names.get(token.metadata.id)!
+  for(const [mode,declarations] of layers){
+   const source=sources[mode]
+   const gradient=source?.type==='gradient'?gradientId(source.ref):undefined
+   const style=backgroundStyle(library??{},{gradient},prefix,token.metadata.state)
+   for(const key of ['Image','Size','Repeat','Position'] as const)
+     declarations.set(name+'-'+key.toLowerCase(),style[`background${key}`])
+   const opacity=source?.opacityRef&&names.get(source.opacityRef)
+   declarations.set(name+'-paint-opacity',opacity?'var('+opacity+')':'1')
+   declarations.set(name+'-paint-color',gradient?'transparent':'var('+name+')')
+  }
+ }
  const compositeEffects=new Map(registry.axes.appearance.contexts.map(id=>[id,registry.effects
   ?effectDeclarations(registry.effects,registry.appearanceContexts?.[id]?.colorMode??'light',prefix,path=>{
     const name=names.get(path);return name?'var('+name+')':undefined;

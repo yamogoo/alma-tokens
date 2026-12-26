@@ -1,3 +1,4 @@
+import {gradientsOf} from './gradientRegistry'
 /** Editing aids and commands over the existing schema. No token generation algorithms. */
 import {gradientLayers} from '@alma-tokens/tokens/backgrounds';
 import {colorPrimitiveName,generateColors,generateColorRoles,resolveColorSteps,type ColorToken,type FoundationToken,type SourceColor,type ThemeBuilderConfig}from './domain';
@@ -132,7 +133,7 @@ export function changeColorScale(config: ThemeBuilderConfig, steps: readonly num
  const {themes} = config;
  for (const effect of Object.values(themes.default?.meta?.effects ?? {}))
   if (!effect.level && effect.type!=='blur') for (const mode of ['light','dark'] as const) effect[mode].color=reference(effect[mode].color);
- for (const gradient of Object.values(themes.gradients ?? {}))
+ for (const gradient of Object.values(gradientsOf(themes) ?? {}))
   for (const layer of gradientLayers(gradient)) for (const stop of layer.stops) stop.color = reference(stop.color);
  for (const alias of [...themes.aliases,...(themes.default?.bindings??[]),...(themes.componentOverrides ?? [])]) modes(alias);
  for (const color of Object.values(themes.default?.meta?.color ?? {})) modes(color);

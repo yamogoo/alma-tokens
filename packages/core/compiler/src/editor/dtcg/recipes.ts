@@ -83,11 +83,11 @@ export function publicComponentRecipes(registry:Registry,options:ExportOptions,t
  if(!recipes.length)return;
  const refs=recipes.flatMap(recipe=>Object.values(recipe.tokenRefs).flat());
  const ids=[...new Set([...refs,...overrideReferences(registry,recipes)])].sort();
- return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...materials(registry,recipes),...overrides(registry,recipes),recipes,publicNames:Object.fromEntries(ids.map(id=>[id,names.get(id)!]))};
+ return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...(registry.surfaceContracts?{surfaceContracts:registry.surfaceContracts}:{}),...materials(registry,recipes),...overrides(registry,recipes),recipes,publicNames:Object.fromEntries(ids.map(id=>[id,names.get(id)!]))};
 }
 
 /** Standalone recipe exports retain the canonical typography-row identities. */
 export function canonicalComponentRecipes(registry:Registry,options:ExportOptions,tokens:SourceToken[]):ComponentRecipeDocument {
  const recipes=projectedRecipes(registry,options,tokens,true);
- return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...materials(registry,recipes),...overrides(registry,recipes),recipes,...(registry.backgrounds?{backgrounds:registry.backgrounds}:{})};
+ return {schemaVersion:COMPONENT_RECIPE_EXPORT_VERSION,semanticCoreVersion:registry.coreVersion,...(registry.surfaceContracts?{surfaceContracts:registry.surfaceContracts}:{}),...materials(registry,recipes),...overrides(registry,recipes),recipes,...(registry.backgrounds?{backgrounds:registry.backgrounds}:{})};
 }

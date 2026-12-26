@@ -1,3 +1,4 @@
+import {requireParity,semanticFields,validateThemeParity,type SemanticField} from '../themeParity'
 import {themeTypography} from '../themeGeometry';
 import {generateTypography} from '../domain';
 import {colorManifest} from '../runtimeColors';
@@ -16,6 +17,7 @@ export function scopeStyles(config:ThemeBuilderConfig) {
  const scopedRoles = new Set([...Object.keys(config.colors.light?.roles ?? {}), ...Object.keys(config.colors.dark?.roles ?? {})]);
  const scopes=config.themes.default?.scopes??emptyScopes();
  const registry=scopeRegistry(config,colors,scopes);
+ const schemas=new Map<string,SemanticField[]>()
  const styles:ScopeStyles={};
  const palette=Object.fromEntries(colors.map(row=>[row.name,row.hex]));
  const variable=(ref:string)=>'--'+dsPrefix+'-color-role-'+ref.replaceAll('/','-');
@@ -45,6 +47,7 @@ export function scopeStyles(config:ThemeBuilderConfig) {
   }
   const {draft,mode}=uiThemeConfig(config,registry,def);
   const doc=generateTokenDocument(draft,false);
+  if(config.themes.revision)schemas.set(def.id,semanticFields(doc))
   for (const role of doc.colorRoles) {
    if (scopedRoles.has(role.name.slice(0, role.name.lastIndexOf('/'))))
     vars[variable(role.name)] = 'var(' + primitive(role.sourceRef) + ')';
@@ -60,5 +63,6 @@ export function scopeStyles(config:ThemeBuilderConfig) {
    vars[name]=opacity===1?ref:'rgb(from '+ref+' r g b / calc(alpha * '+opacity+'))';
   }
  }
+ if(config.themes.revision)requireParity(validateThemeParity(schemas))
  return {styles,seeds,palette,manifest:colorManifest(config.colors,dsPrefix),builtins:registry.definitions.filter(d=>!scopes.definitions.some(theme=>theme.id===d.id))};
 }

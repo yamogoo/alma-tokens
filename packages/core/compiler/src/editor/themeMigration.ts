@@ -1,3 +1,4 @@
+import {migrateGradients} from './gradientRegistry'
 import {ensureOutline} from './outline'
 import type { SemanticAlias, ThemeBuilderConfig, ThemeMode } from './domain'
 import {migrateRecipePadding} from './recipeStyles'
@@ -154,7 +155,12 @@ export function convertPreset(legacy:ThemeBuilderConfig,origin:'new'|'migration'
     }
     theme.surfaceEffects=effects
   }
+  if(origin==='new'&&config.themes.surfaceModel?.version===3){
+    // Start both optional levels at the baseline in new themes only.
+    config.themes.surfaceModel.tones.high=0
+  }
   config.themes.revision=revision
+  migrateGradients(config.themes)
   migrateRecipePadding(config.components.recipeOverrides)
   ensureOutline(config)
   config.schemaVersion=50

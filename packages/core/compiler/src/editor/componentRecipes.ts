@@ -1,8 +1,9 @@
+import {activeLevels,surfaceContracts} from './surfaceContract'
 import {borderContracts,borderPath} from './borderPattern'
 import {archetypePath,archetypeName} from './archetypeRevision'
-import {componentStyles} from './componentStyles';
+import {componentStyles,cardStyles} from './componentStyles';
 import {internalReference} from './recipeBindings';
-import {buttonIntents,inputIntents,intentDefinitions,defaultsByComponent} from './intentPolicy';
+import {buttonIntents,inputIntents,intentDefinitions} from './intentPolicy';
 import {resolveStates,channelAllowed} from './projectInteraction';
 import {materialFacet} from './materials';
 import {materialOwners,materialParts,type MaterialOwner} from '@alma-tokens/tokens/materials';
@@ -36,6 +37,7 @@ export interface ComponentRecipeRecord extends RecipeDefinition {
  tokenRefs:RecipeTokenReferences;
 }
 export interface ComponentRecipeDocument {
+ surfaceContracts?:ReturnType<typeof import('./surfaceContract').surfaceContracts>;
  recipeOverrides?:import('./recipeStyles').RecipeOverrides;
  surfaceMaterials?:ReturnType<typeof import('./materials').materialDocument>;
  backgrounds?:import('@alma-tokens/tokens/backgrounds').BackgroundCollection;
@@ -129,6 +131,12 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
  const field=revision?inputIntents(config):undefined;
  const neutral=active.some(d=>d.name==='neutral');
  const recipes=RECIPES.map(recipe=>configuredRecipe(config,recipe));
+ const card=surfaceContracts(config)?.cardSurface
+ if(card)for(const [id,{states}] of Object.entries(card.recipes)){
+  if(!card.intents.includes('neutral'))throw Error('Choose a replacement for the neutral CardSurface default')
+  recipes.push({id,geometry:['card'],appearance:['cardSurface'],slots:['root'],anatomy:['root'],
+    behavior:[],stateModel:states,styles:cardStyles(card.intents,card.treatments,states,card.materials)})
+ }
  if(configMaterials)for(const owner of materialOwners) {
   if(!recipes.some(r=>r.id===owner))recipes.push(materialRecipe(owner));
  }
@@ -202,7 +210,7 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
    return candidate !== ref.token ? {token:candidate} : ref;
   },(axis,value)=>axis!=='state'||states.includes(value));
   for(const key of Object.keys(tokenRefs) as (keyof RecipeTokenReferences)[])tokenRefs[key]=unique(tokenRefs[key]);
-  const owner=recipe.id as MaterialOwner;
+  const owner=(card&&Object.hasOwn(card.recipes,recipe.id)?'Surface':recipe.id) as MaterialOwner;
   const owners=revision?{
     geometry:recipe.geometry.map(archetypeName),
     appearance:unique(recipe.appearance.map(owner=>owner==='icon'?'text':owner==='surface'?'controlSurface':archetypeName(owner)))
@@ -229,8 +237,7 @@ export function configuredRecipe(config:ThemeBuilderConfig,recipe:RecipeDefiniti
    const owner=CONCRETE_COMPONENTS.find(c=>c.recipe===recipe.id);
    const logical=(definition:RecipeDefinition)=>({...definition,styles:projectStyles(definition.styles,ref=>ref,undefined,logicalPadding)})
    if(!owner?.appearanceOwners.includes('surface'))return logical(recipe);
-   const level=owner.id==='input'?defaultsByComponent.input:defaultsByComponent.button;
-   const levels=revision.prominence?.enabled?['low','high']:[level];
+   const levels=activeLevels(revision);
    const allowed=recipe.id==='Button'?buttonIntents(config):recipe.id==='Input'?inputIntents(config):undefined;
    const names=allowed?.names??intentDefinitions(config,'controlSurface').filter(d=>d.active).map(d=>d.name);
    return logical({...recipe,styles:componentStyles(recipe.id,{intents:names,levels,

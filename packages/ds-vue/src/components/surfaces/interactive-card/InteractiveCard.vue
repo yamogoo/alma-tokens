@@ -3,7 +3,9 @@ import {cardSeparator,provideSurfaceSeparator} from '../../../composables/surfac
 import { ark } from '@ark-ui/vue/factory'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
-import {useAlmaTheme} from '../../../composables/useAlmaTheme'
+import {useCardSurface,type CardTreatment} from '../../../composables/cardSurface'
+import MaterialLayer from '../surface/MaterialLayer.vue'
+import {useMaterial} from '../../../composables/material'
 import { computed, useAttrs } from 'vue'
 import { safeLinkHref, safeLinkRel } from '../../../composables/safeLink'
 defineOptions({ name: 'InteractiveCard', inheritAttrs: false })
@@ -12,13 +14,14 @@ const props = withDefaults(
   defineProps<{
     /** A destination renders a native link; otherwise the card is a native button. */
     href?: string
-    intent?: 'neutral' | 'accent'
-    treatment?: 'solid' | 'outline'
+    intent?: string
+    material?: string
+    treatment?: CardTreatment
     /** Controlled selection, independent of keyboard focus. */
     selected?: boolean
     disabled?: boolean
     /** Explicit visual state for previews; normally use native hover/active and selected/disabled. */
-    state?: 'default' | 'hover' | 'pressed' | 'selected' | 'disabled'
+    state?: 'default' | 'hover' | 'pressed' | 'focused' | 'selected' | 'disabled'
   }>(),
   {
     href: undefined,
@@ -32,7 +35,8 @@ const props = withDefaults(
 defineSlots<{ default(): unknown }>()
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const attrs = useAttrs()
-const {theme}=useAlmaTheme()
+const surface=useMaterial('Surface',props)
+const channels=useCardSurface(props,true)
 const destination = computed(() => safeLinkHref(props.href))
 const forwarded = () => Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'rel'))
 const isDisabled = computed(() => props.disabled || props.state === 'disabled')
@@ -71,7 +75,8 @@ provideSurfaceSeparator(()=>cardSeparator(props.intent,props.treatment,visualSta
     :tabindex="isDisabled ? -1 : undefined"
     :data-intent="intent"
     :data-treatment="treatment"
-    :data-card-surface="theme.overrides.controlSurface ? '' : undefined"
+    :style="channels"
+    :data-card-surface="channels ? '' : undefined"
     :data-state="visualState"
     :data-forced-state="state !== undefined ? '' : undefined"
     :data-disabled="isDisabled ? '' : undefined"
@@ -79,6 +84,7 @@ provideSurfaceSeparator(()=>cardSeparator(props.intent,props.treatment,visualSta
     @click="activate"
   >
     <component :is="href === undefined ? 'span' : 'div'" :class="`${dsPrefix}-interactive-card__surface`">
+      <MaterialLayer v-if="surface" :surface="surface"/>
       <slot />
     </component>
   </component>

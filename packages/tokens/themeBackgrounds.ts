@@ -84,6 +84,7 @@ export function defaultBackgrounds(theme: 'alma' | 'alma-frost'): Record<string,
   return backgrounds;
 }
 
+export type BackgroundSource = {type:'color';ref:string;opacityRef?:string}|{type:'gradient';ref:string;opacityRef?:string}
 export interface BackgroundLayers { gradient?: string; image?: string }
 export type BackgroundBindings = Partial<Record<BackgroundTarget, BackgroundLayers>>
 export interface BackgroundCollection extends PaintLibrary { appearances: Record<string, BackgroundBindings> }

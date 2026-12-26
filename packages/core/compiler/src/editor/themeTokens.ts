@@ -1,3 +1,4 @@
+import {gradientsOf,editableGradients} from './gradientRegistry'
 import { channelDefaults, roleProblem } from './appearanceChannels';
 import { libraryId } from './backgroundLayers';
 import { extendedRoleTokenPath, type ColorRoleToken, type ExtendedSemanticRole, type ExtensionGroup, type ThemeBuilderConfig } from './domain';
@@ -25,7 +26,7 @@ export function tokenInventory(config: ThemeBuilderConfig) {
     ...metaColors(config).map(item => ({ key: 'color:' + item.name, label: item.label || item.name })),
     ...config.themes.extended.roles.map(item => ({ key: 'semantic:' + item.id, label: item.label })),
     ...Object.entries(metaEffects(config)).map(([id,item]) => ({ key: 'effect:' + id, label: item.label })),
-    ...Object.entries(config.themes.gradients ?? {}).map(([id,item]) => ({ key: 'gradient:' + id, label: item.name })),
+    ...Object.entries(gradientsOf(config.themes) ?? {}).map(([id,item]) => ({ key: 'gradient:' + id, label: item.name })),
   ];
 }
 
@@ -84,10 +85,10 @@ export function prepareToken(config: ThemeBuilderConfig, draft: TokenDraft, colo
   }
   if (!colors.length && !(kind === 'effect' && effect === 'blur')) throw Error('Assign color roles first.');
   if (kind === 'gradient') {
-    const id = libraryId(label, 'gradient', config.themes.gradients ?? {});
+    const id = libraryId(label, 'gradient', gradientsOf(config.themes) ?? {});
     const name = label || id.replace('gradient','Gradient').replace('-', ' ');
     const layer = makeLayer([accentTone(colors,400), accentTone(colors,800)],135);
-    return result(id, 'gradients/' + id, () => { (config.themes.gradients ??= {})[id] = {name, layers:[layer]}; });
+    return result(id, 'gradients/' + id, () => { editableGradients(config.themes)[id] = {name, layers:[layer]}; });
   }
   if (kind === 'effect') {
     const id = effect + '/' + key;

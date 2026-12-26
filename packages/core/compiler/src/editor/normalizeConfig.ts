@@ -1,3 +1,4 @@
+import {gradientsOf,migrateGradients} from './gradientRegistry'
 import {ensureOutline} from './outline'
 import {migrateRecipePadding} from './recipeStyles'
 import {validateInteraction} from './projectInteraction';
@@ -149,7 +150,9 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  const legacySurface=input.themes as typeof input.themes&{interactiveBases?:typeof input.themes.surfaceBases};
  if(legacySurface.interactiveBases){if(input.themes.surfaceBases&&!sameValue(input.themes.surfaceBases,legacySurface.interactiveBases))throw new Error('Conflicting Surface base settings during migration');input.themes.surfaceBases??=legacySurface.interactiveBases;delete legacySurface.interactiveBases;}
 
- const projectModel=(value:unknown):unknown=>typeof value==="string"?relationshipModelPath(value):Array.isArray(value)?value.map(projectModel):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([key,nested])=>[relationshipModelPath(key),projectModel(nested)])):value;
+ // Revisioned surface coordinates never pass through the legacy relationship grammar.
+ const projectPath=(id:string)=>input.themes.revision&&/^theme\/default\/(?:archetypes\/(?:controlSurface|cardSurface)|control\/button\/controlSurface)\//.test(id)?id:relationshipModelPath(id)
+ const projectModel=(value:unknown):unknown=>typeof value==="string"?projectPath(value):Array.isArray(value)?value.map(projectModel):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([key,nested])=>[projectPath(key),projectModel(nested)])):value;
  input.themes=projectModel(input.themes) as typeof input.themes;
  if(input.axes)input.axes.appearance=projectModel(input.axes.appearance) as typeof input.axes.appearance;
 
@@ -285,7 +288,8 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  canonical.axes=normalizeThemeAppearances(canonical.axes!);
  if(assets)canonical.assets=assets;
  if(surfaceMaterials)canonical.themes.surfaceMaterials=surfaceMaterials;
- restoreGradientSurfaces(canonical, gradients);
+ restoreGradientSurfaces(canonical, gradients??gradientsOf(canonical.themes));
+ migrateGradients(canonical.themes);
  for(const [id,bindings] of layers)if(bindings&&canonical.axes.appearance[id])canonical.axes.appearance[id].backgroundLayers=bindings;
  validateBackgrounds(canonical);
  migrateBackgroundBlur(canonical);

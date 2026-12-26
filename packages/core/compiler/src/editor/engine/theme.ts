@@ -1,3 +1,6 @@
+import {semanticFields,validateThemeOverrides,validateThemeParity,type SemanticField} from '../themeParity'
+import {sourceAppearance} from '../gradientRegistry'
+import {validateBackgrounds} from '../backgroundLayers'
 import {validateRecipeRules} from '../recipeValidation'
 import {componentRecipeRecords} from '../componentRecipes'
 import {backgroundEffectTokens} from '../backgroundEffects'
@@ -53,6 +56,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
   if (!config.axes || !Object.hasOwn(config.axes.appearance, previewAppearance)) {
     throw new Error('Unknown preview appearance.');
   }
+  if(config.themes.revision)validateBackgrounds(config)
   const strictMode = getStrictContrastMode(config.themes);
   const contrastLevel = contrastLevelFor(strictMode);
   const { strictContrastTarget, contrast: contrastConfig } = config.themes;
@@ -131,7 +135,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
       {
         theme: applyBackgroundAppearance(
           generateConcreteTheme(config, source, resolvedColors, appearance.id),
-          appearance,
+          sourceAppearance(config,appearance),
           foundations,
           resolvedColors,
           config.opacity,
@@ -176,7 +180,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
       { theme: source, colors: resolvedColors, foundations, opacity: config.opacity },
       recipeContrast,
       contrastLevel,
-    ), mode);
+    ), sourceAppearance(config,mode));
     const project=config.settings?.interaction;
     if(!project||project.output==='Legacy')return checks;
     const allowed=new Set(resolveStates(project,'Surface',config.themes.states).shared);
@@ -188,6 +192,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
   const contrast = checkContrast(canonicalTheme, config.axes.appearance[previewAppearance]!);
   // Each appearance owns just one mode. The opposite mode in its graph does
   // not include the other appearance's overrides or background effects.
+  const schemas=new Map<string,SemanticField[]>()
   function collectValidationErrors() {
     const keyFor = (aliases: typeof axisResolution.aliases, mode: AppearanceMode) =>
       JSON.stringify([aliases, config.colors[mode.colorMode]?.roles]);
@@ -206,6 +211,12 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
         tokens = resolveAppearance(source, appearance);
         checks = checkContrast(tokens, appearance);
       }
+      if(config.themes.revision)schemas.set(appearance.id,semanticFields({
+        theme:tokens.map(t=>({id:appearancePath(t)})),colorRoles:colorsFor(appearance),
+        components,themeGeometry,opacity:config.opacity,
+        typography:appearance.id===previewAppearance?typography:generateTypography(resolveAxes(appearance.id).typography),
+        backgroundEffects:backgroundEffectTokens(appearance,config.themes.revision)
+      }))
       const problems = checks.filter(
         (check) =>
           check.mode === appearance.colorMode && (check.status === 'fail' || check.status === 'unchecked'),
@@ -239,6 +250,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
     context: config.platform.context ? {...axisResolution.context,platformContext:resolvedPlatform(config,components,foundations)} : axisResolution.context,
   };
   const issues = [
+    ...(config.themes.revision?[...validateThemeOverrides(config,effectiveAliases),...validateThemeParity(schemas)]:[]),
     validateCompositions(config, components, canonicalTheme),
     validate(config, generated),
     validateColorIntegrity(config, generated),

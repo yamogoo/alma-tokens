@@ -93,6 +93,9 @@ export function mergeComposition(config:ThemeBuilderConfig,recipes:CompositionRe
  const base=recipe.mapping,defaults=config.composition?.mappings[owner],override=slug==="default"?undefined:config.composition?.themes[slug]?.[owner];
  const merge=(value:CompositionMapping,patch?:CompositionOverride):CompositionMapping=>{const inherited=typeof value.inset==='string'?{inline:value.inset,block:value.inset}:value.inset,inset=typeof patch?.inset==='object'?{...inherited,...patch.inset}:patch?.inset??value.inset;return {...value,...patch,inset,geometry:{...value.geometry,...patch?.geometry}}};
  const mapping=merge(merge(base,defaults),override);
+ if(config.themes.revision && mapping.surface.startsWith('card/intent/')){
+  return {...mapping,surface:archetypePath(appearanceReference(mapping.surface)).slice('theme/default/archetypes/'.length)}
+ }
  if(config.themes.revision && mapping.surface.startsWith('surface/')){
   return {...mapping,surface:controlPath(appearanceReference(mapping.surface),config.themes.revision).slice('theme/default/archetypes/'.length)};
  }
@@ -150,7 +153,7 @@ export function validateCompositions(config:ThemeBuilderConfig,geometry:Componen
   const canonical=config.themes.revision?archetypePath(prefix).replace('/archetypes/icon/','/archetypes/text/'):prefix;
   if(!appearance.some(token=>(token.exportId??token.id).startsWith(canonical)))fail(`theme/${slug}/composed/${recipe.owner}`,`Unresolved semantic surface ${mapping.surface}.`);
   for(const ref of Object.values(mapping.geometry))if(!ref.startsWith("view/")&&!ref.startsWith("component/default/archetypes/")&&!foundations.has(ref))fail(`theme/${slug}/composed/${recipe.owner}`,"Recipe geometry must reference View, an intrinsic archetype or a Foundation.");
-  if(mapping.surface.split('/')[0]!==(config.themes.revision && recipe.mapping.surface.startsWith('surface/')?'controlSurface':recipe.mapping.surface.split('/')[0]))fail(`theme/${slug}/composed/${recipe.owner}/surface`,"Recipe presentation must preserve the archetype responsibility.");
+  if(mapping.surface.split('/')[0]!==(config.themes.revision && recipe.mapping.surface.startsWith('surface/')?'controlSurface':config.themes.revision&&recipe.mapping.surface.startsWith('card/intent/')?'cardSurface':recipe.mapping.surface.split('/')[0]))fail(`theme/${slug}/composed/${recipe.owner}/surface`,"Recipe presentation must preserve the archetype responsibility.");
   for(const [slot,reference]of Object.entries(mapping.geometry)){
    const target='theme/'+slug+'/composed/'+recipe.owner+'/'+slot;
    const problem=bindingProblem(tokenKind(target),reference);

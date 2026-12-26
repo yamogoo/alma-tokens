@@ -1,3 +1,4 @@
+import {cardPath} from './cardSurface'
 import { resolveSemanticIdentity, semanticAxes } from '../semanticPath'
 import type {ResolvedAlias,ThemeBuilderConfig} from './domain'
 import type {ComponentToken} from './tokenArchitecture'
@@ -11,6 +12,7 @@ const foreground=(id:string)=>id.startsWith(icon)&&id.endsWith('/foreground')
 
 /** Only a registered owner can be renamed. Slots, assets and product names are opaque. */
 export function archetypePath(id:string):string{
+ if(id.startsWith(root+'card/intent/'))return cardPath(id)
  const parts=id.split('/')
  if(parts[1]!=='default'||!['theme','component'].includes(parts[0])||
     !['archetypes','composed'].includes(parts[2])||!parts[3])return id

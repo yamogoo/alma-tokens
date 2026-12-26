@@ -2061,6 +2061,10 @@
     "Card": {
       "source": "src/components/surfaces/card/Card.vue",
       "props": {
+        "intent": {
+          "type": "String",
+          "required": false
+        },
         "treatment": {
           "type": "String",
           "required": false
@@ -6100,6 +6104,10 @@
           "required": false,
           "defaultExpression": "'neutral'"
         },
+        "material": {
+          "type": "String",
+          "required": false
+        },
         "treatment": {
           "type": "String",
           "required": false,
@@ -6131,9 +6139,11 @@
       "dependencies": {
         "components": [],
         "modules": [
+          "src/components/surfaces/surface/MaterialLayer.vue",
+          "src/composables/cardSurface",
+          "src/composables/material",
           "src/composables/safeLink",
-          "src/composables/surfaceBorder",
-          "src/composables/useAlmaTheme"
+          "src/composables/surfaceBorder"
         ],
         "packages": [
           "@alma-tokens/tokens/prefix",
@@ -6220,7 +6230,8 @@
         "--alma-sizing-radius-7",
         "--alma-sizing-spacing-2",
         "--alma-sizing-strokewidth-1",
-        "--alma-sizing-strokewidth-2"
+        "--alma-sizing-strokewidth-2",
+        "--alma-zindex-behind"
       ]
     },
     "Kbd": {
@@ -10643,6 +10654,10 @@
     "Surface": {
       "source": "src/components/surfaces/surface/Surface.vue",
       "props": {
+        "intent": {
+          "type": "String",
+          "required": false
+        },
         "treatment": {
           "type": "String",
           "required": false
@@ -10676,6 +10691,7 @@
         "components": [],
         "modules": [
           "src/components/surfaces/surface/MaterialLayer.vue",
+          "src/composables/cardSurface",
           "src/composables/material",
           "src/composables/surfaceBorder"
         ],
@@ -10689,6 +10705,8 @@
         "--alma-color-button-disabled-bg",
         "--alma-color-button-hover-bg",
         "--alma-color-button-pressed-bg",
+        "--alma-color-card-accent-outline-bg",
+        "--alma-color-card-accent-outline-border",
         "--alma-color-card-neutral-outline-bg",
         "--alma-color-card-neutral-outline-border",
         "--alma-color-card-neutral-outline-fg",
@@ -10700,12 +10718,32 @@
         "--alma-color-control-secondary-bg",
         "--alma-color-control-secondary-hover",
         "--alma-color-page-bg",
+        "--alma-color-palette-deepblue-0",
+        "--alma-color-palette-deepblue-100",
+        "--alma-color-palette-deepblue-1000",
+        "--alma-color-palette-deepblue-200",
+        "--alma-color-palette-deepblue-250",
+        "--alma-color-palette-deepblue-400",
+        "--alma-color-palette-deepblue-450",
+        "--alma-color-palette-deepblue-500",
+        "--alma-color-palette-deepblue-550",
+        "--alma-color-palette-deepblue-600",
+        "--alma-color-palette-deepblue-650",
+        "--alma-color-palette-deepblue-700",
+        "--alma-color-palette-deepblue-900",
+        "--alma-color-palette-deepblue-950",
         "--alma-color-palette-gray-100",
         "--alma-color-palette-gray-150",
         "--alma-color-palette-gray-25",
+        "--alma-color-palette-gray-350",
         "--alma-color-palette-gray-400",
+        "--alma-color-palette-gray-450",
         "--alma-color-palette-gray-50",
         "--alma-color-palette-gray-500",
+        "--alma-color-palette-gray-550",
+        "--alma-color-palette-gray-600",
+        "--alma-color-palette-gray-650",
+        "--alma-color-palette-gray-850",
         "--alma-color-palette-gray-900",
         "--alma-color-palette-gray-925",
         "--alma-color-palette-gray-950",
@@ -10752,6 +10790,26 @@
         "--alma-color-surface-accent-outline-low-hover-bg",
         "--alma-color-surface-accent-outline-low-pressed-bg",
         "--alma-color-surface-accent-outline-low-selected-bg",
+        "--alma-color-surface-accent-solid-low-default-bg",
+        "--alma-color-surface-accent-solid-low-default-border",
+        "--alma-color-surface-accent-solid-low-disabled-bg",
+        "--alma-color-surface-accent-solid-low-disabled-border",
+        "--alma-color-surface-accent-solid-low-hover-bg",
+        "--alma-color-surface-accent-solid-low-hover-border",
+        "--alma-color-surface-accent-solid-low-pressed-bg",
+        "--alma-color-surface-accent-solid-low-pressed-border",
+        "--alma-color-surface-accent-solid-low-selected-bg",
+        "--alma-color-surface-accent-solid-low-selected-border",
+        "--alma-color-surface-accent-subtle-low-default-bg",
+        "--alma-color-surface-accent-subtle-low-default-border",
+        "--alma-color-surface-accent-subtle-low-disabled-bg",
+        "--alma-color-surface-accent-subtle-low-disabled-border",
+        "--alma-color-surface-accent-subtle-low-hover-bg",
+        "--alma-color-surface-accent-subtle-low-hover-border",
+        "--alma-color-surface-accent-subtle-low-pressed-bg",
+        "--alma-color-surface-accent-subtle-low-pressed-border",
+        "--alma-color-surface-accent-subtle-low-selected-bg",
+        "--alma-color-surface-accent-subtle-low-selected-border",
         "--alma-color-surface-action-outline-high-default-bg",
         "--alma-color-surface-action-outline-high-disabled-bg",
         "--alma-color-surface-action-outline-high-focused-bg",
@@ -10802,6 +10860,24 @@
         "--alma-color-surface-neutral-outline-low-selected-bg",
         "--alma-color-surface-neutral-solid-low-default-bg",
         "--alma-color-surface-neutral-solid-low-default-border",
+        "--alma-color-surface-neutral-solid-low-disabled-bg",
+        "--alma-color-surface-neutral-solid-low-disabled-border",
+        "--alma-color-surface-neutral-solid-low-hover-bg",
+        "--alma-color-surface-neutral-solid-low-hover-border",
+        "--alma-color-surface-neutral-solid-low-pressed-bg",
+        "--alma-color-surface-neutral-solid-low-pressed-border",
+        "--alma-color-surface-neutral-solid-low-selected-bg",
+        "--alma-color-surface-neutral-solid-low-selected-border",
+        "--alma-color-surface-neutral-subtle-low-default-bg",
+        "--alma-color-surface-neutral-subtle-low-default-border",
+        "--alma-color-surface-neutral-subtle-low-disabled-bg",
+        "--alma-color-surface-neutral-subtle-low-disabled-border",
+        "--alma-color-surface-neutral-subtle-low-hover-bg",
+        "--alma-color-surface-neutral-subtle-low-hover-border",
+        "--alma-color-surface-neutral-subtle-low-pressed-bg",
+        "--alma-color-surface-neutral-subtle-low-pressed-border",
+        "--alma-color-surface-neutral-subtle-low-selected-bg",
+        "--alma-color-surface-neutral-subtle-low-selected-border",
         "--alma-color-surface-neutralinverse-outline-high-default-bg",
         "--alma-color-surface-neutralinverse-outline-high-disabled-bg",
         "--alma-color-surface-neutralinverse-outline-high-focused-bg",
@@ -10848,7 +10924,8 @@
         "--alma-sizing-spacing-8",
         "--alma-sizing-strokewidth-2",
         "--alma-typography-body-md-fontsize",
-        "--alma-typography-body-md-lineheight"
+        "--alma-typography-body-md-lineheight",
+        "--alma-zindex-behind"
       ]
     },
     "SurfaceHeader": {

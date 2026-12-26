@@ -1,3 +1,5 @@
+import {semanticFields,validateThemeOverrides,validateThemeParity,requireParity,type SemanticField} from './themeParity'
+import {sourceAppearance} from './gradientRegistry'
 import {archetypeName,archetypePath} from './archetypeRevision';
 import {activeControlAliases} from './recipeBindings';
 import { formatTokenPath } from '@alma-tokens/core-tokens';
@@ -44,12 +46,13 @@ export function generateTokenDocument(config:ThemeBuilderConfig,includeRecipes=t
 function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,includeRecipes=true){
  const axes=normalizeThemeAppearances(config.axes??createThemeAxes(config.components.dimensions,config.foundations.profile));
  config={...config,axes};
+ if(config.themes.revision)requireParity(validateThemeOverrides(config,allThemeAliases({...config,products:[]})))
  validateTokenBindings(config);
  validateBackgrounds(config);
  const strictMode=getStrictContrastMode(config.themes),strict=strictMode==='off'?false:strictMode;
  const foundations=generateFoundations(config.foundations),colors=generateColors(config.colors),colorRoles=generateColorRoles(config.colors,colors,axes.appearance[axes.selection.appearance]?.colorMode),resolved=[...colors,...colorRoles],axis=resolveThemeAxes(config,axes,allThemeAliases({...config,products:[]}));
  validateThemeColors(config,colorRoles,colors);
- const appearance=axes.appearance[axis.context.appearance]!,level=contrastLevelFor(strictMode);
+ const appearance=sourceAppearance(config,axes.appearance[axis.context.appearance]!),level=contrastLevelFor(strictMode);
  const pairing={strict,strictContrastTarget:config.themes.strictContrastTarget,contrast:config.themes.contrast};
  const base=resolveTheme(activeControlAliases(config,axis.aliases),resolved,config.themes.statePattern,config.themes.stateOverrides,config.themes.states,config.themes.transparency,config.foundations.alphaSteps,config.platform.controlsBorderContrast,config.themes.stateApplications,config.opacity,{...pairing,foundations,baseColors:config.themes.surfaceBases,surfaceModel:config.themes.surfaceModel,revision:config.themes.revision}),brands=resolveBrandThemes(config.products,resolved,base,config.foundations.alphaSteps,config.opacity),theme=resolveAppearanceContrast({theme:applyBackgroundAppearance(generateConcreteTheme(config,[...base,...brands],resolved),appearance,foundations,resolved,config.opacity,config.themes.revision),colors:resolved,foundations,opacity:config.opacity},pairing,config),contract=densityContractTokens(generateThemeContract(config),axis.dimensions),components=generateComponentContracts(config,contract),alpha=generateAlphaColors([...base,...brands],resolved);
  const materializer=createColorMaterializer(theme.map(token=>({...token,id:appearancePath(token)})),resolved,foundations,config.opacity);
@@ -67,6 +70,7 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
  const appearanceContext={id:axis.context.appearance,label:appearance.label,colorMode:appearance.colorMode,contrastLevel:level,checks:checkCounts(contextChecks)};
  const themeRow=(token:typeof theme[number])=>({
   id:appearancePath(token),
+  ...(token.backgroundSource?{backgroundSource:token.backgroundSource}:{}),
   ...(token.borderDerivation?{borderDerivation:token.borderDerivation}:{}),
   ...(token.prominenceDerivation?{prominenceDerivation:token.prominenceDerivation}:{}),
   light:token.lightColorValue??{colorRef:token.light,opacityRef:token.lightOpacityRef??token.lightAlphaRef},
@@ -115,9 +119,17 @@ export function exportAppearances(config:ThemeBuilderConfig,options:AppearanceEx
  const preferred=ids.includes(current.id)?current.id:ids.find(id=>axes.appearance[id].colorMode===current.colorMode)??ids[0];
  if(order==='sorted')ids.sort();
  const documents=new Map<string,ReturnType<typeof appearanceDocuments>[number]>();
- for(const appearance of ids){
+ const schemas=new Map<string,SemanticField[]>()
+ for(const appearance of config.themes.revision?[...ids,...Object.keys(axes.appearance).filter(id=>!ids.includes(id))]:ids){
   const selected={...config,axes:{...axes,selection:{...axes.selection,appearance}}};
-  for(const document of appearanceDocuments(selected,!!options.contrast,options.includeRecipes))documents.set(document.appearanceContext.id,document);
+  const included=ids.includes(appearance)
+  for(const document of appearanceDocuments(selected,included&&!!options.contrast,included&&options.includeRecipes)){
+   if(config.themes.revision)schemas.set(document.appearanceContext.id,semanticFields(document))
+   if(included)documents.set(document.appearanceContext.id,document)
+  }
+ }
+ if(config.themes.revision){
+  requireParity(validateThemeParity(schemas))
  }
  return {documents,selected:documents.get(preferred)!,selection:axes.selection};
 }

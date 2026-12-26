@@ -103,22 +103,37 @@ export function componentSheets(registry: Registry, options: ExportOptions, cach
           declarationBlock(selector, layers, prefix)));
       }
     }
+    let sourcePaint=false
+    const typed=recipe.tokenRefs.appearance.concat(recipe.tokenRefs.materialized).some(id=>byId.get(id)?.extensions?.['org.alma.background'])
     let buttonPaint = false;
     const adapter: WebOptions = {
       conditionalHover:!!registry.interaction&&registry.interaction.output!=='Legacy',
       prefix, resolve, parts: parts[recipe.id],
       overrides: recipe.id === 'Button' ? { 'root.background': 'bg' } : undefined,
-      background(id) {
+      background(id): Record<string,string>|undefined {
+        if(typed){
+          const key=names.get(id)
+          if(key&&byId.get(id)?.extensions?.['org.alma.background']){
+            sourcePaint=true
+            return {backgroundColor:'var('+key+'-paint-color)',
+              ['--'+prefix+'-fill-image']:'var('+key+'-image)',
+              ['--'+prefix+'-fill-size']:'var('+key+'-size)',
+              ['--'+prefix+'-fill-position']:'var('+key+'-position)',
+              ['--'+prefix+'-fill-repeat']:'var('+key+'-repeat)',
+              ['--'+prefix+'-fill-opacity']:'var('+key+'-paint-opacity)'}
+          }
+        }
         const target = backgroundTarget(id, recipe.contract?.id);
         const owner = target && (targets.has(target) ? target : parentSurface(target));
-        if (!owner || !targets.has(owner)) return;
+        const reset=typed?{['--'+prefix+'-fill-image']:'none'}:undefined
+        if (!owner || !targets.has(owner)) return reset;
         const root = backgroundCssName(owner, prefix);
         const state = semanticAxes(id).state as GradientState;
         const animated = recipe.id === 'Button';
         const active = animated && state !== 'default' && gradientStates.includes(state);
         const key = active ? root + '-' + state : root;
         if (animated) buttonPaint = true;
-        return {backgroundImage:'var('+key+'-image)',backgroundSize:'var('+key+'-size)',
+        return {...reset,backgroundImage:'var('+key+'-image)',backgroundSize:'var('+key+'-size)',
           backgroundRepeat:'var('+key+'-repeat)',backgroundPosition:'var('+key+'-position)',
           ...(animated ? {['--' + prefix + '-gradient-idle-target']:'var('+root+'-idle-position)', transition:'var('+key+'-transition)', animation:active ? 'none' : 'var('+root+'-animation)'} : {})};
       },
@@ -126,7 +141,7 @@ export function componentSheets(registry: Registry, options: ExportOptions, cach
     const patches = Object.entries(registry.recipeOverrides?.appearances ?? {})
       .filter(([appearance, entries]) => registry.axes.appearance.contexts.includes(appearance) && entries[recipe.id]?.length)
       .map(([appearance, entries]) => [appearance, entries[recipe.id]] as const);
-    const key = cache && JSON.stringify([prefix,adapter.conditionalHover,recipe.contract?.id,recipe.styles,recipe.responsive,patches,[...targets],own.length && library,
+    const key = cache && JSON.stringify([prefix,adapter.conditionalHover,recipe.contract?.id,recipe.styles,recipe.responsive,patches,[...targets],own.length && library,typed&&recipe.tokenRefs.appearance.concat(recipe.tokenRefs.materialized).filter(id=>byId.get(id)?.extensions?.['org.alma.background']),
       registry.axes.appearance.default,registry.axes.density.default,patches.length && [...byId.values()].filter(t=>t.metadata.component).map(t=>t.variants),
       Object.values(recipe.tokenRefs).flat().map(id => [names.get(id),byId.get(id)?.metadata.component && byId.get(id)?.variants])]);
     const hit = cache?.get(recipe.id);
@@ -143,6 +158,11 @@ export function componentSheets(registry: Registry, options: ExportOptions, cach
       const patch = compileRecipe({...recipe, styles}, adapter);
       return scope('appearance', appearance, registry.axes.appearance.default === appearance, patch);
     }).join('');
+    if(sourcePaint){
+      // Composite the stack first. Stop opacity and content stay independent.
+      contextual.push(selector+'{position:relative;isolation:isolate;--'+prefix+'-fill-image:none}'+selector+'::before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;border-radius:inherit;'+
+        ['image','size','position','repeat'].map(key=>'background-'+key+':var(--'+prefix+'-fill-'+key+');').join('')+'opacity:var(--'+prefix+'-fill-opacity,1)}')
+    }
     if (buttonPaint) {
       contextual.push('@keyframes ' + prefix + '-gradient-idle{to{background-position:var(--' + prefix + '-gradient-idle-target)}}\n');
       contextual.push('@media (prefers-reduced-motion:reduce){' + selector + '{animation:none!important;transition:none!important}}\n');

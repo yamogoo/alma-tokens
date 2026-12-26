@@ -16,5 +16,5 @@ export function cardSeparator(intent:string,treatment:string,state?:string){
   const prefix='--'+dsPrefix+'-color-'
   const semantic='var('+prefix+'separator-default-border)'
   const card='var('+prefix+'card-'+intent+'-'+treatment+'-border-separator, '+semantic+')'
-  return state?'var('+prefix+'cardsurface-'+intent+'-'+treatment+'-'+state+'-border-separator, '+card+')':card
+  return 'var('+prefix+'cardsurface-'+intent+'-'+treatment+'-'+(state??'default')+'-border-separator, '+card+')'
 }

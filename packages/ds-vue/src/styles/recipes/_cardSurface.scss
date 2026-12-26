@@ -1,0 +1,28 @@
+@use '../../../../tokens/scss/prefix' as *;
+@mixin channels($state) {
+  --_card-background: var(--_card-#{$state}-bg, transparent);
+  --_card-border: var(--_card-#{$state}-border, transparent);
+  --_card-image: var(--_card-#{$state}-image, none);
+  --_card-size: var(--_card-#{$state}-size, auto);
+  --_card-position: var(--_card-#{$state}-position, center);
+  --_card-repeat: var(--_card-#{$state}-repeat, no-repeat);
+  --_card-opacity: var(--_card-#{$state}-paint-opacity, 1);
+  color: var(--_card-#{$state}-fg, inherit);
+}
+@mixin paint {
+  isolation: isolate;
+  position: relative;
+  &::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: var(--#{$prefix}-zindex-behind);
+    border-radius: inherit;
+    background-image: var(--_card-image, none);
+    background-size: var(--_card-size, auto);
+    background-position: var(--_card-position, center);
+    background-repeat: var(--_card-repeat, no-repeat);
+    opacity: var(--_card-opacity, 1);
+  }
+}

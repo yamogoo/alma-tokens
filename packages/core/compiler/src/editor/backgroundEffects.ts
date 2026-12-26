@@ -1,3 +1,4 @@
+import {backgroundSource} from './gradientRegistry'
 import {backgroundOwners, backgroundEffectId} from '@alma-tokens/tokens/backgrounds';
 import {generateFoundations} from './foundationGeneration';
 import {createColorMaterializer} from '../colorMaterialization';
@@ -13,7 +14,7 @@ export type BackgroundEffectOwner = typeof BACKGROUND_EFFECT_OWNERS[number];
 export function backgroundEffectOwner(path: string): BackgroundEffectOwner | undefined {
   const [, , kind, owner] = path.split('/');
   const surface = owner === 'controlSurface' || kind === 'models' && owner === 'surface' || kind === 'control' && ['button','input'].includes(owner);
-  const legacyOwner=owner==='dialog'?'modal':owner==='notification'?'message':owner==='handle'?'thumb':owner;
+  const legacyOwner=owner==='cardSurface'?'card':owner==='dialog'?'modal':owner==='notification'?'message':owner==='handle'?'thumb':owner;
   const key = surface ? `surface/${semanticAxes(path).treatment ?? 'solid'}` : ['archetypes','composed'].includes(kind) ? legacyOwner : undefined;
   return BACKGROUND_EFFECT_OWNERS.find(value => value === key);
 }
@@ -60,7 +61,24 @@ export function applyBackgroundAppearance(theme: ResolvedAlias[], appearance: Ap
   const mode: ThemeMode = appearance.colorMode;
   const output = theme.map(token => ({...token, id: appearancePath(token)}));
   const byPath = new Map(output.map(token => [token.id,token]));
+  for(const path of Object.keys(appearance.backgroundSources??{})){
+    if(!byPath.has(path)||!path.endsWith('/background'))throw Error('Unavailable background coordinate '+path)
+  }
+  for(const token of output){
+    const source=backgroundSource(appearance,token.id)
+    if(!source)continue
+    token.backgroundSource=source
+    if(source.type==='color'){
+      const opacityRef=source.opacityRef??token[`${mode}OpacityRef`]
+      token[mode]=source.ref
+      token[`${mode}ColorValue`]=opacityRef?{colorRef:source.ref,opacityRef}:undefined
+      token[`${mode}OpacityRef`]=opacityRef
+      token[`${mode}Origin`]='user'
+      token[`${mode}Hex`]=colors.find(c=>c.name===source.ref)?.hex??byPath.get(source.ref)?.[`${mode}Hex`]
+    }else if(source.type!=='gradient')throw Error('Invalid background source type')
+  }
   const materializer = createColorMaterializer(output,colors,foundations,opacity);
+  for(const token of output)if(token.backgroundSource?.opacityRef)materializer.resolveOpacityRatio(token.backgroundSource.opacityRef)
   const processed = new Set<string>();
   const ref = (token: ResolvedAlias) => token[`${mode}ColorValue`]?.colorRef ?? token[mode];
   function apply(path: string) {
@@ -79,6 +97,10 @@ export function applyBackgroundAppearance(theme: ResolvedAlias[], appearance: Ap
       const limit=foundations.find(token=>token.kind==='opacity'&&token.name===declared);
       if(!limit)throw Error('Unknown action opacity limit '+declared);
       if(!opacityRef || limit.value < materializer.resolveOpacityRatio(opacityRef))opacityRef=declared;
+    }
+    if(token.backgroundSource?.type==='gradient'){
+      const requested=token.backgroundSource.opacityRef??token[`${mode}OpacityRef`]??'opacity/100'
+      token.backgroundSource={...token.backgroundSource,opacityRef:opacityRef&&materializer.resolveOpacityRatio(opacityRef)<materializer.resolveOpacityRatio(requested)?opacityRef:requested}
     }
     if (!opacityRef) return;
     const limit = materializer.resolveOpacityRatio(opacityRef);

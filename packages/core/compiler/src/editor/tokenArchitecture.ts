@@ -4,6 +4,8 @@ import { assertBinding, bindingProblem, tokenKind } from '@alma-tokens/tokens/re
 import {isMetaColor} from './metaColors';
 import {componentStyles} from './componentStyles';
 import type {RecipeStyles} from './recipeStyles';
+import {projectCardStates} from './cardSurface'
+import {validateSurfacePath} from './surfaceContract'
 import {borderIssues} from './borderPattern'
 import {deriveSurfaceBorders} from './surfaceBorder';
 import {colorChannels,surfaceStateStrategy} from './surfaceModel';
@@ -512,6 +514,7 @@ export function generateConcreteTheme(
   colors: ColorToken[] = [],
   appearance = config.axes?.selection.appearance,
 ): ResolvedAlias[] {
+  archetypes=projectCardStates(config,archetypes,colors)
   const output = [...archetypes,...compositionAppearance(config,archetypes)];
   const allowed=config.themes.revision?buttonIntents(config).names:undefined;
   for (const id of config.components.enabled) {
@@ -804,7 +807,10 @@ export function validateArchitecture(
     slugs.add(product.slug);
   }
   for(const collision of semanticPathCollisions([...theme.map(appearancePath),...components.map(token=>token.id),...config.opacity.map(token=>token.id)],config.settings?.includeSemanticAxis!==false))fail(collision.path,`Cannot omit semantic axes because these paths would collide: ${collision.canonicalPaths.join(" and ")} → ${collision.path}`);
-  if(config.themes.revision)issues.push(...borderIssues(theme))
+  if(config.themes.revision){
+    for(const row of theme)for(const path of [appearancePath(row),row.light,row.dark])validateSurfacePath(path,config.themes.revision)
+    issues.push(...borderIssues(theme))
+  }
   return issues;
 }
 

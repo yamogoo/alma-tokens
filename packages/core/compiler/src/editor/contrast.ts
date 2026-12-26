@@ -35,7 +35,7 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
       const bg=path.replace(/border$/,'background')
       if(tokens.has(bg))add(path,bg,'nonText',semanticAxes(path).state==='disabled')
     }
-    if(owner==='controlSurface'){
+    if(owner==='controlSurface'||owner==='cardSurface'){
       if(path.endsWith('/background'))backdrops[path]=contrastPath('page/background');
       if(path.endsWith('/foreground')){
         const background=path.replace(/foreground$/,'background');

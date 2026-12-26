@@ -1,3 +1,4 @@
+@use "cardSurface" as card;
 @use "../../../../tokens/scss/prefix" as *;
 @use "../backgroundEffects" as effects;
 
@@ -78,4 +79,19 @@
 
   outline: none;
   cursor: not-allowed;
+}
+
+.#{$prefix}-interactive-card[data-card-surface] {
+  @each $state in default, selected, hover, focused, pressed, disabled {
+    &[data-state='#{$state}'] { @include card.channels($state); }
+  }
+  &:not([data-forced-state], [data-disabled]) {
+    @media (hover:hover) { &:hover { @include card.channels(hover); } }
+    &:focus-visible { @include card.channels(focused); }
+    &:active { @include card.channels(pressed); }
+  }
+  > .#{$prefix}-interactive-card__surface {
+    @include card.paint;
+    --#{$prefix}-material-color:var(--_card-background);
+  }
 }

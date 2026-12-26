@@ -2,7 +2,7 @@ import type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tok
 export type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
 import {cleanRolePath} from './colorRole'
 import { LEGACY_COLOR_TREATMENTS } from '@alma-tokens/tokens/recipe-facets'
-import { controlPath } from '../semanticPath';
+import { controlPath, CONTROL_SURFACE_ROOT } from '../semanticPath';
 import { patternStep, stateShift } from './intentPolicy';
 import { resolveAppearanceValues, validateRoleBindings } from '@alma-tokens/tokens/appearance';
 import { distanceFactor, hmiSize, minimum, activeTargets, type Interaction } from './projectInteraction';
@@ -375,6 +375,7 @@ export interface SemanticAlias {
 export interface ResolvedAlias extends SemanticAlias {
   canonicalIdentity?: string;
   semanticAxes?: ReturnType<typeof semanticAxes>;
+  backgroundSource?:import('@alma-tokens/tokens/backgrounds').BackgroundSource;
   borderDerivation?:import('./borderPattern').BorderDerivation;
   prominenceDerivation?:SurfaceDerivation;
   lightA11yAdjusted?: boolean;
@@ -761,6 +762,7 @@ export interface ThemeBuilderConfig {
     retiredGeometry?: ComponentToken[];
     sidebarGeometry?: Record<string, unknown>;
     sidebarAppearance?: Record<string, SemanticAlias[]>;
+    controlSurfaceTransitions?: Array<{baseline:'low'|'high';records:Record<string,unknown>}>;
     surfaceProminenceV2?: {version:1;entries:Record<string,unknown>};
     surfaceToneModelV3?: {version:1;previousModel?:unknown;previousBaseAliases:SemanticAlias[]};
   };
@@ -776,7 +778,7 @@ export interface ThemeBuilderConfig {
       geometry?: import('./themeGeometry').ThemeGeometry;
       surfaceEffects?: Record<string, EffectBindings>;
       elevationEffects?: Record<string, EffectBindings>;
-      meta?: { effects?: Record<string, MetaEffect>; color?: Record<string, Omit<MetaColor,'name'>> };
+      meta?: { gradient?: Record<string,import('@alma-tokens/tokens/backgrounds').ThemeGradient>; effects?: Record<string, MetaEffect>; color?: Record<string, Omit<MetaColor,'name'>> };
       bindings?: SemanticAlias[];
       scopes?: import('./themeScopes').ThemeScopes;
     };
@@ -829,7 +831,7 @@ export function canonicalScaleReference(reference: string, availableSteps?: read
 
 /** Minimum semantic surface inventory required by the Web theme contract. */
 export function cardAppearanceSeeds(tone:string,intent=tone,revision?:ThemeBuilderConfig['themes']['revision']):SemanticAlias[]{
-  const treatments=revision?['subtle','solid','outline']:['subtle','solid']
+  const treatments=revision?['subtle','solid','outline','transparent']:['subtle','solid']
   return treatments.flatMap((treatment) => {
       const solid = treatment === "solid",
         foreground = tone === "neutral" ? "neutral" : tone;
@@ -837,7 +839,7 @@ export function cardAppearanceSeeds(tone:string,intent=tone,revision?:ThemeBuild
         {
           id: `card/intent/${intent}/treatment/${treatment}/background`,
           label: `Card / ${tone} / ${treatment} / Background`,
-          ...(treatment==='outline'&&{lightOpacityRef:'opacity/0',darkOpacityRef:'opacity/0'}),
+          ...((treatment==='outline'||treatment==='transparent')&&{lightOpacityRef:'opacity/0',darkOpacityRef:'opacity/0'}),
           light: solid ? `${tone}/550` : `${tone}/100`,
           dark: solid ? `${tone}/550` : `${tone}/900`,
           required: true,
@@ -2835,7 +2837,21 @@ export function resolveTheme(
     if(!sourceAliases.some(row=>canonicalSemanticPath(row.id)===id))sourceAliases.push({...alias,id,exportId:id,...lowBased?{lightOrigin:'auto',darkOrigin:'auto'}:{}});
   }
   const engineIdentity=(path:string)=>lowBased&&isSurface(path)?path.replace(/\/prominence\/low(?=\/|$)/,'/prominence/high'):path;
-  const baseEntries=<T>(entries:Record<string,T>)=>Object.fromEntries(Object.entries(entries).filter(([path])=>!isSurface(path)||!semanticAxes(path).prominence||semanticAxes(path).prominence===sourceLevel).map(([path,value])=>[engineIdentity(path),value]));
+  function projectEntries<T>(entries:Record<string,T>){
+    if(!pairing.revision)return entries
+    return Object.fromEntries(Object.entries(entries).map(([path,value])=>[
+      path===CONTROL_SURFACE_ROOT||path.startsWith(CONTROL_SURFACE_ROOT+'/')
+        ?path.replace(CONTROL_SURFACE_ROOT,ALMA_SURFACE_MODEL_ROOT).replace('/intent/neutral-inverse/','/intent/neutralInverse/'):path,value
+    ]))
+  }
+  function baseEntries<T>(entries:Record<string,T>){
+    const result:Record<string,T>={}
+    for(const [key,value] of Object.entries(projectEntries(entries))){
+      const level=semanticAxes(key).prominence
+      if(!isSurface(key)||!level||level===sourceLevel)result[engineIdentity(key)]=value
+    }
+    return result
+  }
   // The relationship engine consumes a private projection of typed axes, never public identities.
   const model = <T>(value: T): T => {
     const visit = (input: unknown): unknown =>
@@ -2882,11 +2898,11 @@ export function resolveTheme(
   if(lowBased)for(const token of canonical)if(isSurface(token.id)){token.canonicalIdentity=token.id;token.semanticAxes=semanticAxes(token.id);token.semantic=resolveSemanticIdentity(token.id);}
   const foundations=pairing.foundations??alphaSteps.map(step=>({name:`opacity/${step}`,value:step/100,kind:"opacity" as const}));
   const base=lowBased?canonical:resolveSemanticForegrounds({theme:canonical,colors,foundations,opacity},pairing);
-  const prominenceOpacity=Object.fromEntries(Object.entries(transparency?.overrides??{}).map(([id,modes])=>[canonicalSemanticPath(id),Object.fromEntries((['light','dark']as const).flatMap(mode=>{
+  const prominenceOpacity=Object.fromEntries(Object.entries(projectEntries(transparency?.overrides??{})).map(([id,modes])=>[canonicalSemanticPath(id),Object.fromEntries((['light','dark']as const).flatMap(mode=>{
     const selection=selectionAlpha(modes[mode],alphaSteps);return selection?[[mode,selection.ref??'opacity/100']]:[];
   }))]));
   const revision=pairing.revision;
-  const theme=revision&&!revision.prominence?.enabled?base:deriveSurfaceProminences(base,aliases,scaleColors,stateOverrides,opacity,foundations,pairing.baseColors,surfaceModel,prominenceOpacity,statePattern,transparency,pairing.revision);
+  const theme=revision&&!revision.prominence?.enabled?base:deriveSurfaceProminences(base,aliases,scaleColors,projectEntries(stateOverrides),opacity,foundations,pairing.baseColors?{...pairing.baseColors,branches:projectEntries(pairing.baseColors.branches)}:undefined,surfaceModel,prominenceOpacity,statePattern,transparency,pairing.revision);
   const resolved=lowBased?resolveSemanticForegrounds({theme,colors,foundations,opacity},pairing):pairing.strict?resolveSemanticForegrounds({theme,colors,foundations,opacity},{...pairing,automatic:false}):theme;
   if(!revision)return resolved;
   return resolved.map(row=>{

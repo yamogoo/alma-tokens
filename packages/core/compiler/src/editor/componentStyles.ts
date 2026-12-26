@@ -32,7 +32,7 @@ const choices = (values: readonly string[]) => Object.fromEntries(values.map(val
 const sizes = (values: readonly string[], make: (size: string) => SlotStyles) =>
   Object.fromEntries(values.map(size => [size, make(size)]));
 const surfacePath = (intent: string, treatment: string, prominence: string, state: string) =>
-  '/intent/' + intent + '/treatment/' + treatment + '/prominence/' + prominence + '/state/' + state + '/';
+  '/intent/' + intent + '/treatment/' + treatment + (prominence ? '/prominence/' + prominence : '') + '/state/' + state + '/';
 const surface = (intent: string, treatment: string, state: string, channel = 'background') =>
   ref(SURFACE_MODEL_ROOT + surfacePath(intent, treatment, 'low', state) + channel);
 const activeFill = ref(SURFACE_MODEL_ROOT + surfacePath('action', 'solid', 'high', 'default') + 'background');
@@ -94,7 +94,7 @@ function button(domain?: ControlDomain): RecipeStyles {
   }
   if (domain?.defaultIntent) styles.defaults.intent=domain.defaultIntent;
   for (const intent of intents) for (const treatment of surfaceTreatments(domain))
-    for (const prominence of levels) for (const state of styles.statePriority) {
+    for (const prominence of levels.length?levels:['']) for (const state of styles.statePriority) {
       const path = SURFACE_MODEL_ROOT + surfacePath(intent, treatment, prominence, state);
       styles.compoundVariants.push({ when: { intent, treatment, prominence, state }, set: {
         root: { background: ref(path + 'background'), color: ref(path + 'foreground'), strokeColor: ref(path + 'border') },
@@ -148,7 +148,7 @@ function field(domain?: ControlDomain): RecipeStyles {
     {}, ...(domain?.intents??['accent']).map(intent=>({intent})),
     {validation:'success',intent:'success'}, {validation:'invalid',intent:'danger'}, {validation:'warning',intent:'warning'}
   ]
-  for (const treatment of surfaceTreatments(domain)) for (const prominence of levels) {
+  for (const treatment of surfaceTreatments(domain)) for (const prominence of levels.length?levels:['']) {
     for (const state of styles.statePriority) {
       // Internal slot first, then the explicit semantic choice and finally validation.
       for (const {intent,validation} of modes) {
@@ -362,10 +362,27 @@ export function componentStyles(id: string,domain?:ControlDomain): RecipeStyles 
   const styles=definitions[id](domain);
   if(domain && id==='SegmentedControl' && !domain.intents.includes(styles.defaults.intent))delete styles.defaults.intent;
   if(domain?.defaultProminence && styles.variants.prominence)styles.defaults.prominence=domain.defaultProminence;
-  if(domain && domain.levels.length===1 && styles.variants.prominence){
+  if(domain && !domain.levels.length && styles.variants.prominence){
     delete styles.variants.prominence;
     delete styles.defaults.prominence;
     for(const rule of styles.compoundVariants)delete rule.when.prominence;
   }
   return styles;
+}
+
+export function cardStyles(intents:readonly string[],treatments:readonly string[],states:readonly string[],materials:string[]){
+  const styles=recipe({root:{boxSizing:'border-box',strokePlacement:'inside',strokeWidth:stroke}},
+    sizes(['sm','md','lg'],size=>{
+      const path='card/size/'+size+'/'
+      return {root:{paddingInline:geometry(path+'paddingInline'),paddingBlock:geometry(path+'paddingBlock'),borderRadius:geometry(path+'radius')}}
+    }),{size:'md',intent:'neutral',treatment:'solid',material:'none'},
+    {intent:choices(intents),treatment:choices(treatments),material:choices(materials)},choices(states))
+  if(states.includes('focused'))styles.states.focused={root:ring}
+  for(const intent of intents)for(const treatment of treatments)for(const state of states){
+    const root='cardSurface'+surfacePath(intent,treatment,'',state)
+    styles.compoundVariants.push({when:{intent,treatment,state},set:{root:{
+      background:color(root+'background'),color:color(root+'foreground'),strokeColor:color(root+'border')
+    }}})
+  }
+  return styles
 }

@@ -48,7 +48,7 @@ it('migrates only a reviewed revision and validates a portable control, input an
  expect(buttonIntents(config,product.intents!.button).names).toEqual(['accent','error'])
  const d=generateTokenDocument(config)
  expect(d.issues.filter(i=>i.severity==='error')).toEqual([])
- expect(d.theme.some(t=>t.id.includes('/card/intent/error/'))).toBe(true)
+ expect(d.theme.some(t=>t.id.includes('/cardSurface/intent/error/'))).toBe(true)
  expect(d.theme.some(t=>t.id.includes('/controlSurface/intent/action'))).toBe(false)
  expect(d.contrast.filter(row=>row.foreground.includes('/control/input/')).length).toBeGreaterThan(0)
  const registry=readRegistry(config)
