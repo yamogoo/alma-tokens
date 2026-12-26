@@ -132,6 +132,7 @@ export function renderTokens(registry:Registry,options:ExportOptions,mode: Color
   }
   return result;
  };
+ const conditions=new Map<string,Declarations>()
  const base=definitions(defaults);validateCssGraph(base);
  const runtime = mode === 'runtime' || mode === 'preview';
  const dependents = (values: Declarations) => {
@@ -170,6 +171,7 @@ export function renderTokens(registry:Registry,options:ExportOptions,mode: Color
        declarationBlock('[data-'+prefix+'-colors]:not(:root):not([data-theme])',affected,prefix)+'\n}');
     }
    }
+   conditions.set('[data-'+attrs[axis]+'='+JSON.stringify(context)+']',scoped)
    return {context,values:scoped};
   });
   // A token affected by multiple independent dimensions can be rebound safely
@@ -209,7 +211,7 @@ export function renderTokens(registry:Registry,options:ExportOptions,mode: Color
  }
  if(rootOnly.size)blocks.unshift(declarationBlock(':root',rootOnly,options.prefix));
  const boundary = mode==='runtime' ? declarationBlock('[data-'+prefix+'-colors]:not(:root)',dependents(base),prefix)+'\n' : '';
- return {boundary,base:declarationBlock(':root',base,options.prefix)+'\n',themes:themes.join('\n\n')+'\n',css:blocks.join('\n\n')+'\n',tokens,names,targets};
+ return {conditions,declarations:base,boundary,base:declarationBlock(':root',base,options.prefix)+'\n',themes:themes.join('\n\n')+'\n',css:blocks.join('\n\n')+'\n',tokens,names,targets};
 }
 
 /** The live preview and naming audits need only the public token graph. */

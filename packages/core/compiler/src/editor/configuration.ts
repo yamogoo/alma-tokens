@@ -15,7 +15,13 @@ export const fontFields = {
 } as const
 type Font = Partial<Pick<ThemeBuilderConfig['typography'],keyof typeof fontFields>>
 type Bindings = Record<string,string>
-export interface ConfigurationPatch {
+export const foundationFields={
+  radiusBase:{label:'Radius base',min:0},
+  spacingBase:{label:'Spacing base',min:0.01},
+  strokeBase:{label:'Stroke base',min:0.01},
+  sizingBase:{label:'Sizing base',min:0.01},
+} as const
+export interface ConfigurationPatch extends Partial<Pick<ThemeBuilderConfig['foundations'],keyof typeof foundationFields>> {
   platform?:import('@alma-tokens/core-tokens/product').PlatformContext
   typography?: Font
   seeds?: Bindings
@@ -24,7 +30,6 @@ export interface ConfigurationPatch {
   dark?: { roles?: Bindings }
   density?: DensityModeId
   appearance?: string
-  radiusBase?: number
   extends?: { roles?: Bindings; tokens?: Record<string,number|string|{path:string}> }
 }
 
@@ -43,7 +48,7 @@ export function configurationRoles(core:ThemeBuilderConfig) {
 type ExistingExtensions = { roles?: Readonly<Record<string,unknown>>; tokens?: Readonly<Record<string,unknown>> }
 export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPatch,preview?:ConfigurationPatch,
   inherited?:ExistingExtensions): ThemeBuilderConfig {
-  fields(patch,['platform','typography','seeds','roles','light','dark','density','appearance','radiusBase','extends'],'config')
+  fields(patch,['platform','typography','seeds','roles','light','dark','density','appearance',...Object.keys(foundationFields),'extends'],'config')
   const next=structuredClone(core)
   if (patch.typography!==undefined) {
     fields(patch.typography,Object.keys(fontFields),'typography')
@@ -54,9 +59,11 @@ export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPa
     }
     Object.assign(next.typography,patch.typography)
   }
-  if (patch.radiusBase!==undefined) {
-    if (!Number.isFinite(patch.radiusBase)||patch.radiusBase<0) throw Error('Invalid foundations.radiusBase')
-    next.foundations.radiusBase=patch.radiusBase
+  for(const key of Object.keys(foundationFields) as (keyof typeof foundationFields)[]){
+    const value=patch[key]
+    if(value===undefined)continue
+    if(!Number.isFinite(value)||value<foundationFields[key].min)throw Error('Invalid foundations.'+key)
+    next.foundations[key]=value
   }
   for (const axis of ['density','appearance'] as const) {
     const value=patch[axis]
@@ -101,7 +108,7 @@ export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPa
     }
     validateRoleBindings(extended.roles,'extends.roles',name=>palettes.has(name))
   }
-  const additions=Object.fromEntries(Object.entries(extended?.roles??{}).map(([k,v])=>[k.replaceAll('.','/'),v]))
+  const additions=Object.fromEntries(Object.entries(core.themes.revision?{}:extended?.roles??{}).map(([k,v])=>[k.replaceAll('.','/'),v]))
   const allowed=(name:string)=>roles.has(name)
   validateRoleBindings(patch.roles,'roles',name=>palettes.has(name),allowed)
   if (patch.roles||Object.keys(additions).length)
