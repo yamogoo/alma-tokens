@@ -609,6 +609,12 @@
     "model17": {
       "type": "object",
       "properties": {
+        "runtime": {
+          "enum": [
+            "Tauri 2",
+            "Web"
+          ]
+        },
         "version": {
           "const": 1
         },
@@ -661,6 +667,15 @@
     "model18": {
       "type": "object",
       "properties": {
+        "os": {
+          "enum": [
+            "macOS",
+            "Windows",
+            "Linux",
+            "iOS",
+            "Android"
+          ]
+        },
         "id": {
           "type": "string"
         },

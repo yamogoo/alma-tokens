@@ -3,7 +3,7 @@ export {validCurve};
 import type { CarrierId, HmiDeviceType, PlatformId, ThemeBuilderConfig, ThemeMode, ViewingDistance } from './domain';
 import type { PlatformModeId } from './themeAxes';
 
-export const sections = ['Platforms','Input & States','Target Size','Accessibility','Theme Transitions','Output','Editor'] as const;
+export const sections = ['Platforms','Accessibility','Appearance','Editor'] as const;
 export type SettingsSection = typeof sections[number];
 export const profiles = ['Pointer + Keyboard','Touch','Hybrid','Keyboard / D-pad','Rotary + Confirm','Custom'] as const;
 type Profile = typeof profiles[number];
@@ -43,6 +43,7 @@ export function transitionDefaults():TransitionProfile {
   return {mode:'Instant',duration:280,easing:'ease-in-out',space:'oklab',channels:['Background','Text & Icons','Borders'],local:true,system:false};
 }
 export interface Target {
+  os?: 'macOS'|'Windows'|'Linux'|'iOS'|'Android';
   id:string;name:string;enabled:boolean;preset:{id:PresetId;version:number};
   context:Binding;profile:Profile;
   overrides:{
@@ -53,6 +54,7 @@ export interface Target {
   };
 }
 export interface Interaction {
+  runtime?: 'Tauri 2'|'Web';
   version:1;defaultTargetId:string;targets:Target[];states:Policy;channels:Policy;
   output:'Shared'|'Targeted'|'Legacy';outputIds?:string[];themeTransition:TransitionProfile;
   conflict?:{platform:number;axis:number};
@@ -142,6 +144,7 @@ export function channelAllowed(project:Interaction|undefined,channel:string,id?:
 }
 export function problems(project:Interaction){
   const issues:string[]=[];
+  if(project.runtime!==undefined && !['Tauri 2','Web'].includes(project.runtime))issues.push('Unknown runtime target');
   if(!activeTargets(project).length)issues.push('Enable at least one platform.');
   if(!activeTargets(project,project.defaultTargetId).length)issues.push('Choose an enabled primary target.');
   if(project.conflict)issues.push('Choose which minimum target size to keep.');
@@ -150,6 +153,7 @@ export function problems(project:Interaction){
   for(const t of project.targets){
     if(!/^[a-z0-9][a-z0-9_-]*$/i.test(t.id)||t.id==='shared'||ids.has(t.id))issues.push('Invalid or duplicate target ID '+t.id);
     ids.add(t.id);
+    if(t.os!==undefined && !['macOS','Windows','Linux','iOS','Android'].includes(t.os))issues.push('Unknown operating system');
     if(!t.name.trim())issues.push('Name the platform '+t.id);
     if(t.preset.version!==1||!Object.hasOwn(presets,t.preset.id))issues.push(t.name+' · Unknown preset version');
     if(!t.enabled)continue;
@@ -167,11 +171,13 @@ export function problems(project:Interaction){
 }
 export function validateInteraction(project:Interaction){
   if(!project||project.version!==1)throw Error('Unsupported project interaction version. Original config preserved.');
+  if(project.runtime!==undefined && !['Tauri 2','Web'].includes(project.runtime))throw Error('Unknown runtime target');
   if(!Array.isArray(project.targets)||!project.states||!project.channels||!project.themeTransition||
     !['Legacy','Targeted','Shared'].includes(project.output))throw Error('Invalid project interaction settings');
   if(!['oklab','srgb'].includes(project.themeTransition.space)||!['Instant','Blend'].includes(project.themeTransition.mode)||!Array.isArray(project.themeTransition.channels))throw Error('Unsupported theme transition profile');
   if(project.targets.length===0||!activeTargets(project,project.defaultTargetId).length||new Set(project.targets.map(t=>t.id)).size!==project.targets.length)throw Error('Check target IDs and primary platform');
   for(const t of project.targets){
+    if(t.os!==undefined && !['macOS','Windows','Linux','iOS','Android'].includes(t.os))throw Error('Unknown operating system');
     if(!t.preset||!Object.hasOwn(presets,t.preset.id)||t.preset.version!==1)throw Error(t.name+' · Unsupported interaction preset version');
     if(!t.context||!t.overrides||!profiles.includes(t.profile)||!['desktop','mobile','web','hmi'].includes(t.context.axis)||
       !/^[a-z0-9][a-z0-9_-]*$/i.test(t.id)||t.id==='shared'||typeof t.name!=='string'||typeof t.enabled!=='boolean'||
