@@ -121,17 +121,7 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
  const button=revision?buttonIntents(config):undefined;
  const field=revision?inputIntents(config):undefined;
  const neutral=active.some(d=>d.name==='neutral');
- const recipes=revision?RECIPES.map(recipe=>{
-   const owner=CONCRETE_COMPONENTS.find(c=>c.recipe===recipe.id);
-   if(!owner?.appearanceOwners.includes('surface'))return recipe;
-   const level=owner.id==='input'?defaultsByComponent.input:defaultsByComponent.button;
-   const levels=revision.prominence?.enabled?['low','high']:[level];
-   const allowed=recipe.id==='Button'?button:recipe.id==='Input'?field:undefined;
-   const names=allowed?.names??active.map(d=>d.name);
-   return {...recipe,styles:componentStyles(recipe.id,{intents:names,levels,
-     defaultProminence:revision.prominence?.enabled?revision.prominence.defaultValue:undefined,
-     defaultIntent:allowed?allowed.defaultName:recipe.styles.defaults.intent})}
- }):[...RECIPES];
+ const recipes=RECIPES.map(recipe=>configuredRecipe(config,recipe));
  if(configMaterials)for(const owner of materialOwners) {
   if(!recipes.some(r=>r.id===owner))recipes.push(materialRecipe(owner));
  }
@@ -218,3 +208,19 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
   }};
  });
 }
+
+/** Use the same active variant domain in the editor, compiler and recipe export. */
+export function configuredRecipe(config:ThemeBuilderConfig,recipe:RecipeDefinition):RecipeDefinition {
+   const revision=config.themes.revision;
+   if(!revision)return recipe;
+
+   const owner=CONCRETE_COMPONENTS.find(c=>c.recipe===recipe.id);
+   if(!owner?.appearanceOwners.includes('surface'))return recipe;
+   const level=owner.id==='input'?defaultsByComponent.input:defaultsByComponent.button;
+   const levels=revision.prominence?.enabled?['low','high']:[level];
+   const allowed=recipe.id==='Button'?buttonIntents(config):recipe.id==='Input'?inputIntents(config):undefined;
+   const names=allowed?.names??intentDefinitions(config,'controlSurface').filter(d=>d.active).map(d=>d.name);
+   return {...recipe,styles:componentStyles(recipe.id,{intents:names,levels,
+     defaultProminence:revision.prominence?.enabled?revision.prominence.defaultValue:undefined,
+     defaultIntent:allowed?allowed.defaultName:recipe.styles.defaults.intent})}
+ }

@@ -5,7 +5,9 @@ export * from '@alma-tokens/tokens/recipe-styles';
 
 // Overrides accept fixed lengths only on geometry declarations. Keep arbitrary CSS out of project data.
 const lengths = new Set([
-  'height', 'minHeight', 'width', 'minWidth', 'gap', 'paddingInline', 'paddingInlineStart', 'paddingInlineEnd',
+  'height', 'minHeight', 'maxHeight', 'width', 'minWidth', 'maxWidth', 'gap', 'rowGap', 'columnGap',
+  'padding', 'paddingBlockStart', 'paddingBlockEnd', 'margin', 'marginInline', 'marginBlock', 'marginTop',
+  'marginBottom', 'iconSize', 'size', 'paddingInline', 'paddingInlineStart', 'paddingInlineEnd',
   'paddingBlock', 'borderRadius', 'borderWidth', 'strokeWidth', 'outlineWidth', 'outlineOffset',
 ]);
 

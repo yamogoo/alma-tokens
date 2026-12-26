@@ -178,6 +178,12 @@ pnpm typecheck
 pnpm storybook
 ```
 
+### Geometry
+
+Open **Geometry → Contracts** for shared sizes and spacing. **Geometry → Recipes** shows the consumers of those values. **Platform → Geometry** controls the minimum interaction target separately from visual height.
+
+In the component inspector, open a geometry reference. **Link Token** selects another source. **Edit Token** changes a shared source and shows dependent references. **Local Override** changes the component in the selected appearance and size across densities. Check the draft preview before applying. Reset removes that local change. Older documents retain their component aliases.
+
 ### Headless compilation
 
 Build the compiler and its workspace dependencies with `pnpm --filter @alma-tokens/compiler... build`. Use the ESM entry in a Node process without Studio or a DOM.
