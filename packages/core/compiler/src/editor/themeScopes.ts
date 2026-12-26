@@ -8,6 +8,7 @@ export const domains = {
 export type Domain = keyof typeof domains;
 export const domainIds = Object.keys(domains) as Domain[];
 export type ThemeDefinition = {
+  borderPattern?:import('./borderPattern').BorderPattern;
   geometry?:import('./themeGeometry').ThemeGeometry;
   id:string; domain:Domain; name:string; extends?:string; values:Record<string,string>;
 };

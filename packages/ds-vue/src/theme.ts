@@ -22,6 +22,7 @@ type Components = { readonly [C in keyof Visual]?: { readonly defaults?: Default
 export interface AlmaThemeOverrides extends PaintLibrary, ThemeSettings {
   readonly platform?:PlatformContext
   readonly controlSurface?: {
+    readonly separator?: 'semantic'|'surface'
     readonly intents: readonly string[]
     readonly inputIntents?: readonly string[]
     readonly buttonIntents?: readonly string[]
@@ -130,9 +131,11 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
   const base = parent?.overrides
   const authored=patch.platform===undefined?base?.platform:freezeCopy(patch.platform)
   const platform=patch.platform===undefined?parent?.platform:compilePlatform(authored!,dsPrefix)
-  check(patch.controlSurface, ['intents', 'inputIntents', 'buttonIntents', 'prominence'], name + '.controlSurface')
+  check(patch.controlSurface, ['intents', 'inputIntents', 'buttonIntents', 'prominence', 'separator'], name + '.controlSurface')
   const controlSurface = patch.controlSurface ? freezeCopy({ ...base?.controlSurface, ...patch.controlSurface }) : base?.controlSurface
   if (controlSurface) {
+    if(controlSurface.separator!==undefined && !['semantic','surface'].includes(controlSurface.separator))
+      throw Error('Invalid Separator source')
     const ids = controlSurface.intents
     if (!Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== 'string' || !id.trim()) || new Set(ids).size !== ids.length)
       throw Error(name + '.controlSurface.intents requires unique active intents')

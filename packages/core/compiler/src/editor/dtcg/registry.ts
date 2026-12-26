@@ -1,3 +1,4 @@
+import {borderContracts} from '../borderPattern'
 import { ownedType } from './typeOwnership';
 import { projectContext } from '../projectInteraction';
 import {hasAuthoredEffects} from '../metaEffects';
@@ -15,7 +16,7 @@ import {alias,dimension,fail,type SourceToken,type TokenMetadata,type Registry,t
 
 const knownOwners=new Set<string>(["controlSurface","cardSurface","dialog","handle","notification",...SIZE_OWNERS,...THEME_ARCHETYPES,...COMPONENT_ARCHETYPES,...COLOR_MODELS]);
 const axisWords=new Set(['intent','treatment','prominence','state','size','polarity','density','mode']);
-const colorChannels=new Set(['background','foreground','border','icon']);
+const colorChannels=new Set(['background','foreground','border','borderLow','borderMedium','borderHigh','borderSeparator','icon']);
 const foundationKinds:Record<string,{category:TokenMetadata['category'];type:TokenType;role?:string}>={blur:{category:'effect',type:'dimension'},spacing:{category:'sizing',type:'dimension'},sizing:{category:'sizing',type:'dimension',role:'scale'},radius:{category:'sizing',type:'dimension'},strokeWidth:{category:'sizing',type:'dimension'},breakpoint:{category:'sizing',type:'dimension'},container:{category:'sizing',type:'dimension'},opacity:{category:'opacity',type:'number'},alpha:{category:'opacity',type:'number',role:'alpha'},zIndex:{category:'zindex',type:'number'},'z-index':{category:'zindex',type:'number'},elevation:{category:'sizing',type:'dimension'},motion:{category:'motion',type:'duration'}};
 
 export function foundationMetadata(name:string,kind:string):{metadata:TokenMetadata;type:TokenType}{
@@ -159,7 +160,12 @@ export function readRegistry(input:ThemeBuilderConfig,colorSpace:'oklch'|'srgb'|
    variants[appearance]=colorValue(value,appearance,id);
    if((colorSpace==='srgb'||isMetaColor(value.colorRef))&&value.opacityRef)compositions[appearance]={colorRef:colorIds.get(value.colorRef)??value.colorRef,opacityRef:value.opacityRef};
   }
-  add(m,'color',variants[selected.appearance],{appearance:variants},Object.keys(compositions).length?{'org.alma.colorCompositions':compositions}:undefined);
+  const derivation=rows.get(selected.appearance)!.get(id)?.borderDerivation
+  const extensions={
+    ...(derivation?{'org.alma.border':Object.fromEntries([...rows].map(([appearance,theme])=>[appearance,theme.get(id)!.borderDerivation]))}:{}),
+    ...(Object.keys(compositions).length?{'org.alma.colorCompositions':compositions}:{})
+  }
+  add(m,'color',variants[selected.appearance],{appearance:variants},Object.keys(extensions).length?extensions:undefined);
  }
  for (const effect of first.backgroundEffects) {
   const parts=effect.id.split('/');
@@ -210,7 +216,7 @@ export function readRegistry(input:ThemeBuilderConfig,colorSpace:'oklch'|'srgb'|
    diagnostics.push({severity:'warning',code:'unclassified-dimension',id:token.metadata.id,sourcePath:token.metadata.sourcePath,
      message:'Only a dimension is declared for this field.',correction:'Check the owning schema before assigning a semantic type.'});
  }
- return {tokens,interaction:config.settings?.interaction,...(hasAuthoredEffects(config)?{effects:first.effects}:{}),recipeOverrides:config.components.recipeOverrides,surfaceMaterials:config.themes.surfaceMaterials,...(backgrounds?{backgrounds}:{}),componentRecipes:first.componentRecipes,appearanceContexts:Object.fromEntries([...documents].map(([id,document])=>[id,document.appearanceContext])),axes:{appearance:{default:selected.appearance,contexts:[...documents.keys()].sort()},density:{default:selected.density,contexts:Object.keys(axes.density).sort()},platform:{default:selected.platform,contexts:Object.keys(platform).sort()},viewport:{default:'desktop',contexts:['desktop','mobile']}},coreVersion:first.semanticCoreVersion,profile:{id:profile.id,version:profile.version},breakpoints:Object.fromEntries(first.foundations.filter(t=>t.kind==='breakpoint').map(t=>[t.name,t.value])),diagnostics};
+ return {tokens,...(config.themes.revision?{borderContracts:borderContracts(config.themes.revision)}:{}),interaction:config.settings?.interaction,...(hasAuthoredEffects(config)?{effects:first.effects}:{}),recipeOverrides:config.components.recipeOverrides,surfaceMaterials:config.themes.surfaceMaterials,...(backgrounds?{backgrounds}:{}),componentRecipes:first.componentRecipes,appearanceContexts:Object.fromEntries([...documents].map(([id,document])=>[id,document.appearanceContext])),axes:{appearance:{default:selected.appearance,contexts:[...documents.keys()].sort()},density:{default:selected.density,contexts:Object.keys(axes.density).sort()},platform:{default:selected.platform,contexts:Object.keys(platform).sort()},viewport:{default:'desktop',contexts:['desktop','mobile']}},coreVersion:first.semanticCoreVersion,profile:{id:profile.id,version:profile.version},breakpoints:Object.fromEntries(first.foundations.filter(t=>t.kind==='breakpoint').map(t=>[t.name,t.value])),diagnostics};
 }
 export function hexColor(value:string):OklchColorValue{
  if(!/^#[\da-f]{6}(?:[\da-f]{2})?$/i.test(value))return fail('color-literal',value,'Unsupported color source.','Provide canonical DTCG color data or a supported sRGB hex literal.');

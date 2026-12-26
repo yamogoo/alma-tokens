@@ -30,7 +30,7 @@ export function facetValue(token:SourceToken,facet:ExportFacet):string|undefined
   case 'semanticRole':return m.family==='typography'?parts[0]:m.family!=='palette'&&m.family!=='role'?role||undefined:undefined;
   case 'size':return m.family==='typography'?parts.at(-1):m.size;
   case 'tone':return m.family==='palette'||m.family==='role'?m.property:undefined;
-  case 'channel':return m.category==='color'&&['background','foreground','border','icon'].includes(m.property)?m.property:undefined;
+  case 'channel':return m.category==='color'&&['background','foreground','border','borderLow','borderMedium','borderHigh','borderSeparator','icon'].includes(m.property)?m.property:undefined;
   case 'property':return m.family!=='palette'&&m.family!=='role'&&!facetValue(token,'channel')?m.property:undefined;
   case 'type':return token.type;
   case 'product':return m.product??'default';
@@ -38,7 +38,7 @@ export function facetValue(token:SourceToken,facet:ExportFacet):string|undefined
  }
 }
 
-const facetOrder:Partial<Record<ExportFacet,readonly string[]>>={layer:LAYERS,intent:SURFACE_INTENTS,treatment:COLOR_TREATMENTS,prominence:PROMINENCES,state:TOKEN_INTERACTION_STATES,size:CONTROL_SIZES,channel:['background','foreground','border','icon']};
+const facetOrder:Partial<Record<ExportFacet,readonly string[]>>={layer:LAYERS,intent:SURFACE_INTENTS,treatment:COLOR_TREATMENTS,prominence:PROMINENCES,state:TOKEN_INTERACTION_STATES,size:CONTROL_SIZES,channel:['background','foreground','border','borderLow','borderMedium','borderHigh','borderSeparator','icon']};
 
 export function exportFacetGroups(registry:Registry):FacetGroup[] {
  return EXPORT_FACETS.flatMap(({id,label})=>{

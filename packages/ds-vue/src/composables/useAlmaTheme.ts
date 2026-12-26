@@ -5,6 +5,7 @@ import {
 import { defaultTheme, withOverrides, type AlmaTheme, type AlmaThemeOverrides, type Density } from '../theme'
 import type { ThemeMode } from './useTheme'
 import { provideIconLibraries, type IconLibrary } from '../icons/libraries'
+import { provideSurfaceSeparator } from './surfaceBorder'
 import { themeStyles } from './themeStyles'
 
 interface Context {
@@ -36,6 +37,7 @@ export const AlmaThemeProvider = defineComponent({
   },
   setup(props, { slots }) {
     const parent = useAlmaTheme()
+    provideSurfaceSeparator(null)
     provideIconLibraries(() => props.iconLibraries)
     const theme = computed(() => {
       let selected = props.theme ?? parent.theme.value

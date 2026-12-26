@@ -23,3 +23,4 @@ export { canvasCompositions, type CompositionSample } from './editor/engine/canv
 export { initialize, preset, carrier } from './editor/engine/project'
 export { editProject } from './editor/engine/edit'
 export { scopeStyles } from './editor/engine/scopeStyles'
+export {borderPattern,borderPath,borderContracts,derivedBorders,type BorderEmphasis,type BorderChannel,type BorderPattern} from './editor/borderPattern'

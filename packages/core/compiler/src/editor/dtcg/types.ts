@@ -20,6 +20,7 @@ export interface TokenMetadata {
 export interface AliasValue { alias: string; property?: string[] }
 export interface SourceToken { semanticType?: import('@alma-tokens/core-tokens').TokenTypeId; metadata: TokenMetadata; type: TokenType; value: unknown; variants?: Record<string,Record<string,unknown>>; extensions?: Record<string,unknown> }
 export interface Registry {
+ borderContracts?:ReturnType<typeof import('../borderPattern').borderContracts>;
  interaction?: import('../projectInteraction').Interaction;
  effects?: import('../metaEffects').EffectCollection;
     recipeOverrides?: import('../recipeStyles').RecipeOverrides;

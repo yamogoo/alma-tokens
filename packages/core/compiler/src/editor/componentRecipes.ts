@@ -1,3 +1,4 @@
+import {borderContracts,borderPath} from './borderPattern'
 import {archetypePath,archetypeName} from './archetypeRevision'
 import {componentStyles} from './componentStyles';
 import {internalReference} from './recipeBindings';
@@ -29,6 +30,7 @@ export interface ComponentRecipeRecord extends RecipeDefinition {
   materialization:ConcreteMaterialization;
   appearanceContractVersion?:string;
   geometryContractVersion?:string;
+  border?:ReturnType<typeof borderContracts>['button'];
   appearanceBindings:ConcreteAppearanceBinding[];
  };
  tokenRefs:RecipeTokenReferences;
@@ -66,7 +68,7 @@ const typographyRows: Record<string, Record<string,string>> = {
 };
 
 // Both the inspector and export must use the same materialized slot when present.
-export function recipeColorReference(id:string, bindings:ConcreteAppearanceBinding[], concrete:ReadonlySet<string>){
+export function recipeColorReference(id:string, bindings:ConcreteAppearanceBinding[], concrete:ReadonlySet<string>,revision?:ThemeBuilderConfig['themes']['revision']){
  const aliases=new Map<string,string>();
  const component=CONCRETE_COMPONENTS.find(item=>item.id===id);
  const owner='theme/default/'+component?.category+'/'+id;
@@ -78,7 +80,7 @@ export function recipeColorReference(id:string, bindings:ConcreteAppearanceBindi
    aliases.set(binding.source+'#'+part,path);
   }
  }
- return (token:string,slot:string)=>{
+ const resolve=(token:string,slot:string)=>{
   if(id==='button' && token.startsWith(CONTROL_SURFACE_ROOT+'/')){
    const path=owner+'/controlSurface'+token.slice(CONTROL_SURFACE_ROOT.length);
    return concrete.has(path)?path:token;
@@ -90,6 +92,11 @@ export function recipeColorReference(id:string, bindings:ConcreteAppearanceBindi
   const part=id!=='input'?'':slot==='input'?'value':slot==='root'?(token.endsWith('/foreground')?'value':'container'):slot;
   return aliases.get(token+'#'+part)??token;
  };
+ return (token:string,slot:string)=>{
+   const path=resolve(token,slot)
+   if(!revision||(id!=='button'&&id!=='input')||!path.endsWith('/border')||path.includes('/accessibility/'))return path
+   return borderPath(path,revision.borderBindings?.[id]??'default')
+ }
 }
 
 export function recipeGeometryReference(component: ComponentDefinition, token: string, available: { has(path: string): boolean }) {
@@ -160,7 +167,7 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
    materialized,
   };
   const concrete=new Set(materialized);
-  const localColor=recipeColorReference(component?.id??'',appearanceBindings,concrete);
+  const localColor=recipeColorReference(component?.id??'',appearanceBindings,concrete,revision);
   const states=resolveStates(config.settings?.interaction,recipe.id,recipe.stateModel).shared;
   const usable=(path:string)=>{
     const state=semanticAxes(path).state;
@@ -188,6 +195,10 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
    if(!component)return ref;
    const candidate = group === 'geometry' ? recipeGeometryReference(component, ref.token, concrete)
     : group === 'appearance' ? localColor(ref.token,slot) : ref.token;
+   if(candidate!==ref.token && !concrete.has(candidate)){
+     if(!groups.has(candidate))throw Error('Unavailable recipe binding '+candidate)
+     tokenRefs[group].push(candidate)
+   }
    return candidate !== ref.token ? {token:candidate} : ref;
   },(axis,value)=>axis!=='state'||states.includes(value));
   for(const key of Object.keys(tokenRefs) as (keyof RecipeTokenReferences)[])tokenRefs[key]=unique(tokenRefs[key]);
@@ -200,6 +211,7 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
   if(!component)return record;
   const enabled=config.components.enabled.includes(component.id);
   return {...record,contract:{
+   ...(revision && (component.id==='button'||component.id==='input')?{border:borderContracts(revision)[component.id]}:{}),
    id:component.id,category:component.category,enabled,
    materialization:enabled?config.components.materialization?.[component.id]??component.materialization:'none',
    appearanceContractVersion:COMPONENT_APPEARANCE_CONTRACT_VERSIONS[component.id as keyof typeof COMPONENT_APPEARANCE_CONTRACT_VERSIONS],

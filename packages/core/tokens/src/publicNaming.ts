@@ -10,7 +10,7 @@ export interface PublicTokenMetadata {
 export interface PublicNamingOptions { prefix:string; productPrefixes?:Record<string,string> }
 type NamingFailure=(code:string,id:string,message:string,correction:string)=>never;
 const defaultFailure:NamingFailure=(code,id,message,correction)=>{throw new Error(`${code}: ${id}: ${message} ${correction}`);};
-const channels:Record<string,string>={background:'bg',foreground:'fg',border:'border',icon:'icon'};
+const channels:Record<string,string>={background:'bg',foreground:'fg',border:'border',borderLow:'border-low',borderMedium:'border-medium',borderHigh:'border-high',borderSeparator:'border-separator',icon:'icon'};
 export function publicColorChannel(property:string):string|undefined { return Object.hasOwn(channels,property)?channels[property]:undefined; }
 /** Terms are whole identifiers: paddingInline and paddingLeft remain distinct. */
 export function segment(value:string,id:string,fail: NamingFailure):string {

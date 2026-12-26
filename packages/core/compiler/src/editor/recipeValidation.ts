@@ -37,6 +37,11 @@ export function validateRecipeRules(config:ThemeBuilderConfig,appearance:string,
           if(config.themes.revision&&written.has(key))throw Error('Conflicting rule '+key)
           written.add(key)
           const path=reference(value)
+          if(config.themes.revision&&path?.endsWith('/borderSeparator')&&id!=='Separator')
+            throw Error('Contextual Separator requires a Separator binding')
+          if(config.themes.revision&&path&&/\/border(Low|Medium|High)$/.test(path)&&
+             (!recipe.contract?.border||!['borderColor','strokeColor'].includes(property)))
+            throw Error('Invalid border channel binding '+key)
           if(path&&!tokens.has(path))throw Error('Missing recipe dependency '+path+' in '+id)
           if(propertyKind(property)==='color')affected.set(selector,when)
         }
@@ -49,6 +54,11 @@ export function validateRecipeRules(config:ThemeBuilderConfig,appearance:string,
       for(const [name,part] of Object.entries(parts)){
         const background=reference(part.backgroundColor??part.background??parts.root?.backgroundColor??parts.root?.background)
         const foreground=reference(part.color)
+        const border=reference(part.borderColor??part.strokeColor)
+        if(background&&border&&/\/border(Low|Medium|High)$/.test(border)){
+          const key=['recipe',id,name,border,background,selection.state].join('|')
+          pairs.set(key,{id:key,foreground:border,background,kind:'nonText',inactive:selection.state==='disabled'})
+        }
         if(!foreground||!background)continue
         const inactive=selection.state==='disabled'
         const key=['recipe',id,name,foreground,background,inactive?'disabled':'active'].join('|')

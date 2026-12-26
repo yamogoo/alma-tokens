@@ -7,6 +7,10 @@ function references(value:unknown):string[]{if(isAlias(value))return[value.alias
 /** Native Figma color compositions retain the source color and opacity in metadata. */
 function tokenDependencies(token:SourceToken):string[]{
  const targets=references([token.value,token.variants]);
+ const borders=token.extensions?.['org.alma.border'];
+ if(isObject(borders))for(const value of Object.values(borders)){
+  if(isObject(value)&&typeof value.source==='string')targets.push(value.source)
+ }
  const compositions=token.extensions?.['org.alma.colorCompositions'];
  if(isObject(compositions))for(const value of Object.values(compositions)){
   if(!isObject(value))continue;

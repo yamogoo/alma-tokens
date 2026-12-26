@@ -14,6 +14,7 @@ export function appearanceIsOverridden(config:ThemeBuilderConfig,path:string,mod
 }
 export function writeAppearanceReference(config:ThemeBuilderConfig,token:ResolvedAlias,mode:ThemeMode,reference:string){
  reference=keyColorReference(reference);
+ if(token.borderDerivation)throw Error('Edit the base Border or its pattern')
  const identity=appearancePath(token);
  // Local palette names are resolved by the color catalog.
  if(tokenKind(reference))assertBinding(identity,reference,'color');

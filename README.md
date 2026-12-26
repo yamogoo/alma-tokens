@@ -178,6 +178,14 @@ pnpm typecheck
 pnpm storybook
 ```
 
+### Border emphasis
+
+In Core 45, set `config.themes.revision.borderPattern = { high: 2 }` to change only the High shift. UI themes can supply a sparse `borderPattern` in their existing scope definitions. Removing a key restores the parent value. The defaults are −1, 0, +1 and −2 available tone steps for Low, Medium, High and Separator. A shift stops at the end of the scale or a contrast reversal. A missing tone or an opacity product that cannot be represented by one reference keeps the exact base composition and reports a diagnostic.
+
+Set `config.themes.revision.borderBindings = { button: 'low', input: 'high' }` to opt recipes into different strokes. Omitted bindings keep the original `border`. The sibling tokens `borderLow`, `borderMedium`, `borderHigh` and `borderSeparator` preserve its DTCG leaf and CSS name. Their registry metadata records the source, shift, tone and opacity. Check the actual backdrop and non-text contrast before switching an interactive recipe.
+
+Vue Separator uses the independent semantic color by default. In a revisioned theme with the generated CSS, set `controlSurface.separator` to `'surface'` to consume the nearest surface separator. A nested theme boundary clears the context. A custom container can call `provideSurfaceSeparator` during setup with a getter for the parent recipe’s separator token expression.
+
 ### Outline treatment
 
 In Core 45, choose `outline` in the ControlSurface treatment selector to put the emphasis on the border. The default fill is transparent. Change the state bindings in the same matrix as solid, subtle and transparent. The stroke uses existing geometry and keyboard focus keeps its own ring. Check the border and text against the intended backdrop, especially over a material or image.

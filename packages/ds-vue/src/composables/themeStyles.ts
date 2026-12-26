@@ -10,6 +10,7 @@ const channels = { bg: 'background', fg: 'foreground', border: 'border' } as con
 export function surfaceButtonRules(scope: Scope) {
   const rules = new Map<string, string>()
   for (const name of Object.keys(scope)) {
+    if(/-border-(low|medium|high|separator)$/.test(name))continue
     if(name.startsWith(prefix+'color-controlsurface-')){
       const [, , intent, treatment, state, channel] = name.slice(prefix.length).split('-')
       const facet=channels[channel as keyof typeof channels]

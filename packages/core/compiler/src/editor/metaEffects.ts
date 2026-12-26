@@ -3,6 +3,7 @@ import { ALMA_INTERACTION_STATES, extendedRoleTokenPath, type InteractionState, 
 import { ELEVATION_DEPTH_REFERENCES, elevationDepthPath } from './elevation';
 import { validMetaName } from './keyColorReference';
 import {intentDefinitions} from './intentPolicy'
+import {LEGACY_COLOR_TREATMENTS} from '@alma-tokens/tokens/recipe-facets'
 import { CONTROL_SURFACE_ROOT,SURFACE_MODEL_ROOT, SURFACE_INTENTS, COLOR_TREATMENTS, PROMINENCES, semanticAxes } from '../semanticPath';
 
 export const effectTypes = ['shadow', 'glow', 'blur'] as const;
@@ -97,7 +98,7 @@ export function effectCollection(config: ThemeBuilderConfig, colors?: readonly {
       const expected=CONTROL_SURFACE_ROOT+'/intent/'+intent+'/treatment/'+treatment+(levels?'/prominence/'+prominence:'')
       if(!active||!COLOR_TREATMENTS.some(t=>t===treatment)||levels&&!['low','high'].includes(prominence)||path!==expected)
         throw Error('Invalid ControlSurface effect path '+path)
-    }else if (!SURFACE_INTENTS.some(i=>i===intent) || !COLOR_TREATMENTS.some(t=>t===treatment) || !PROMINENCES.some(p=>p===prominence) ||
+    }else if (!SURFACE_INTENTS.some(i=>i===intent) || !LEGACY_COLOR_TREATMENTS.some(t=>t===treatment) || !PROMINENCES.some(p=>p===prominence) ||
         path !== `${SURFACE_MODEL_ROOT}/intent/${intent}/treatment/${treatment}/prominence/${prominence}`) throw Error('Invalid Surface effect path ' + path);
     for (const state of ALMA_INTERACTION_STATES) add(path+'/state/'+state+'/effect',bindings,state);
   }

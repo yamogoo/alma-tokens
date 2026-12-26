@@ -36,6 +36,7 @@ export { default as SegmentedControl } from './components/forms/segmented-contro
 export * from './composables/theme'
 export { createAlmaMotion, MotionProvider, useMotionEnabled } from './composables/motion'
 export { surfaceButtonRules } from './composables/themeStyles'
+export { provideSurfaceSeparator } from './composables/surfaceBorder'
 export { AlmaThemeProvider, useAlmaTheme } from './composables/useAlmaTheme'
 export { almaFrostTheme, defaultTheme, defineTheme, token, type AlmaTheme, type AlmaDefineTheme, type AlmaThemeOverrides, type Density } from './theme'
 export { default as Select } from './components/forms/select/Select.vue'

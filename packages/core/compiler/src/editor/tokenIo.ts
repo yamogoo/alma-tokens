@@ -67,6 +67,7 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
  const appearanceContext={id:axis.context.appearance,label:appearance.label,colorMode:appearance.colorMode,contrastLevel:level,checks:checkCounts(contextChecks)};
  const themeRow=(token:typeof theme[number])=>({
   id:appearancePath(token),
+  ...(token.borderDerivation?{borderDerivation:token.borderDerivation}:{}),
   ...(token.prominenceDerivation?{prominenceDerivation:token.prominenceDerivation}:{}),
   light:token.lightColorValue??{colorRef:token.light,opacityRef:token.lightOpacityRef??token.lightAlphaRef},
   dark:token.darkColorValue??{colorRef:token.dark,opacityRef:token.darkOpacityRef??token.darkAlphaRef},

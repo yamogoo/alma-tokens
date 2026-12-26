@@ -2079,7 +2079,9 @@
         "components": [
           "Surface"
         ],
-        "modules": [],
+        "modules": [
+          "src/composables/surfaceBorder"
+        ],
         "packages": [
           "@alma-tokens/tokens/prefix",
           "@ark-ui/vue/factory"
@@ -6130,6 +6132,7 @@
         "components": [],
         "modules": [
           "src/composables/safeLink",
+          "src/composables/surfaceBorder",
           "src/composables/useAlmaTheme"
         ],
         "packages": [
@@ -9925,7 +9928,10 @@
       "slots": [],
       "dependencies": {
         "components": [],
-        "modules": [],
+        "modules": [
+          "src/composables/surfaceBorder",
+          "src/composables/useAlmaTheme"
+        ],
         "packages": [
           "@alma-tokens/tokens/prefix",
           "@ark-ui/vue/factory"
@@ -10670,7 +10676,8 @@
         "components": [],
         "modules": [
           "src/components/surfaces/surface/MaterialLayer.vue",
-          "src/composables/material"
+          "src/composables/material",
+          "src/composables/surfaceBorder"
         ],
         "packages": [
           "@alma-tokens/tokens/prefix",

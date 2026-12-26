@@ -115,7 +115,7 @@ export function generateDtcgSystemDocument(input: ThemeBuilderConfig,options:App
         components: literal ? color(value.colorRef).components : [0, 1, 2].map(index => pointer(source, `components/${index}`)),
         alpha: pointer(value.opacityRef),
       } : literal ? color(value.colorRef) : alias(source);
-      put(output, token.id, 'color', result, {...value,...(token.prominenceDerivation?{prominenceDerivation:token.prominenceDerivation}:{})});
+      put(output, token.id, 'color', result, {...value,...(token.borderDerivation?{borderDerivation:token.borderDerivation}:{}),...(token.prominenceDerivation?{prominenceDerivation:token.prominenceDerivation}:{})});
     }
     for (const effect of document.backgroundEffects) put(output,effect.id,'dimension',effect.reference===undefined?dimension(effect.value):alias(effect.reference),{effect:'backgroundBlur'});
     const effectiveTypography = resolveThemeAxes(working, axes, []).typography;

@@ -1,6 +1,7 @@
+import {deriveBorderChannels} from './borderChannels';
 import {deriveSurfaceBorders} from "./surfaceBorder";
 import {ALMA_MODULES_ROOT,almaCodeRoleSchema,rgbToOklch} from "./domain";
-import {appearanceReference,canonicalSemanticPath,relationshipModelPath,semanticAxes,SURFACE_MODEL_ROOT} from "../semanticPath";
+import {CONTROL_SURFACE_ROOT,appearanceReference,canonicalSemanticPath,relationshipModelPath,semanticAxes,SURFACE_MODEL_ROOT} from "../semanticPath";
 import type {ColorToken,FoundationToken,ResolvedAlias,ThemeBuilderConfig,ThemeMode,ValidationIssue} from "./domain";
 import {appearancePath,surfaceOpacityRoleId,canonicalTokenPath,CONCRETE_COMPONENTS,concreteAppearanceSlots} from "./tokenArchitecture";
 
@@ -61,6 +62,14 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
   for(const path of tokens.keys())if(path.startsWith('theme/default/composed/icon/')&&path.endsWith('/foreground')&&!tokens.has(root+'icon/foreground')){
     const backgrounds=path.includes('/inverse/')?['popover/inverse/background','tooltip/background']:surfaces;
     for(const bg of backgrounds)if(tokens.has(contrastPath(bg)))add(path,contrastPath(bg),'nonText',path.includes('/disabled/'));
+  }
+  for(const token of theme){
+    const info=token.borderDerivation
+    if(!info?.required)continue
+    const bg=info.source.replace(/border$/,'background')
+    if(!tokens.has(bg))continue
+    backdrops[bg]??=contrastPath('page/background')
+    add(appearancePath(token),bg,'nonText',semanticAxes(bg).state==='disabled')
   }
   const inactiveCodePaths=new Set<string>();
   for(const {id,contrastAgainst} of almaCodeRoleSchema){
@@ -160,7 +169,7 @@ export function createContrastEvaluator(graph:ContrastGraph,registry:ReturnType<
     const background=surface(pair.background,mode,pair.backdrop), foreground=color(pair.foreground,mode);
     if(!background || !foreground)return {background,ink:undefined};
     const ink=over(foreground,background);
-    if(!includeRoot || !pair.background.startsWith(SURFACE_MODEL_ROOT+'/'))return {background,ink};
+    if(!includeRoot || ![SURFACE_MODEL_ROOT,CONTROL_SURFACE_ROOT].some(root=>pair.background.startsWith(root+'/')))return {background,ink};
     const {treatment,state}=semanticAxes(pair.background);
     const ref=treatment && state && opacity.get(surfaceOpacityRoleId(treatment,state,'root'));
     const alpha=ref ? numeric.get(ref) : 1;
@@ -525,9 +534,10 @@ export interface ForegroundResolutionOptions {strict?:boolean|ContrastLevel;stri
 // borders were derived. Reapply the same border rules for preview and export.
 export function resolveAppearanceContrast(graph: ContrastGraph, options: ForegroundResolutionOptions, config: ThemeBuilderConfig) {
   const theme = resolveSemanticForegrounds(graph, {...options, automatic: false});
-  return options.strict && (options.strictContrastTarget === "background" || options.strictContrastTarget === "solid-white")
+  const effective = options.strict && (options.strictContrastTarget === "background" || options.strictContrastTarget === "solid-white")
     ? deriveSurfaceBorders(config, theme, graph.colors)
     : theme;
+  return deriveBorderChannels(config,{...graph,theme:effective});
 }
 
 // Independent contrast repairs can land several roles on the same passing

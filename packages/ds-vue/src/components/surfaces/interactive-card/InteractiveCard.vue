@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {cardSeparator,provideSurfaceSeparator} from '../../../composables/surfaceBorder'
 import { ark } from '@ark-ui/vue/factory'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
@@ -48,6 +49,7 @@ function guardDisabled(event: MouseEvent) {
 function activate(event: MouseEvent) {
   if (!isDisabled.value) emit('click', event)
 }
+provideSurfaceSeparator(()=>cardSeparator(props.intent,props.treatment,visualState.value))
 </script>
 
 <template>

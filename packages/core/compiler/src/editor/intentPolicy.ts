@@ -19,6 +19,8 @@ export interface IntentPolicy {
   patterns?: Partial<Record<'default'|'inverse',IntentPattern>>
 }
 export interface ThemeRevision {
+  borderPattern?:import('./borderPattern').BorderPattern
+  borderBindings?:import('./borderPattern').BorderBindings
   version:45
   origin:'new'|'migration'
   generation?:IntentPolicy

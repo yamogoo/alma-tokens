@@ -375,6 +375,7 @@ export interface SemanticAlias {
 export interface ResolvedAlias extends SemanticAlias {
   canonicalIdentity?: string;
   semanticAxes?: ReturnType<typeof semanticAxes>;
+  borderDerivation?:import('./borderPattern').BorderDerivation;
   prominenceDerivation?:SurfaceDerivation;
   lightA11yAdjusted?: boolean;
   darkA11yAdjusted?: boolean;

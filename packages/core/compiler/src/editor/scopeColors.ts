@@ -1,3 +1,4 @@
+import {borderPattern} from './borderPattern';
 import {themeTypography} from './themeGeometry';
 import {almaCodeRoleSchema,moduleThemeAliases,resolveColorSteps,type ThemeBuilderConfig,type ThemeMode} from './domain';
 import {metaColors,validateKeyShifts,validateKeyBindings} from './metaColors';
@@ -15,6 +16,10 @@ export function activeSyntaxScopes(config:ThemeBuilderConfig, scopes:ThemeScopes
 }
 
 export function scopeRegistry(config:ThemeBuilderConfig, colors:readonly {name:string}[],scopes=config.themes.default?.scopes??emptyScopes()) {
+ for(const theme of scopes.definitions)if(theme.borderPattern!==undefined){
+   if(!config.themes.revision||theme.domain!=='ui')throw Error('Border Pattern requires a UI theme on Core 45')
+   borderPattern(theme.borderPattern)
+ }
  const aliases=moduleThemeAliases(config.themes.modules,resolveColorSteps(config.colors));
  const builtins:ThemeDefinition[]=[];
  for(const mode of ['light','dark'] as const) {
@@ -51,7 +56,12 @@ export function uiThemeConfig(config:ThemeBuilderConfig,registry:ThemeRegistry,t
   color[mode]=values[name].ref;
   if(color.fromSurface && values[name].from!==mode)delete color.fromSurface[mode];
  }
- const layers=[{id:'default',geometry:draft.themes.default?.geometry},...registry.lineage(theme)];
+ const lineage=registry.lineage(theme)
+ if(draft.themes.revision && lineage.some(t=>t.borderPattern)){
+   const inherited=Object.assign({},draft.themes.revision.borderPattern,...lineage.slice(0,-1).map(t=>t.borderPattern))
+   draft.themes.revision.borderPattern={...inherited,...theme.borderPattern}
+ }
+ const layers=[{id:'default',geometry:draft.themes.default?.geometry},...lineage];
  if(layers.some(layer=>layer.geometry)) {
   draft.typography=themeTypography(draft.typography,layers).effective;
   if(draft.themes.default)delete draft.themes.default.geometry;

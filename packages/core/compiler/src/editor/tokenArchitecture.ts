@@ -4,6 +4,7 @@ import { assertBinding, bindingProblem, tokenKind } from '@alma-tokens/tokens/re
 import {isMetaColor} from './metaColors';
 import {componentStyles} from './componentStyles';
 import type {RecipeStyles} from './recipeStyles';
+import {borderIssues} from './borderPattern'
 import {deriveSurfaceBorders} from './surfaceBorder';
 import {colorChannels,surfaceStateStrategy} from './surfaceModel';
 import {interactiveBaseBranches} from "./interactiveInheritance";
@@ -803,6 +804,7 @@ export function validateArchitecture(
     slugs.add(product.slug);
   }
   for(const collision of semanticPathCollisions([...theme.map(appearancePath),...components.map(token=>token.id),...config.opacity.map(token=>token.id)],config.settings?.includeSemanticAxis!==false))fail(collision.path,`Cannot omit semantic axes because these paths would collide: ${collision.canonicalPaths.join(" and ")} → ${collision.path}`);
+  if(config.themes.revision)issues.push(...borderIssues(theme))
   return issues;
 }
 

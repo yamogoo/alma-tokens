@@ -51,6 +51,7 @@ export function resolveStates(project:Interaction|undefined,owner:string,contrac
   return {shared,all,decisions,extra:all.filter(s=>!shared.includes(s)),inactive:contract.filter(s=>!all.includes(s))};
 }
 export function channelAllowed(project:Interaction|undefined,channel:string,id?:string,state?:string){
+  if(/^border(Low|Medium|High|Separator)$/.test(channel))channel='border';
   if(!project||project.output==='Legacy'||channel==='background')return true;
   return activeTargets(project,id).every(t=>(!state||decide(project,t,state,'channel').allowed)&&
     (t.overrides.channels?.[channel]??project.channels[channel])!=='off');
