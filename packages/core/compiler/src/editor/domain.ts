@@ -17,7 +17,7 @@ import {ELEVATION_DEPTH_REFERENCES,elevationDepthPath,elevationOpacityStep} from
 import {contractCssName,cssName} from './dtcg/css';
 import {publicName} from './dtcg/naming';
 import {dsPrefix} from '@alma-tokens/tokens/prefix';
-import {deriveSurfaceProminences,defaultSurfaceModel,defaultSurfaceTreatmentPattern,DEFAULT_SURFACE_STATE_TONES,effectiveSurfaceStateTones,usesOpacityStateGeneration,surfaceStateStrategy,type SurfaceStateChannel,type SurfaceChannelToneOffsets,type SurfaceStateToneOffsets,type SurfaceTreatmentStatePattern,type SurfaceModelConfig,type SurfaceDerivation} from './surfaceModel';
+import {deriveSurfaceProminences,defaultSurfaceModel,defaultSurfaceTreatmentPattern,DEFAULT_SURFACE_STATE_TONES,effectiveSurfaceForegroundToneOffset,effectiveSurfaceStateTones,usesOpacityStateGeneration,surfaceStateStrategy,type SurfaceStateChannel,type SurfaceChannelToneOffsets,type SurfaceStateToneOffsets,type SurfaceTreatmentStatePattern,type SurfaceModelConfig,type SurfaceDerivation} from './surfaceModel';
 import {isUnassignedColorRole} from './colorRole';
 import almaDefaultSettings from './fixtures/almaDefaultSettings.json';
 import {defaultBackgrounds} from './backgroundEffects';
@@ -3179,7 +3179,12 @@ function resolveThemeModel(
         const inverse=!!revision && (tone.endsWith('-inverse')||inverseNames?.includes(tone))
         const pattern=revision?.generation?.patterns?.[inverse?'inverse':'default']
         const direction=pattern?.direction ?? (inverse?'reverse':'forward')
-        const stateValues = configuredStates.map(id => ({ id, amount: alphaStates ? 0 : stateShift(pattern,channel.role.split("-")[0] as SurfaceStateChannel,id,amounts[id]) }));
+        const foregroundDefault = root === ALMA_SURFACE_MODEL_ROOT && channel.role === 'foreground'
+          ? effectiveSurfaceForegroundToneOffset(statePattern,treatment as ColorTreatment) : 0;
+        const stateValues = configuredStates.map(id => ({
+          id, amount: id==='default' ? foregroundDefault : alphaStates ? 0 :
+            stateShift(pattern,channel.role.split("-")[0] as SurfaceStateChannel,id,amounts[id]),
+        }));
         const channelId = `${root}/${tone}/${treatment}/${channel.role}`,
           defaultOverride = stateOverrides[`${channelId}/default`],
           baseLight = defaultOverride?.light ?? channel.light ?? `${tone}/500`,
@@ -3219,6 +3224,10 @@ function resolveThemeModel(
               (key?.[`${mode}Origin`]==='auto' && !key[`${mode}OpacityRef`])) ? undefined : binding;
             // Default is a leaf override, not a second base-color root.
             if(isExplicitValue(authored,mode)||authored?.[`${mode}Origin`]==="preset")return {[mode]:authored![mode],[`${mode}Hex`]:colorFor(authored![mode],mode)?.hex,[`${mode}Origin`]:authored![`${mode}Origin`]??"user",[`${mode}OpacityRef`]:authored![`${mode}OpacityRef`]??configured?.[`${mode}OpacityRef`]};
+            if(foregroundDefault && state.id==='default' && isExplicitValue(configured,mode)){
+              const reference=configured![mode];
+              return {[mode]:reference,[`${mode}Hex`]:colorFor(reference,mode)?.hex,[`${mode}Origin`]:'user'};
+            }
             let seed=configured?.[mode]??channel[mode];
             if(effective&&!(channel.role==="border"&&isExplicitValue(configured,mode))){
               const base=colorFor(effective.reference, mode),templateBackground=configuredChannel(root,tone,treatment,"background")?.[mode],template=resolve(seed);

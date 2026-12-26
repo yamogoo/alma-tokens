@@ -24,6 +24,8 @@ export interface SurfaceTreatmentStatePattern {
  strategy: StateColorStrategy;
  toneOffsets: SurfaceStateToneOffsets;
  channelToneOffsets?: SurfaceChannelToneOffsets;
+ /** Palette steps from the treatment foreground seed for Default only, before contrast adjustment. */
+ foregroundToneOffset?: number;
  /** Optional Default Border offset from Background for this treatment. */
  borderToneOffset?: number;
 }
@@ -40,8 +42,10 @@ export function usesAlmaSurfacePattern({platform, foundations, systemPresetId}: 
 export function defaultSurfaceTreatmentPattern(treatment: ColorTreatment, config?: ThemeBuilderConfig): SurfaceTreatmentStatePattern {
  const pattern: SurfaceTreatmentStatePattern = {strategy:'auto',toneOffsets:{...DEFAULT_SURFACE_STATE_TONES}};
  if (treatment === 'solid' && (!config || usesAlmaSurfacePattern(config))) {
-  // Hover has its own border offset from Default Background. Other borders follow the state.
-  pattern.channelToneOffsets = { foreground: { hover: 3 }, border: { hover: -3 } };
+  pattern.channelToneOffsets = {
+   foreground: {hover:-1,pressed:-2,focused:0,selected:0,disabled:-9},
+   border: {hover:-3,pressed:-1,focused:-1,selected:-1,disabled:-2},
+  };
   pattern.borderToneOffset = -1;
  }
  if (treatment === 'subtle') {
@@ -102,6 +106,7 @@ export function effectiveSurfaceTreatmentPattern(pattern: ThemeBuilderConfig['th
  return {
   strategy: surfaceStateStrategy(pattern, treatment),
   toneOffsets: effectiveSurfaceStateTones(pattern, transparency, 'background', treatment),
+  ...(local?.foregroundToneOffset !== undefined ? {foregroundToneOffset:local.foregroundToneOffset} : {}),
   ...(local?.borderToneOffset !== undefined ? {borderToneOffset:local.borderToneOffset} : {}),
   ...(channels ? {channelToneOffsets: {
    ...(channels.foreground ? {foreground: {...channels.foreground}} : {}),
@@ -114,6 +119,13 @@ export function editableSurfaceTreatmentPattern(themes: ThemeBuilderConfig['them
  const pattern = themes.statePattern;
  pattern.treatmentPatterns ??= {};
  return pattern.treatmentPatterns[treatment] ??= effectiveSurfaceTreatmentPattern(pattern, treatment, themes.transparency);
+}
+
+export function effectiveSurfaceForegroundToneOffset(pattern: ThemeBuilderConfig['themes']['statePattern'], treatment: ColorTreatment): number {
+ const offset=pattern.treatmentPatterns?.[treatment]?.foregroundToneOffset;
+ if(offset===undefined)return 0;
+ if(!Number.isSafeInteger(offset))throw new Error('Surface foreground offset must be a whole number of tones.');
+ return offset;
 }
 
 export function effectiveSurfaceBorderToneOffset(model: SurfaceModelConfig | undefined, pattern: ThemeBuilderConfig['themes']['statePattern'], treatment: ColorTreatment): number {

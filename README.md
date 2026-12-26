@@ -186,6 +186,12 @@ Set `config.themes.revision.borderBindings = { button: 'low', input: 'high' }` t
 
 Vue Separator uses the independent semantic color by default. In a revisioned theme with the generated CSS, set `controlSurface.separator` to `'surface'` to consume the nearest surface separator. A nested theme boundary clears the context. A custom container can call `provideSurfaceSeparator` during setup with a getter for the parent recipe’s separator token expression.
 
+### Surface state tones
+
+Under **State pattern → Tone offsets**, edit **Foreground → Default** to shift the automatic text color by whole palette steps. The offset applies to the selected treatment across its intents and prominence levels. A positive step moves toward higher palette indices in Light and lower indices in Dark on the standard scale. Other states retain their own offsets. Authored color references take precedence and WCAG adjustment still runs. Check both appearances in **Resolved Values**.
+
+**Inherit** clears the channel overrides. **Reset pattern** restores the preset offsets for the treatment and leaves opacity settings intact.
+
 ### Outline treatment
 
 In Core 45, choose `outline` in the ControlSurface treatment selector to put the emphasis on the border. The default fill is transparent. Change the state bindings in the same matrix as solid, subtle and transparent. The stroke uses existing geometry and keyboard focus keeps its own ring. Check the border and text against the intended backdrop, especially over a material or image.

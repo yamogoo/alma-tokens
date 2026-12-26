@@ -8815,6 +8815,10 @@
         "channelToneOffsets": {
           "$ref": "#/$defs/model337"
         },
+        "foregroundToneOffset": {
+          "type": "number",
+          "description": "Palette steps from the treatment foreground seed for Default only, before contrast adjustment."
+        },
         "borderToneOffset": {
           "type": "number",
           "description": "Optional Default Border offset from Background for this treatment."

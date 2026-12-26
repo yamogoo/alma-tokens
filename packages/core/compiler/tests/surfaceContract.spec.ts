@@ -35,6 +35,22 @@ it('keeps CardSurface materials independent of state channels and optional Contr
   expect(edited.theme.find(t=>t.id===control+'/state/default/background')?.light.colorRef).toBe('accent/500')
 },90000)
 
+it('keeps Solid readable across control and card states with independent zero offsets',()=>{
+ const config=structuredClone(base)
+ const solid=config.themes.statePattern.treatmentPatterns!.solid!
+ const foreground=control+'/state/default/foreground'
+ const ratio=(mode:'light'|'dark')=>{
+  const doc=generateTokenDocument(config)
+  const pairs=doc.contrast.filter(pair=>pair.background.includes('/treatment/solid/'))
+  expect(pairs.filter(pair=>pair.status==='fail')).toEqual([])
+  expect(pairs.some(pair=>pair.foreground.includes('/cardSurface/')&&pair.status==='pass')).toBe(true)
+  return pairs.find(pair=>pair.foreground===foreground&&pair.mode===mode)!.ratio!
+ }
+ const before=ratio('light')
+ solid.foregroundToneOffset=2
+ expect(ratio('light')).toBeGreaterThan(before)
+},90000)
+
 it('reviews both directions atomically, retaining authored branches and disallowing Medium',()=>{
   const cfg=structuredClone(base)
   cfg.axes!.appearance.light.backgroundSources={[control+hover]:{type:'gradient',ref:gradientRoot+'meadow'}}

@@ -15,7 +15,7 @@ import { migrateBackgroundBlur } from './backgroundEffects';
 import { migrateSizingConfig } from './sizingMigration';
 import { assertSafeEditableConfig } from './importSafety';
 import { repairRecoveredAlphaReferences } from './documentColorRecovery';
-import { defaultSurfaceModel, assertSurfaceModel, effectiveSurfaceStateTones, effectiveSurfaceBorderToneOffset } from './surfaceModel';
+import { defaultSurfaceModel, assertSurfaceModel, effectiveSurfaceStateTones, effectiveSurfaceForegroundToneOffset, effectiveSurfaceBorderToneOffset } from './surfaceModel';
 import { initializeCardGeometry } from './cardGeometry';
 import { sameValue } from '../valueEquality';
 import { migrateSurfaceConfig } from './surfaceMigration';
@@ -309,6 +309,7 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  effectiveSurfaceStateTones(canonical.themes.statePattern,canonical.themes.transparency,'foreground');
  effectiveSurfaceStateTones(canonical.themes.statePattern,canonical.themes.transparency,'border');
  for(const treatment of COLOR_TREATMENTS){
+  effectiveSurfaceForegroundToneOffset(canonical.themes.statePattern,treatment);
   effectiveSurfaceBorderToneOffset(canonical.themes.surfaceModel,canonical.themes.statePattern,treatment);
   for(const channel of ['background','foreground','border'] as const)effectiveSurfaceStateTones(canonical.themes.statePattern,canonical.themes.transparency,channel,treatment);
  }

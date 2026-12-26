@@ -23,6 +23,7 @@ export function projectCardStates(config:ThemeBuilderConfig,rows:ResolvedAlias[]
     const {treatment}=semanticAxes(base)
     const channel=base.split('/').at(-1) as SurfaceStateChannel
     const shifts=effectiveSurfaceStateTones(statePattern,transparency,channel,treatment as ColorTreatment)
+    const foreground=channel==='foreground'?statePattern.treatmentPatterns?.[treatment as ColorTreatment]?.channelToneOffsets?.foreground:undefined
     for(const state of states){
       const id=base.replace('/state/default/','/state/'+state+'/')
       const token:ResolvedAlias={...seed,id,exportId:id,canonicalIdentity:id,semanticAxes:semanticAxes(id),semantic:resolveSemanticIdentity(id)}
@@ -31,7 +32,9 @@ export function projectCardStates(config:ThemeBuilderConfig,rows:ResolvedAlias[]
         const source=seed[`${mode}ColorValue`]?.colorRef??seed[mode]
         const value=roles.get(byId.get(source)?.[mode]??source)
         token[`${mode}Origin`]='inherited'
-        if(!value||!shifts[state]){
+        // An explicit zero keeps the seed tone. Its state can still require
+        // independent contrast correction against a different background.
+        if(!value||(!shifts[state]&&foreground?.[state]!==0)){
           token[mode]=base
           delete token[`${mode}ColorValue`]
           delete token[`${mode}OpacityRef`]

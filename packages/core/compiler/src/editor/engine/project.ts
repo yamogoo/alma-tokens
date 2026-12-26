@@ -12,7 +12,7 @@ import {
   type HmiDeviceType,
   type ViewingDistance,
 } from '../domain';
-import { DEFAULT_SURFACE_STATE_TONES, defaultSurfaceTreatmentPattern, usesAlmaSurfacePattern } from '../surfaceModel';
+import { DEFAULT_SURFACE_STATE_TONES, usesAlmaSurfacePattern } from '../surfaceModel';
 import { stableJson } from '../dtcg/graph';
 import { normalizeEditorConfig } from '../normalizeConfig';
 import { linkAccentDefaults } from '../metaColors';
@@ -114,7 +114,11 @@ export function initialize({ draft, revision }: { revision?:45; draft?: { versio
     statePattern.strategy === 'auto' && surfaceModel?.version === 3 && !surfaceModel.borderToneOffset &&
     Object.entries(DEFAULT_SURFACE_STATE_TONES).every(([key, offset]) =>
       statePattern.toneOffsets?.[key as keyof typeof DEFAULT_SURFACE_STATE_TONES] === offset);
-  if (upgradedSolid) (statePattern.treatmentPatterns ??= {}).solid = defaultSurfaceTreatmentPattern('solid');
+  // Pin this historical upgrade to its original result across later preset changes.
+  if (upgradedSolid) (statePattern.treatmentPatterns ??= {}).solid = {
+    strategy:'auto',toneOffsets:{...DEFAULT_SURFACE_STATE_TONES},borderToneOffset:-1,
+    channelToneOffsets:{foreground:{hover:3},border:{hover:-3}},
+  };
   const upgradedLightBackgrounds = upgradeLightBackgrounds(restored);
   const upgradedAccent = linkAccentDefaults(restored);
   const migrated = Boolean(
