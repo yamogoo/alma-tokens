@@ -1,15 +1,16 @@
-import {canonicalSemanticPath,semanticAxes,SURFACE_MODEL_ROOT} from '../semanticPath';
+import {controlPath,CONTROL_SURFACE_ROOT,canonicalSemanticPath,semanticAxes,SURFACE_MODEL_ROOT} from '../semanticPath';
 import {isExplicitValue} from './interactiveInheritance';
 import {shiftSurfaceTone,usesOpacityStateGeneration,effectiveSurfaceBorderToneOffset,type SurfaceStateToneOffsets} from './surfaceModel';
 import type {ColorToken,ColorTreatment,ResolvedAlias,ThemeBuilderConfig,ThemeMode} from './domain';
 
 /** Derive Surface borders after background overrides and prominence have resolved. */
 export function deriveSurfaceBorders(config:ThemeBuilderConfig,theme:ResolvedAlias[],colors:ColorToken[]):ResolvedAlias[] {
+ const revision=config.themes.revision;
  const model=config.themes.surfaceModel;if(model?.version!==3)return theme;
  const output=theme.map(token=>({...token})),byId=new Map(output.map(token=>[canonicalSemanticPath(token.exportId??token.id),token]));
  const palette=new Map(colors.map(color=>[color.name,color]));
- const configured=new Map(config.themes.aliases.map(token=>[canonicalSemanticPath(token.id),token]));
- const states=new Map(Object.entries(config.themes.stateOverrides??{}).map(([id,value])=>[canonicalSemanticPath(id),value]));
+ const configured=new Map(config.themes.aliases.map(token=>[controlPath(canonicalSemanticPath(token.id),revision),token]));
+ const states=new Map(Object.entries(config.themes.stateOverrides??{}).map(([id,value])=>[controlPath(canonicalSemanticPath(id),revision),value]));
  const resolveColor=(reference:string,mode:ThemeMode,seen=new Set<string>()):ColorToken|undefined=>{
   if(palette.has(reference))return palette.get(reference);
   const id=canonicalSemanticPath(reference);if(seen.has(id))return;seen.add(id);
@@ -22,7 +23,7 @@ export function deriveSurfaceBorders(config:ThemeBuilderConfig,theme:ResolvedAli
  const statePattern=config.themes.statePattern;
  const borders=output.filter(token=>{
   const id=canonicalSemanticPath(token.exportId??token.id);
-  return id.endsWith('/border')&&token.extension!=='custom'&&id.startsWith(SURFACE_MODEL_ROOT+'/');
+  return id.endsWith('/border')&&token.extension!=='custom'&&id.startsWith((revision?CONTROL_SURFACE_ROOT:SURFACE_MODEL_ROOT)+'/');
  });
  for(const token of borders){
   const id=canonicalSemanticPath(token.exportId??token.id);
@@ -51,7 +52,7 @@ export function deriveSurfaceBorders(config:ThemeBuilderConfig,theme:ResolvedAli
    token[mode]=shifted.reference;token[`${mode}Origin`]='inherited';token[`${mode}Hex`]=palette.get(shifted.reference)?.hex;
    token[`${mode}ColorValue`]=opacityRef?{colorRef:shifted.reference,opacityRef}:undefined;
    token[`${mode}OpacityRef`]=opacityRef;token[`${mode}Materialized`]=undefined;
-   token.prominenceDerivation={version:3,source:defaultSource?defaultBackground!.id:background.id,channel:'border',modes:{...token.prominenceDerivation?.modes,[mode]:{status:shifted.status,from:source.name,to:shifted.reference,toneOffset:offset,...shifted.status==='boundary'?{reason:'Border offset clamped to the available palette boundary'}:{}}}};
+   if(!revision||revision.prominence?.enabled)token.prominenceDerivation={version:3,source:defaultSource?defaultBackground!.id:background.id,channel:'border',modes:{...token.prominenceDerivation?.modes,[mode]:{status:shifted.status,from:source.name,to:shifted.reference,toneOffset:offset,...shifted.status==='boundary'?{reason:'Border offset clamped to the available palette boundary'}:{}}}};
   }
  }
  return output;

@@ -16,3 +16,11 @@ export function describeColorRole(role: string): string {
   if (isUnassignedColorRole(role)) return 'A primitive palette available for use without a semantic role.';
   return colorRoleDescriptions.get(role.trim().toLowerCase()) ?? 'A custom color role defined by the project.';
 }
+
+export const cleanRolePath = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9/_-]+/g, "-")
+    .replace(/\/+|\.+/g, "/")
+    .replace(/^\/|\/$/g, "");

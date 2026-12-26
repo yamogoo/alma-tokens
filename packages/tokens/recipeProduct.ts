@@ -1,5 +1,5 @@
 import { resolveProduct, type Environment, type ProductRules } from '@alma-tokens/core-tokens/product'
-import { SURFACE_INTENTS, COLOR_TREATMENTS, PROMINENCES, inputAxes, insets } from './recipeFacets.ts'
+import { inputPresentations, SURFACE_INTENTS, COLOR_TREATMENTS, PROMINENCES, inputAxes, insets } from './recipeFacets.ts'
 import { dsPrefix } from './prefix.ts'
 
 /** Project a resolved md recipe into a local web scope. Never install product overrides on :root. */
@@ -31,12 +31,16 @@ export function webProduct(rules: ProductRules, env: Environment, trace = false)
     scope: { 'data-alma-product': '', 'data-alma-foundation-profile': profile,
       'data-theme': appearance, 'data-density': density, 'data-platform': platform, style },
     button: { size: 'md' as const, intent: choice(Button.facets.intent, SURFACE_INTENTS),
-      treatment: choice(Button.facets.treatment, COLOR_TREATMENTS), prominence: choice(Button.facets.prominence, PROMINENCES),
+      treatment: choice(Button.facets.treatment, COLOR_TREATMENTS), ...(Button.facets.prominence!==undefined && {prominence: choice(Button.facets.prominence, PROMINENCES)}),
       radiusStrategy: choice(Button.facets.radiusStrategy, radius),
       insetInlineStart: choice(Button.facets.insetInlineStart, insets), insetInlineEnd: choice(Button.facets.insetInlineEnd, insets),
       'data-reserve-target': '',
       style: { ['--' + dsPrefix + '-product-button-height']: Button.properties['root.height'].value + 'px' } },
-    input: { size: 'md' as const, intent: choice(Input.facets.intent, inputAxes.intent),
+    input: { size: 'md' as const,
+      ...(rules.recipes.Input.facets.presentation
+        ? { presentation: choice(Input.facets.presentation,inputPresentations),
+          ...(Input.facets.intent!==undefined && { intent: choice(Input.facets.intent,rules.recipes.Input.facets.intent) }) }
+        : {intent: choice(Input.facets.intent, inputAxes.intent)}),
       treatment: choice(Input.facets.treatment, inputAxes.treatment), radiusStrategy: choice(Input.facets.radiusStrategy, radius) },
     select: rules.responsive ? { presentation: Select.presentation, radiusStrategy: choice(Select.facets.radiusStrategy, radius) } : {},
   }

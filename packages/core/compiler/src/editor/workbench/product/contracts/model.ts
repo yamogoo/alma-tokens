@@ -127,6 +127,7 @@ export interface Layer {
   defaults: Record<string, Overrides>;
 }
 export interface Product extends Layer {
+  intents?: Record<string,import('../../../intentPolicy').IntentSelection>;
   validation?: 'strict' | 'extended';
   layoutPresets?: Record<string, import('@alma-tokens/tokens/layout').Preset>;
   responsive?: import('@alma-tokens/core-tokens/product').Responsive;

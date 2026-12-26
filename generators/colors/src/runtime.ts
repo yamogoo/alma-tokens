@@ -1,9 +1,11 @@
 import { generatedColorAtStep } from './engine.js';
+import type {ColorScaleDistribution} from '../../types.js';
 type ScaleProfile = typeof colorAlgorithms[number];
 
 export const colorAlgorithms = ['oklch', 'hct', 'linear', 'perceptual', 'material'] as const;
 export const colorEngineVersion = '1.0.0';
 export interface ColorSeed {
+  distribution?: ColorScaleDistribution;
   name: string;
   hex: string;
   algorithm: ScaleProfile;
@@ -46,6 +48,7 @@ export function validateColorManifest(m: ColorManifest) {
     throw Error('Unsupported color manifest');
   const variables = new Set<string>();
   for (const seed of Object.values(m.seeds)) {
+    if (seed.distribution) generatedColorAtStep({...seed,id:'seed',role:'seed'},seed.algorithm,500);
     if (!validHex(seed.hex) || !colorAlgorithms.includes(seed.algorithm) || !Object.values(seed.samples ?? {}).every(validHex))
       throw Error('Invalid color seed');
   }
@@ -99,7 +102,7 @@ export function createColorRuntime(options: { manifest: ColorManifest; target?: 
     const algorithm = value?.algorithm ?? original.algorithm;
     const hex = value?.hex ?? original.hex;
     const selected = value?.seedId ? seed(value.seedId) : undefined;
-    const source = {id, name:id, role:id, hex};
+    const source = {id, name:id, role:id, hex, distribution:(selected ?? original).distribution};
     for (const stop of stops) {
       const sample = selected?.algorithm === algorithm ? selected.samples?.[stop.step] : undefined;
       result.solid[stop.step] = value ? sample ?? generatedColorAtStep(source,algorithm,stop.step) : stop.hex;

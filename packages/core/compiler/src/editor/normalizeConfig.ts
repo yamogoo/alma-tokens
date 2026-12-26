@@ -81,7 +81,7 @@ function migrateThemeModules({themes}:ThemeBuilderConfig) {
 
 export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFoundationProfile?:boolean}={}):ThemeBuilderConfig{
  assertSafeEditableConfig(value);
- if(value.schemaVersion>49)throw new Error('Project config is newer than this Theme Builder; original config is preserved.');
+ if(value.schemaVersion>50)throw new Error('Project config is newer than this Theme Builder; original config is preserved.');
  const input=snapshot(value);
  // Target names and custom data must never pass through legacy semantic path rewrites.
  const interaction=input.settings?.interaction;
@@ -173,7 +173,11 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  }
  if(next.schemaVersion<34){next.foundations.alphaSteps.sort((a,b)=>a-b);next.systemPresetId="custom"}
  const sourceSchema=next.schemaVersion,legacyAdapter=next.platform.adapter,externalProfile=legacyAdapter==="material3"||legacyAdapter==="apple-hig"?{foundations:snapshot(next.foundations),platform:snapshot(next.platform),dimensions:snapshot(next.components.dimensions),axes:next.axes?snapshot(next.axes):undefined,aliases:snapshot(next.themes.aliases),colors:snapshot(next.colors),typography:snapshot(next.typography),statePattern:snapshot(next.themes.statePattern),transparency:snapshot(next.themes.transparency)}:undefined;
- if(legacyAdapter==="alma"){if(!recoveredColors)next.colors.sources=canonicalAlmaColorSources(next.colors.sources);const migrateRef=(reference:string)=>reference.replace(/^primary\//,"accent/").replace(/^secondary\//,"action/").replace(/^tertiary\//,"action/").replace(/^error\//,"danger/");for(const alias of next.themes.aliases){alias.light=migrateRef(alias.light);alias.dark=migrateRef(alias.dark)}for(const appearance of Object.values(next.axes?.appearance??{}))appearance.colorOverrides=Object.fromEntries(Object.entries(appearance.colorOverrides).map(([id,reference])=>[id,migrateRef(reference)]))}
+ if(next.themes.revision && (sourceSchema!==50 || next.themes.revision.version!==45 || !['new','migration'].includes(next.themes.revision.origin)))
+   throw Error('Unsupported editable theme revision')
+ // The legacy palette migration reserves "error" as an alias for "danger". Reviewed
+ // revisions already own these IDs and may have explicitly changed the vocabulary.
+ if(legacyAdapter==="alma" && !next.themes.revision){if(!recoveredColors)next.colors.sources=canonicalAlmaColorSources(next.colors.sources);const migrateRef=(reference:string)=>reference.replace(/^primary\//,"accent/").replace(/^secondary\//,"action/").replace(/^tertiary\//,"action/").replace(/^error\//,"danger/");for(const alias of next.themes.aliases){alias.light=migrateRef(alias.light);alias.dark=migrateRef(alias.dark)}for(const appearance of Object.values(next.axes?.appearance??{}))appearance.colorOverrides=Object.fromEntries(Object.entries(appearance.colorOverrides).map(([id,reference])=>[id,migrateRef(reference)]))}
  if(interaction!==undefined)next.settings!.interaction=interaction;
  next.settings??={persistLocalConfig:true,syncStyles:true};next.settings.persistLocalConfig??=true;next.settings.syncStyles??=true;next.settings.includeSemanticAxis??=true;
  for(const entries of Object.values(next.components.recipeOverrides?.appearances??{})){
@@ -229,7 +233,7 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  if(!recoveredColors&&!next.colors.sources.some(source=>source.id==="info"||source.name.toLowerCase()==="info"))next.colors.sources.push({id:"info",name:"info",hex:"#2E90FA",role:"Info"});
  next.products??=[];
  if(sourceSchema<33){const legacyTypographyPreset=(next.typography as ThemeBuilderConfig["typography"]&{presetId?:string}).presetId;if(String(legacyTypographyPreset)==="quarks")next.typography.presetId="modern-ide";next.systemPresetId="custom"}
- initializeControlGeometry(next);if(next.systemPresetId==="material"){next.systemPresetId="custom";next.platform.starter="custom"}next.systemPresetId??="custom";next.schemaVersion=49;
+ initializeControlGeometry(next);if(next.systemPresetId==="material"){next.systemPresetId="custom";next.platform.starter="custom"}next.systemPresetId??="custom";next.schemaVersion=sourceSchema===50?50:49;
  if(externalProfile){if(legacyAdapter==="apple-hig")applyFrameworkPreset(next,"ios",legacyAdapter);next.foundations=externalProfile.foundations;next.platform=externalProfile.platform;next.components.dimensions=externalProfile.dimensions;next.axes=externalProfile.axes??createThemeAxes(externalProfile.dimensions);next.themes.aliases=externalProfile.aliases;next.colors=externalProfile.colors;next.typography=externalProfile.typography;next.themes.statePattern=externalProfile.statePattern;next.themes.transparency=externalProfile.transparency;next.relationships=createArchetypeRelationships(next.axes.density,next.platform.cardContrast??-1,next.platform.cardBorderContrast??0);if(legacyAdapter==="material3"){next.systemPresetId="custom";next.platform.starter="custom"}}else if(legacyAdapter!=="alma")applyAlmaCarrierPreset(next,next.platform.carrier,next.platform.deviceType,next.platform.viewingDistance);
  next.typography.headingFont??=next.typography.sansFont;next.typography.presetId??="alma";next.typography.calibration??={};
  delete next.typography.calibration["subhead-lg"];

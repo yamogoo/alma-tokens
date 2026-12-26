@@ -30,7 +30,7 @@ defineEmits<{ complete: [value: string] }>()
       <InputGroup
         v-slot="{ inputProps }" :class="`${dsPrefix}-input-otp__cells`"
         :size="size" :radius-strategy="radiusStrategy"
-        :intent="intent" :treatment="treatment" :prominence="prominence"
+        :intent="intent" :presentation="presentation" :treatment="treatment" :prominence="prominence"
         :disabled="disabled" :readonly="readonly" :invalid="invalid" :success="success" :warning="warning"
       >
         <Input v-for="index in length" :key="index" v-bind="inputProps" :model-value="value[index - 1]">

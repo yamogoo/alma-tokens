@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { inputSelection } from '@alma-tokens/tokens/recipe-facets'
+import { inputIntentBindings } from '../../../inputBindings'
 import { ark } from '@ark-ui/vue/factory'
 import { Field as ArkField } from '@ark-ui/vue/field'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
@@ -24,7 +26,22 @@ const props = withDefaults(
     decrementLabel: 'Decrease value',
   },
 )
-const { components } = useAlmaTheme()
+const { components, theme } = useAlmaTheme()
+const policy = computed(() => theme.value.overrides.controlSurface)
+const selection = computed(() => {
+  const intent = props.intent ?? (props.presentation ? undefined : components.value.Input.intent)
+  return inputSelection(intent, props.presentation, policy.value ? policy.value.inputIntents ?? policy.value.intents : ['accent'])
+})
+const level = computed(() => {
+  const policy = theme.value.overrides.controlSurface
+  if (!policy) return props.prominence ?? components.value.Input.prominence
+  if (props.prominence === 'medium' || (!policy.prominence && props.prominence))
+    throw Error('Unavailable ControlSurface prominence')
+  return policy.prominence ? props.prominence ?? policy.prominence : undefined
+})
+const intentStyle = computed(() => policy.value && selection.value.intent
+  ? inputIntentBindings(selection.value.intent, props.treatment ?? components.value.Input.treatment, level.value)
+  : undefined)
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 defineSlots<{
   /** Replace the native field with a managed input, e.g. a PIN cell. */
@@ -126,7 +143,7 @@ defineExpose({
     :type="as === 'button' ? 'button' : undefined"
     :disabled="as === 'button' ? disabled : undefined"
     :class="[`${dsPrefix}-input`, $attrs.class]"
-    :style="$attrs.style as CSSProperties"
+    :style="[intentStyle, $attrs.style as CSSProperties]"
     :data-state="$attrs['data-state']"
     :data-size="size ?? components.Input.size"
     :data-radius-strategy="radiusStrategy"
@@ -134,9 +151,10 @@ defineExpose({
     :data-as="as"
     :data-disabled="disabled || undefined"
     :data-validation="invalid ? 'invalid' : success ? 'success' : warning ? 'warning' : 'none'"
-    :data-intent="intent ?? components.Input.intent"
+    :data-intent="selection.intent ?? (policy ? undefined : selection.presentation)"
+    :data-presentation="policy ? selection.presentation : undefined"
     :data-treatment="treatment ?? components.Input.treatment"
-    :data-prominence="prominence ?? components.Input.prominence"
+    :data-prominence="level"
     :data-filled="String(value).length > 0"
     :data-invalid="!!invalid"
     :data-success="!!success"
@@ -164,9 +182,9 @@ defineExpose({
       :parent="{
         size: size ?? components.Input.size,
         intent: invalid ? 'danger' : success ? 'success' : warning ? 'warning'
-          : (intent ?? components.Input.intent) === 'accent' ? 'accent' : 'neutral',
+          : selection.intent === 'accent' ? 'accent' : policy ? undefined : 'neutral',
         treatment: treatment ?? components.Input.treatment,
-        prominence: prominence ?? components.Input.prominence,
+        prominence: level,
         radiusStrategy: radiusStrategy ?? 'system',
       }"
       :increment-label="incrementLabel"

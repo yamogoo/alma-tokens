@@ -5,6 +5,22 @@ export const PROMINENCES = ['low','medium','high'] as const
 export const SURFACE_INTENTS = ['neutral','neutralInverse','accent','action','danger','success','warning','info'] as const
 export const COLOR_TREATMENTS = ['solid','subtle','transparent'] as const
 export const insets = ['default','insetVertical'] as const
+export const inputPresentations = ['primary','plain'] as const
+export type InputPresentation = typeof inputPresentations[number]
+
+/** Translate historical Input names at the API boundary, before semantic lookup. */
+export function inputSelection(intent?: string, presentation?: string, allowed?: readonly string[]) {
+  if (intent === 'primary' || intent === 'plain') {
+    if (presentation !== undefined && presentation !== intent) throw Error('Conflicting Input presentation')
+    presentation = intent
+    intent = undefined
+  }
+  if (presentation !== undefined && presentation !== 'primary' && presentation !== 'plain')
+    throw Error('Unavailable Input presentation ' + presentation)
+  if (intent !== undefined && (!intent || (allowed && !allowed.includes(intent))))
+    throw Error('Unavailable Input ControlSurface.' + intent)
+  return { presentation: presentation ?? 'primary', ...(intent !== undefined && { intent }) }
+}
 export const inputAxes = {
   size: ['sm','md','lg'], intent: ['primary','plain','accent'], treatment: COLOR_TREATMENTS, prominence: PROMINENCES,
 } as const

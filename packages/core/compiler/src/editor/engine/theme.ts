@@ -1,3 +1,4 @@
+import {activeControlAliases} from '../recipeBindings';
 import {resolveStates} from '../projectInteraction';
 import {semanticAxes} from '../../semanticPath';
 import { planContrastResets } from '../validationOverrides';
@@ -85,7 +86,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
     strict: typeof strictPolicy = strictPolicy,
   ) {
     const defaultTheme = resolveTheme(
-      aliases,
+      activeControlAliases(config,aliases),
       palette,
       config.themes.statePattern,
       config.themes.stateOverrides,
@@ -101,7 +102,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
         contrast: contrastConfig,
         foundations,
         baseColors: config.themes.surfaceBases,
-        surfaceModel: config.themes.surfaceModel,
+        surfaceModel: config.themes.surfaceModel, revision: config.themes.revision,
       },
     );
     return [
@@ -125,11 +126,12 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
     return resolveAppearanceContrast(
       {
         theme: applyBackgroundAppearance(
-          generateConcreteTheme(config, source, resolvedColors),
+          generateConcreteTheme(config, source, resolvedColors, appearance.id),
           appearance,
           foundations,
           resolvedColors,
           config.opacity,
+          config.themes.revision,
         ),
         colors: resolvedColors,
         foundations,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useControlBinding } from '../../../composables/useControlBinding'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 import { Clipboard } from '@ark-ui/vue/clipboard'
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
@@ -63,6 +64,7 @@ watch([viewport, () => props.activeLine, () => props.startLine], () => {
   else if (bottom > region.scrollTop + region.clientHeight) region.scrollTop = bottom - region.clientHeight
 }, { flush: 'post' })
 watch([() => props.code, () => props.startLine], () => { hoveredLine.value = undefined })
+const triggerBinding = useControlBinding()
 </script>
 
 <template>
@@ -81,7 +83,7 @@ watch([() => props.code, () => props.startLine], () => { hoveredLine.value = und
               :class="`${dsPrefix}-code__copy`"
               :label="api.copied ? copiedLabel : copyLabel"
               :title="api.copied ? copiedLabel : copyLabel"
-              size="sm" intent="neutral" treatment="transparent" radius-strategy="system"
+              size="sm" v-bind="triggerBinding" treatment="transparent" radius-strategy="system"
             >
               <CheckIcon v-if="api.copied" aria-hidden="true" />
               <CopyIcon v-else aria-hidden="true" />
@@ -212,7 +214,7 @@ watch([() => props.code, () => props.startLine], () => { hoveredLine.value = und
   inset-block-start: calc(var(--code-padding-block) + var(--code-line-index) * var(--code-line-height));
   block-size: var(--code-line-height);
   pointer-events: none;
-  background: var(--#{$prefix}-color-surface-neutral-transparent-low-hover-bg);
+  background: var(--#{$prefix}-input-transparent-hover-bg, var(--#{$prefix}-color-surface-neutral-transparent-low-hover-bg));
   border-inline-start: var(--#{$prefix}-sizing-strokewidth-4) solid color-mix(in oklch, var(--#{$prefix}-color-extension-code-surface-line-number, var(--#{$prefix}-color-text-secondary-fg)) calc(var(--#{$prefix}-opacity-alpha-48) * 100%), transparent);
 }
 pre {

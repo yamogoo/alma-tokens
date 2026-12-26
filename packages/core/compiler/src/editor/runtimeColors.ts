@@ -22,7 +22,9 @@ export function colorManifest(colors: Colors, prefix: string, selected?: Map<str
     // generateColors uses the first definition of a shared palette.
     if (!byFamily.has(name)) byFamily.set(name,source);
     const samples = colors.recovery ? primitives.filter(p => colorPrimitiveName(family(p.name)) === name) : [];
+    const distribution = byFamily.get(name)!.distribution ?? colors.distribution;
     seeds[source.id] = { name:source.name, hex:source.hex, algorithm:byFamily.get(name)!.algorithm ?? colors.profile,
+      ...distribution && { distribution },
       ...colors.recovery && { samples:Object.fromEntries(samples.map(t => [t.step,t.hex])) } };
   }
   const manifest: ColorManifest = {schemaVersion:1,engineVersion:colorEngineVersion,gamut:'srgb',prefix,seeds,roles:Object.create(null)};
@@ -92,7 +94,7 @@ export function applyColorChanges(config: ThemeBuilderConfig, manifest: ColorMan
       const base = role.replaceAll('/','-') + '-seed';
       let name = base;
       for (let i=2; draft.colors.sources.some(s => colorPrimitiveName(s.name) === name || s.id === name); i++) name = base + '-' + i;
-      source = {id:name, name, role:'none', hex:change.hex, ...algorithm!==draft.colors.profile && {algorithm}};
+      source = {id:name, name, role:'none', ...original.distribution && {distribution:original.distribution}, hex:change.hex, ...algorithm!==draft.colors.profile && {algorithm}};
       draft.colors.sources.push(source);
     }
     const scoped = mode && draft.colors[mode]?.roles;

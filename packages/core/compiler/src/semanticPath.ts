@@ -7,7 +7,7 @@ export interface SemanticPath { owner: string; relationship?:string; axes: Array
 export const SEMANTIC_AXES: readonly SemanticAxis[] = ["size","mode","intent","density","treatment","prominence","state","polarity"];
 export const SIZE_OWNERS = ["control","item","card","panel","modal","popover","stack","inline","icon","indicator","thumb","thumbnail","field","track"];
 
-const knownArchetypes = new Set([...SIZE_OWNERS,"sidebar","view","canvas","page","text","message","inlineLabel","tooltip","separator","scrollbar","caret","highlight","accessibility","elevation","interactive","overlay"]);
+const knownArchetypes = new Set([...SIZE_OWNERS,"controlSurface","cardSurface","dialog","handle","notification","sidebar","view","canvas","page","text","message","inlineLabel","tooltip","separator","scrollbar","caret","highlight","accessibility","elevation","interactive","overlay"]);
 const concreteOwners = new Set(["card","button","input","icon","slider","progressbar","segmentedControl","menu","select","tree","colorPicker"]);
 
 function ownedPath(parts:string[]):boolean{return (parts.length>=2&&(knownArchetypes.has(parts[0])||parts[0]==='surface'))||(parts[0]==="opacity"&&parts[1]==="surface")||(["theme","component"].includes(parts[0])&&(parts[1]==="default"||(parts[2]==="composed"&&knownArchetypes.has(parts[3])))&&(parts[2]==='models'?parts[3]==='surface':parts[2]==="archetypes"?knownArchetypes.has(parts[3]):["primitive","control","composed"].includes(parts[2])&&(concreteOwners.has(parts[3])||(parts[2]==="composed"&&knownArchetypes.has(parts[3])))))}
@@ -41,7 +41,7 @@ function canonicalLocal(parts: string[], geometry: boolean): string[] {
  if (geometry && SIZE_OWNERS.includes(owner) && (owner==='control'?(CONTROL_SIZES as readonly string[]):sizes).includes(variant)) return [owner,"size",...parts.slice(1)];
  if (!geometry && ["interactive","card","message","highlight"].includes(owner)) {
   const result = [...parts];
-  if (intents.includes(result[1])) result.splice(1,0,"intent");
+  if (intents.includes(result[1]) || (owner==="card" && result[1]!=="intent" && treatments.includes(result[2]))) result.splice(1,0,"intent");
   const index = result[1] === "intent" ? 3 : 1;
   if (treatments.includes(result[index])) result.splice(index,0,"treatment");
   return canonicalState(result);
@@ -76,7 +76,7 @@ export function canonicalSemanticPath(path: string): string {
    let suffix = local.slice(1);
    if (geometry && (['button','input'].includes(local[0])?(CONTROL_SIZES as readonly string[]):sizes).includes(suffix[0])) suffix = ["size",...suffix];
    else if (geometry && SIZE_OWNERS.includes(suffix[0])) suffix = canonicalLocal(suffix,true);
-   else if (!geometry && local[0] === "button") suffix = canonicalLocal(["surface",...suffix],false).slice(1);
+   else if (!geometry && local[0] === "button" && suffix[0] !== "trigger" && suffix[0] !== "controlSurface") suffix = canonicalLocal(["surface",...suffix],false).slice(1);
    else if (!geometry && local[0] === "input" && treatments.includes(suffix[0])) {
     suffix=["treatment",...suffix];
     if(["action","danger","success","warning"].includes(suffix[2]))suffix.splice(2,0,"intent");
@@ -223,4 +223,13 @@ export function migrateSemanticGraph<T>(graph:T):T {
   return output;
  };
  return visit(graph) as T;
+}
+
+export const CONTROL_SURFACE_ROOT='theme/default/archetypes/controlSurface'
+/** Translate the relationship engine's legacy storage key into the active contract. */
+export function controlPath(path:string,revision?:{prominence?:{enabled:boolean};intentReplacements?:Record<string,string>}){
+ if(!revision||!path.startsWith(SURFACE_MODEL_ROOT+'/'))return path
+ const local=path.slice(SURFACE_MODEL_ROOT.length).replace('/intent/neutralInverse/','/intent/neutral-inverse/')
+   .replace(/^\/intent\/([^/]+)/,(_,id)=>'/intent/'+(revision.intentReplacements?.[id]??id))
+ return CONTROL_SURFACE_ROOT+(revision.prominence?.enabled?local:local.replace(/\/prominence\/(low|high)(?=\/|$)/,''))
 }

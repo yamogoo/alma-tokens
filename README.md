@@ -197,6 +197,16 @@ Use dot paths such as `spacing.6` in the editor. The shared path utilities prese
 
 Run `node scripts/verify-headless.mjs` after installing dependencies to build and test the infrastructure in a temporary workspace without `apps/` and verify the packed entry points.
 
+### Theme revision preview
+
+Use `previewThemeMigration(config)` from `@alma-tokens/compiler` for an existing Core 44 project. Review the returned conflicts before saving the candidate as a separate revision. An explicit Medium selection keeps the original project on Core 44 until the author resolves it. Migrated themes retain the neutral control intent. The original Button and Input defaults supply the bindings when removing the prominence axis.
+
+For a new project, `initialize({ revision: 45 })` creates editable schema 50. The neutral color role remains available to recipes when the public neutral control intent is off. Use `intentDefinitions(config, 'controlSurface')` to inspect availability and `buttonIntents(config, selection)` to validate a ProductDS restriction. Intent selections use stable role IDs. A default outside the effective selection is an error.
+
+Input keeps `primary` and `plain` as local presentation choices. Existing calls such as `<Input intent="plain" />` map to `<Input presentation="plain" />`. With no semantic intent selected, the input reads its own channel bindings. Use `inputIntents(config, selection)` to check explicit choices against ControlSurface, UIKit and ProductDS. Validation colors take precedence while the field is enabled.
+
+In Studio, open **Themes** and expand **Semantic contracts** to review a migration, change intent generation or adjust the action background limit. **Semantic Replacer** previews role references and conflicts before applying a rename or removal. Resolve base and inverse references separately. Use version history to restore a prior revision after further edits.
+
 ### Studio projects
 
 Studio is a separate checkout under `apps/`. Open **Version history** to name the current revision or create a ProductDS. Use the sidebar to open Core or a product. ProductDS revisions pin an exact Core revision. Review a Core update before applying it. Restoring a revision preserves later history. Versions and embedded assets live in the local project or browser draft. Clearing site data removes that history.

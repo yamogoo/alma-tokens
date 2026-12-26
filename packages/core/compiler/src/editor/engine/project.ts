@@ -1,3 +1,4 @@
+import {newThemeRevision} from '../themeMigration';
 import { initialInteraction } from '../projectInteraction';
 import {
   applySystemPreset,
@@ -40,7 +41,7 @@ function upgradeLightBackgrounds(config: ThemeBuilderConfig) {
   return changed;
 }
 
-export function initialize({ draft }: { draft?: { version: 1 | 2; config: unknown } }) {
+export function initialize({ draft, revision }: { revision?:45; draft?: { version: 1 | 2; config: unknown } }) {
   const presets = systemPresets.map(({ id, name, description, typography, colors, foundations }) => ({
     id,
     name,
@@ -53,7 +54,8 @@ export function initialize({ draft }: { draft?: { version: 1 | 2; config: unknow
     const initial = defaultConfig();
     applySystemPreset(initial, 'alma-default');
     initial.settings!.interaction=initialInteraction(initial);
-    return { config: normalizeEditorConfig(initial), presets, migrated: false };
+    const preset = normalizeEditorConfig(initial);
+    return { config: revision === 45 ? newThemeRevision(preset) : preset, presets, migrated: false };
   }
   const savedConfig = draft.config as ThemeBuilderConfig;
   const restored = normalizeEditorConfig(savedConfig,false);

@@ -16,7 +16,16 @@ export type TypographyModelId = "advanced-ds" | "material3" | "apple-hig";
 
 export type TypographyPresetId = "alma" | "modern-ide";
 
+export interface ColorScaleDistribution {
+  type: "linear" | "power";
+  exponent?: number;
+  reverse?: boolean;
+  min?: number;
+  max?: number;
+}
+
 export interface SourceColor {
+  distribution?: ColorScaleDistribution;
   algorithm?: ScaleProfile;
   id: string;
   name: string;
@@ -96,6 +105,7 @@ export interface AlphaColorToken {
 export interface AlphaAlias { light:string; dark:string; lightAlphaRef?:string; darkAlphaRef?:string; lightMaterialized?:string; darkMaterialized?:string; lightOpacityRef?:string; darkOpacityRef?:string }
 export interface GeneratorInputs {
 colors: {
+    distribution?: ColorScaleDistribution;
     profile: ScaleProfile;
     /** Shared tone stops for every seed color. Legacy inputs may omit this field. */
     steps?: number[];

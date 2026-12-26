@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useControlBinding } from '../../../composables/useControlBinding'
 import type { RadiusStrategy } from '../../../contracts/control'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
@@ -83,6 +84,7 @@ function openContextFromKeyboard(event: KeyboardEvent) {
     bubbles: true, cancelable: true, clientX: left, clientY: bottom,
   }))
 }
+const triggerBinding = useControlBinding()
 </script>
 
 <template>
@@ -106,7 +108,7 @@ function openContextFromKeyboard(event: KeyboardEvent) {
       <slot name="trigger" />
     </ArkMenu.ContextTrigger>
     <ArkMenu.Trigger v-else-if="!anchorElement || $slots.trigger" v-bind="navigationListeners" as-child>
-      <slot name="trigger"><Button :size="size" :radius-strategy="radiusStrategy" intent="neutral" treatment="solid" :disabled="disabled">{{ label }}</Button></slot>
+      <slot name="trigger"><Button :size="size" :radius-strategy="radiusStrategy" v-bind="triggerBinding" treatment="solid" :disabled="disabled">{{ label }}</Button></slot>
     </ArkMenu.Trigger>
     <Teleport :to="teleportTarget">
       <ArkMenu.Positioner :class="`${dsPrefix}-menu__positioner`">

@@ -36,7 +36,7 @@ export function transferPaletteRole(config:ThemeBuilderConfig,sourceId:string,ro
  for(const entry of required){
   const stop=Number(entry.name.slice(prefix.length+1));
   if(!Number.isInteger(stop)||stop<0||stop>1000)throw new Error(`Unsupported role tone: ${entry.name}`);
-  if(!palette.stops.includes(stop)){palette.stops.push(stop);palette.values[String(stop)]=colorAtStep(source,source.algorithm ?? colors.profile,stop);}
+  if(!palette.stops.includes(stop)){palette.stops.push(stop);palette.values[String(stop)]=colorAtStep({...source,distribution:source.distribution ?? colors.distribution},source.algorithm ?? colors.profile,stop);}
   aliases.set(entry.name,{name:entry.name,sourceRef:`${family}/${stop}`});
  }
  colors.steps = [...new Set([...resolveColorSteps(colors), ...[...aliases.values()].map(entry => Number(entry.sourceRef.split('/').at(-1))).filter(step => Number.isInteger(step) && step >= 0 && step <= 1000)])].sort((a,b)=>a-b);

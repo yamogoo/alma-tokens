@@ -62,6 +62,7 @@ export type BackgroundTarget = BackgroundOwner | `${'button' | 'input'}/${'solid
 export interface BackgroundAppearance {
   /** Maximum alpha; existing more transparent states retain their opacity. */
   opacity?: string;
+  intentOpacity?: { action?: string };
   /** Foundation blur reference. Omit to disable backdrop filtering. */
   blur?: string;
 }

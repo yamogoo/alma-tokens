@@ -1,3 +1,6 @@
+import {cleanRolePath} from './colorRole'
+import { controlPath } from '../semanticPath';
+import { patternStep, stateShift } from './intentPolicy';
 import { resolveAppearanceValues, validateRoleBindings } from '@alma-tokens/tokens/appearance';
 import { distanceFactor, hmiSize, minimum, activeTargets, type Interaction } from './projectInteraction';
 import type { AppearanceChannel, colorChannels } from './appearanceChannels';
@@ -150,6 +153,7 @@ export type ColorTreatment = (typeof COLOR_TREATMENTS)[number];
 export type AlphaSelection = "inherit" | "opaque" | `alpha/${number}`;
 
 export interface SourceColor {
+  distribution?: GeneratorSourceColor["distribution"];
   algorithm?: ScaleProfile;
   id: string;
   name: string;
@@ -197,12 +201,12 @@ function generatePalette(config:ThemeBuilderConfig['colors']):ColorToken[] {
   for (const palette of samples.values()) {
     const source = config.sources.find(item => colorPrimitiveName(item.name) === colorPrimitiveName(palette.name));
     if (!source) continue;
-    const changed = source.hex.toLowerCase() !== palette.seed.toLowerCase() || (source.algorithm ?? config.profile) !== config.recovery.initialProfile;
+    const changed = source.distribution !== undefined || config.distribution !== undefined || source.hex.toLowerCase() !== palette.seed.toLowerCase() || (source.algorithm ?? config.profile) !== config.recovery.initialProfile;
     const extraSteps = generated.filter(color => color.supplemental && color.name.startsWith(colorPrimitiveName(source.name) + '/')).map(color => color.step);
     for (const step of [...steps, ...extraSteps]) {
       const sample = palette.values[String(step)];
       const extreme = step === 0 || step === 1000;
-      const hex = !extreme && !changed && sample && /^#[\da-f]{6}$/i.test(sample) ? sample : generatedColorAtStep(source, source.algorithm ?? config.profile, step);
+      const hex = !extreme && !changed && sample && /^#[\da-f]{6}$/i.test(sample) ? sample : generatedColorAtStep({...source,distribution:source.distribution ?? config.distribution}, source.algorithm ?? config.profile, step);
       result.push({id:`${palette.name}/${step}`,name:`${palette.name}/${step}`,step,hex,...(extraSteps.includes(step) && {supplemental:true})});
     }
   }
@@ -669,7 +673,8 @@ export interface ThemeBuilderConfig {
     | 46
     | 47
     | 48
-    | 49;
+    | 49
+    | 50;
   composition?: import("./composition").CompositionConfig;
   /** The retired Material preset ID is accepted for legacy documents. */
   systemPresetId?: SystemPresetId | "custom" | "material";
@@ -727,6 +732,7 @@ export interface ThemeBuilderConfig {
     calibration?: Record<string, TypographyCalibration>;
   };
   colors: {
+    distribution?: GeneratorSourceColor["distribution"];
     profile: ScaleProfile;
     steps: number[];
     /** Extra role tones for direct bindings, outside the interactive state scale. */
@@ -765,12 +771,14 @@ export interface ThemeBuilderConfig {
   };
   relationships?: ArchetypeRelationships;
   themes: {
+    revision?: import('./intentPolicy').ThemeRevision;
     surfaceMaterials?: import("@alma-tokens/tokens/materials").MaterialConfig;
     gradients?: Record<string, import("@alma-tokens/tokens/backgrounds").GradientSurface>;
     contrast?: ContrastConfig;
     aliases: SemanticAlias[];
     componentOverrides?: SemanticAlias[];
     default?: {
+      geometry?: import('./themeGeometry').ThemeGeometry;
       surfaceEffects?: Record<string, EffectBindings>;
       elevationEffects?: Record<string, EffectBindings>;
       meta?: { effects?: Record<string, MetaEffect>; color?: Record<string, Omit<MetaColor,'name'>> };
@@ -825,6 +833,35 @@ export function canonicalScaleReference(reference: string, availableSteps?: read
 }
 
 /** Minimum semantic surface inventory required by the Web theme contract. */
+export function cardAppearanceSeeds(tone:string,intent=tone):SemanticAlias[]{
+  return (["subtle", "solid"] as const).flatMap((treatment) => {
+      const solid = treatment === "solid",
+        foreground = tone === "neutral" ? "neutral" : tone;
+      return [
+        {
+          id: `card/intent/${intent}/treatment/${treatment}/background`,
+          label: `Card / ${tone} / ${treatment} / Background`,
+          light: solid ? `${tone}/550` : `${tone}/100`,
+          dark: solid ? `${tone}/550` : `${tone}/900`,
+          required: true,
+        },
+        {
+          id: `card/intent/${intent}/treatment/${treatment}/foreground`,
+          label: `Card / ${tone} / ${treatment} / Foreground`,
+          light: solid ? `${foreground}/50` : `${foreground}/900`,
+          dark: solid ? `${foreground}/50` : `${foreground}/100`,
+          required: true,
+        },
+        {
+          id: `card/intent/${intent}/treatment/${treatment}/border`,
+          label: `Card / ${tone} / ${treatment} / Border`,
+          light: solid ? `${tone}/550` : `${tone}/150`,
+          dark: solid ? `${tone}/550` : `${tone}/850`,
+          required: true,
+        },
+      ];
+    });
+}
 export const minimumWebThemeAliases: SemanticAlias[] = [
   {
     id: "view/primary/background",
@@ -931,35 +968,7 @@ export const minimumWebThemeAliases: SemanticAlias[] = [
     dark: "neutral/850",
     required: true,
   },
-  ...(["neutral", "accent", "info"] as const).flatMap((tone) =>
-    (["subtle", "solid"] as const).flatMap((treatment) => {
-      const solid = treatment === "solid",
-        foreground = tone === "neutral" ? "neutral" : tone;
-      return [
-        {
-          id: `card/intent/${tone}/treatment/${treatment}/background`,
-          label: `Card / ${tone} / ${treatment} / Background`,
-          light: solid ? `${tone}/550` : `${tone}/100`,
-          dark: solid ? `${tone}/550` : `${tone}/900`,
-          required: true,
-        },
-        {
-          id: `card/intent/${tone}/treatment/${treatment}/foreground`,
-          label: `Card / ${tone} / ${treatment} / Foreground`,
-          light: solid ? `${foreground}/50` : `${foreground}/900`,
-          dark: solid ? `${foreground}/50` : `${foreground}/100`,
-          required: true,
-        },
-        {
-          id: `card/intent/${tone}/treatment/${treatment}/border`,
-          label: `Card / ${tone} / ${treatment} / Border`,
-          light: solid ? `${tone}/550` : `${tone}/150`,
-          dark: solid ? `${tone}/550` : `${tone}/850`,
-          required: true,
-        },
-      ];
-    }),
-  ),
+  ...(["neutral", "accent", "info"] as const).flatMap(tone=>cardAppearanceSeeds(tone)),
   {
     id: "message/intent/neutral/background",
     label: "Message / Neutral / Background",
@@ -1827,13 +1836,6 @@ export function canonicalThemeAliases(
     ...migrated.filter((alias) => alias.extension === "material" || (canonicalSemanticPath(alias.id).startsWith("theme/default/models/surface/")&&!schema.some(definition=>canonicalSemanticPath(definition.id)===canonicalSemanticPath(alias.id)))).map(alias=>({...alias,id:canonicalSemanticPath(alias.id),exportId:canonicalSemanticPath(alias.exportId??alias.id),semantic:resolveSemanticIdentity(canonicalSemanticPath(alias.id))})),
   ];
 }
-const cleanRolePath = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9/_-]+/g, "-")
-    .replace(/\/+|\.+/g, "/")
-    .replace(/^\/|\/$/g, "");
 export const normalizeExtendedRolePath = cleanRolePath;
 export function extendedRoleTokenPath(role: ExtendedSemanticRole, channel: AppearanceChannel, state?: InteractionState): string {
   const path = cleanRolePath(role.path);
@@ -2809,7 +2811,7 @@ export function resolveTheme(
   opacity: SemanticOpacityToken[] = createSemanticOpacity(
     alphaSteps.includes(38) ? 38 : 40,
   ),
-  pairing: ForegroundResolutionOptions & {surfaceModel?:SurfaceModelConfig;foundations?:FoundationToken[];baseColors?:InteractiveBaseColors} = {},
+  pairing: ForegroundResolutionOptions & {revision?:ThemeBuilderConfig["themes"]["revision"];surfaceModel?:SurfaceModelConfig;foundations?:FoundationToken[];baseColors?:InteractiveBaseColors} = {},
 ): ResolvedAlias[] {
   const surfaceModel=pairing.surfaceModel??defaultSurfaceModel(),lowBased=surfaceModel.version===3;
   const isSurface=(path:string)=>canonicalSemanticPath(path).startsWith(ALMA_SURFACE_MODEL_ROOT+'/');
@@ -2868,7 +2870,7 @@ export function resolveTheme(
     model(baseEntries(stateApplications)),
     opacity,
     pairing.baseColors?{...pairing.baseColors,branches:baseEntries(pairing.baseColors.branches),offsets:baseEntries(pairing.baseColors.offsets??{})}:undefined,
-    colors,
+    colors, pairing.revision,
   );
   const canonical:ResolvedAlias[] = serializeTokenGraph(result, true).map((alias) => ({
     ...alias,
@@ -2886,8 +2888,26 @@ export function resolveTheme(
   const prominenceOpacity=Object.fromEntries(Object.entries(transparency?.overrides??{}).map(([id,modes])=>[canonicalSemanticPath(id),Object.fromEntries((['light','dark']as const).flatMap(mode=>{
     const selection=selectionAlpha(modes[mode],alphaSteps);return selection?[[mode,selection.ref??'opacity/100']]:[];
   }))]));
-  const theme=deriveSurfaceProminences(base,aliases,scaleColors,stateOverrides,opacity,foundations,pairing.baseColors,surfaceModel,prominenceOpacity,statePattern,transparency);
-  return lowBased?resolveSemanticForegrounds({theme,colors,foundations,opacity},pairing):pairing.strict?resolveSemanticForegrounds({theme,colors,foundations,opacity},{...pairing,automatic:false}):theme;
+  const revision=pairing.revision;
+  const theme=revision&&!revision.prominence?.enabled?base:deriveSurfaceProminences(base,aliases,scaleColors,stateOverrides,opacity,foundations,pairing.baseColors,surfaceModel,prominenceOpacity,statePattern,transparency,pairing.revision);
+  const resolved=lowBased?resolveSemanticForegrounds({theme,colors,foundations,opacity},pairing):pairing.strict?resolveSemanticForegrounds({theme,colors,foundations,opacity},{...pairing,automatic:false}):theme;
+  if(!revision)return resolved;
+  return resolved.map(row=>{
+    const id=controlPath(row.id,revision);
+    const result={...row,id,exportId:row.exportId && controlPath(row.exportId,revision)};
+    if(id!==row.id){
+      result.canonicalIdentity=id;
+      result.semanticAxes=semanticAxes(id);
+      result.semantic=resolveSemanticIdentity(id);
+      if(row.prominenceDerivation)result.prominenceDerivation={...row.prominenceDerivation,source:controlPath(row.prominenceDerivation.source,revision)};
+    }
+    for(const mode of ['light','dark'] as const){
+      result[mode]=controlPath(row[mode],revision);
+      const value=row[`${mode}ColorValue`];
+      if(value)result[`${mode}ColorValue`]={...value,colorRef:controlPath(value.colorRef,revision)};
+    }
+    return result;
+  });
 }
 const interactiveShiftCaches=new WeakMap<ColorToken[],{signature:string;values:Map<string,ColorToken|undefined>}>();
 function resolveThemeModel(
@@ -2909,6 +2929,7 @@ function resolveThemeModel(
   ),
   baseColors?: InteractiveBaseColors,
   bindingColors: ColorToken[] = colors,
+  revision?: ThemeBuilderConfig["themes"]["revision"],
 ): ResolvedAlias[] {
   const paletteKey=colors,signature=JSON.stringify(colors),cached=interactiveShiftCaches.get(paletteKey);
   const shiftCache=cached?.signature===signature?cached.values:new Map<string,ColorToken|undefined>();
@@ -3113,7 +3134,10 @@ function resolveThemeModel(
         const amounts = root === ALMA_SURFACE_MODEL_ROOT
           ? {default:0,...effectiveSurfaceStateTones(statePattern,transparency,channel.role as SurfaceStateChannel,treatment as ColorTreatment)}
           : legacyAmounts;
-        const stateValues = configuredStates.map(id => ({ id, amount: alphaStates ? 0 : amounts[id] }));
+        const inverse=!!revision && tone.endsWith('-inverse')
+        const pattern=revision?.generation?.patterns?.[inverse?'inverse':'default']
+        const direction=pattern?.direction ?? (inverse?'reverse':'forward')
+        const stateValues = configuredStates.map(id => ({ id, amount: alphaStates ? 0 : stateShift(pattern,channel.role as SurfaceStateChannel,id,amounts[id]) }));
         const channelId = `${root}/${tone}/${treatment}/${channel.role}`,
           defaultOverride = stateOverrides[`${channelId}/default`],
           baseLight = defaultOverride?.light ?? channel.light ?? `${tone}/500`,
@@ -3169,7 +3193,14 @@ function resolveThemeModel(
             }
             const amount=effective && isMetaColor(effective.reference) && channel.role==='background'
               ? baseColors?.offsets?.[effective.source]?.[mode]?.[state.id] : undefined;
-            const generated=amount===undefined ? shift(seed,state.amount,mode,state.id)
+            const reverse=()=>{
+              const anchor=resolve(seed)
+              if(!anchor)return
+              const family=anchor.name.slice(0,anchor.name.lastIndexOf('/'))
+              const steps=colors.filter(t=>t.name.slice(0,t.name.lastIndexOf('/'))===family).map(t=>t.step).sort((a,b)=>a-b)
+              return resolve(family+'/'+patternStep(steps,anchor.step,amount??state.amount,'reverse'))
+            }
+            const generated=direction==='reverse'?reverse():amount===undefined ? shift(seed,state.amount,mode,state.id)
               : resolve(offsetStep(effective!.reference,seed,[...new Set(colors.filter(c=>c.name.slice(0,c.name.lastIndexOf('/'))===seed.slice(0,seed.lastIndexOf('/'))).map(c=>c.step))].sort((a,b)=>a-b),amount,id));
             const opacityRef=authored?.[`${mode}OpacityRef`]??configured?.[`${mode}OpacityRef`];
             // Keep the shared alias wherever the state pattern uses the base tone unchanged.

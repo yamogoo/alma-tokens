@@ -1,3 +1,5 @@
+import {archetypeName,archetypePath} from './archetypeRevision';
+import {activeControlAliases} from './recipeBindings';
 import { formatTokenPath } from '@alma-tokens/core-tokens';
 import {effectCollection} from './metaEffects';
 import { validateTokenBindings } from './tokenBindings';
@@ -48,7 +50,7 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
  validateThemeColors(config,colorRoles,colors);
  const appearance=axes.appearance[axis.context.appearance]!,level=contrastLevelFor(strictMode);
  const pairing={strict,strictContrastTarget:config.themes.strictContrastTarget,contrast:config.themes.contrast};
- const base=resolveTheme(axis.aliases,resolved,config.themes.statePattern,config.themes.stateOverrides,config.themes.states,config.themes.transparency,config.foundations.alphaSteps,config.platform.controlsBorderContrast,config.themes.stateApplications,config.opacity,{...pairing,foundations,baseColors:config.themes.surfaceBases,surfaceModel:config.themes.surfaceModel}),brands=resolveBrandThemes(config.products,resolved,base,config.foundations.alphaSteps,config.opacity),theme=resolveAppearanceContrast({theme:applyBackgroundAppearance(generateConcreteTheme(config,[...base,...brands],resolved),appearance,foundations,resolved,config.opacity),colors:resolved,foundations,opacity:config.opacity},pairing,config),contract=densityContractTokens(generateThemeContract(config),axis.dimensions),components=generateComponentContracts(config,contract),alpha=generateAlphaColors([...base,...brands],resolved);
+ const base=resolveTheme(activeControlAliases(config,axis.aliases),resolved,config.themes.statePattern,config.themes.stateOverrides,config.themes.states,config.themes.transparency,config.foundations.alphaSteps,config.platform.controlsBorderContrast,config.themes.stateApplications,config.opacity,{...pairing,foundations,baseColors:config.themes.surfaceBases,surfaceModel:config.themes.surfaceModel,revision:config.themes.revision}),brands=resolveBrandThemes(config.products,resolved,base,config.foundations.alphaSteps,config.opacity),theme=resolveAppearanceContrast({theme:applyBackgroundAppearance(generateConcreteTheme(config,[...base,...brands],resolved),appearance,foundations,resolved,config.opacity,config.themes.revision),colors:resolved,foundations,opacity:config.opacity},pairing,config),contract=densityContractTokens(generateThemeContract(config),axis.dimensions),components=generateComponentContracts(config,contract),alpha=generateAlphaColors([...base,...brands],resolved);
  const materializer=createColorMaterializer(theme.map(token=>({...token,id:appearancePath(token)})),resolved,foundations,config.opacity);
  for(const token of theme)for(const mode of ["light","dark"]as const)materializer.resolve(appearancePath(token),mode);
  assertFiniteData(config,"config");assertFiniteData(foundations,"foundations");
@@ -63,7 +65,16 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
   light:token.lightColorValue??{colorRef:token.light,opacityRef:token.lightOpacityRef??token.lightAlphaRef},
   dark:token.darkColorValue??{colorRef:token.dark,opacityRef:token.darkOpacityRef??token.darkAlphaRef},
  });
- const document={appearanceContext,backgroundEffects,effects:effectCollection(config,colorRoles),contrast,contrastRegistry:contrastRegistry(theme,config.themes.contrast),semanticCoreVersion:SEMANTIC_CORE_VERSION,foregroundPairingVersion:FOREGROUND_PAIRING_VERSION,componentAppearanceContractVersions:COMPONENT_APPEARANCE_CONTRACT_VERSIONS,componentGeometryContractVersions:COMPONENT_GEOMETRY_CONTRACT_VERSIONS,config,materialization:tokenMaterializationReport(theme,config),foundations:foundations.map(token=>token.kind==="opacity"?{...token,$type:"number"as const}:token),colors,colorRoles,opacity:config.opacity.map(token=>({...token,$type:"number"as const})),typography,theme:theme.map(themeRow),components,themeGeometry,componentRecipes:!includeRecipes?[]:componentRecipeRecords(config,components,theme,themeGeometry,typography,foundations,backgroundEffects),recipes:compositionRecipes(config).map(recipe=>({...recipe,mapping:effectiveComposition(config,recipe.owner)})),issues:[...validateCompositions(config,components,theme),...validateArchitecture(config,theme,components,foundations,alpha,resolved),...contrastIssues(contrast),...(config.migrationIssues??[])]};
+ const recipes=compositionRecipes(config).map(recipe=>{
+  const mapping=effectiveComposition(config,recipe.owner);
+  if(!config.themes.revision)return {...recipe,mapping};
+  const owner=archetypeName(recipe.owner);
+  const [name,...suffix]=mapping.surface.split('/');
+  const surface=name==='icon'?'text':mapping.surface==='panel'?'panel/treatment/solid':[archetypeName(name),...suffix].join('/');
+  const geometry=Object.fromEntries(Object.entries(mapping.geometry).map(([key,path])=>[key,archetypePath(path)]));
+  return {...recipe,id:'Compose'+owner[0].toUpperCase()+owner.slice(1),owner,mapping:{...mapping,surface,geometry}};
+ });
+ const document={appearanceContext,backgroundEffects,effects:effectCollection(config,colorRoles),contrast,contrastRegistry:contrastRegistry(theme,config.themes.contrast),semanticCoreVersion:config.themes.revision?.version??SEMANTIC_CORE_VERSION,foregroundPairingVersion:FOREGROUND_PAIRING_VERSION,componentAppearanceContractVersions:COMPONENT_APPEARANCE_CONTRACT_VERSIONS,componentGeometryContractVersions:COMPONENT_GEOMETRY_CONTRACT_VERSIONS,config,materialization:tokenMaterializationReport(theme,config),foundations:foundations.map(token=>token.kind==="opacity"?{...token,$type:"number"as const}:token),colors,colorRoles,opacity:config.opacity.map(token=>({...token,$type:"number"as const})),typography,theme:theme.map(themeRow),components,themeGeometry,componentRecipes:!includeRecipes?[]:componentRecipeRecords(config,components,theme,themeGeometry,typography,foundations,backgroundEffects),recipes,issues:[...validateCompositions(config,components,theme),...validateArchitecture(config,theme,components,foundations,alpha,resolved),...contrastIssues(contrast),...(config.migrationIssues??[])]};
  // Validate semantic paths independently of the opaque asset payload and its binding keys.
  const editable=canonicalExportConfig(config);
  const semantic={...editable,documentVariables:undefined,assets:undefined,themes:{...editable.themes,gradients:undefined,surfaceMaterials:undefined}};

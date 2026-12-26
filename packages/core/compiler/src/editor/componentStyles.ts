@@ -1,5 +1,6 @@
-import {buttonDefaults,inputDefaults,groupDefaults,iconDefaults,inputAxes,groupAxes,insets} from '@alma-tokens/tokens/recipe-facets';
+import {inputPresentations,buttonDefaults,inputDefaults,groupDefaults,iconDefaults,inputAxes,groupAxes,insets} from '@alma-tokens/tokens/recipe-facets';
 import { COLOR_TREATMENTS, CONTROL_SIZES, ICON_SIZES, PROMINENCES, SURFACE_INTENTS, SURFACE_MODEL_ROOT } from '../semanticPath';
+import {internalSlot} from './controlSlots';
 import type { RecipeStyles, SlotStyles, StyleReference, StyleValue } from './recipeStyles';
 
 const ref = (token: string): StyleReference => ({ token });
@@ -55,7 +56,15 @@ function icon(): RecipeStyles {
     { ...iconDefaults }, {}, { default: {} });
 }
 
-function button(): RecipeStyles {
+export interface ControlDomain {
+  intents:readonly string[]
+  levels:readonly string[]
+  defaultIntent?:string
+  defaultProminence?:string
+}
+function button(domain?: ControlDomain): RecipeStyles {
+  const intents=domain?.intents??SURFACE_INTENTS
+  const levels=domain?.levels??PROMINENCES
   const styles = recipe({
     root: { ...inline, boxSizing: 'border-box', cursor: 'pointer', borderStyle: 'none',
       strokePlacement: 'inside', ...font('label-md'), ...controlTransition },
@@ -71,7 +80,7 @@ function button(): RecipeStyles {
       icon: square(calc(size === 'xl' ? 'add' : 'subtract', ref('sizing/4'), space(2))),
     };
   }), { ...buttonDefaults, density: 'default', motion: 'normal' }, {
-    intent: choices(SURFACE_INTENTS), prominence: choices(PROMINENCES),
+    intent: choices(intents), prominence: choices(levels),
     treatment: Object.fromEntries(COLOR_TREATMENTS.map(t => [t, { root: { backdropBlur: blur(t) } }])),
     density: Object.fromEntries(['compact', 'default', 'comfortable'].map((d, i) => [d, { root: { strokeWidth: ref('strokeWidth/' + (i + 1)) } }])),
     radiusStrategy: radiusChoices('root'), motion: choices(['normal', 'reduced']),
@@ -82,8 +91,9 @@ function button(): RecipeStyles {
     styles.compoundVariants.push({ when: { size, ['insetInline' + edge]: 'default' },
       set: { root: { ['paddingInline' + edge]: control(size, 'paddingInline') } } });
   }
-  for (const intent of SURFACE_INTENTS) for (const treatment of COLOR_TREATMENTS)
-    for (const prominence of PROMINENCES) for (const state of styles.statePriority) {
+  if (domain?.defaultIntent) styles.defaults.intent=domain.defaultIntent;
+  for (const intent of intents) for (const treatment of COLOR_TREATMENTS)
+    for (const prominence of levels) for (const state of styles.statePriority) {
       const path = SURFACE_MODEL_ROOT + surfacePath(intent, treatment, prominence, state);
       styles.compoundVariants.push({ when: { intent, treatment, prominence, state }, set: {
         root: { background: ref(path + 'background'), color: ref(path + 'foreground'), strokeColor: ref(path + 'border') },
@@ -93,7 +103,8 @@ function button(): RecipeStyles {
   return styles;
 }
 
-function field(): RecipeStyles {
+function field(domain?: ControlDomain): RecipeStyles {
+  const levels=domain?.levels??inputAxes.prominence
   const styles = recipe({
     root: { display: 'flex', alignItems: 'center', width: '100%', minWidth: 0, borderStyle: 'solid', borderWidth: stroke },
     input: { display: 'block', flex: 1, width: '100%', minWidth: 0, height: '100%', borderWidth: 0,
@@ -110,7 +121,8 @@ function field(): RecipeStyles {
     input: { paddingInlineStart: size === 'sm' ? 0 : space(6), paddingInlineEnd: size === 'sm' ? 0 : space(4), ...(size === 'sm' ? font('label-sm') : {}) },
     icon: square(geometry('icon/size/md/size')),
   })), { ...inputDefaults, validation: 'none', radiusStrategy: 'system', filled: 'false', density: 'default', type: 'text', as: 'input' }, {
-    intent: choices(inputAxes.intent), treatment: choices(inputAxes.treatment), prominence: choices(inputAxes.prominence),
+    ...(domain && {presentation: choices(inputPresentations)}),
+    intent: choices(domain?.intents??inputAxes.intent), treatment: choices(inputAxes.treatment), prominence: choices(levels),
     density: choices(['default', 'compact', 'comfortable']),
     as: { input: {}, button: { input: { height: 'auto', textAlign: 'start', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } } },
     type: { text: {}, number: { root: { columnGap: space(2) }, input: { appearance: 'textfield', paddingInlineEnd: 0 } } },
@@ -126,20 +138,29 @@ function field(): RecipeStyles {
       stepButton: { height: calc('min', ref('sizing/4'), calc('subtract', calc('divide', input('height'), 2), space(1))) },
     } },
   );
-  for (const treatment of inputAxes.treatment) for (const prominence of inputAxes.prominence) {
+  if (domain) {
+    styles.defaults.presentation='primary'
+    delete styles.defaults.intent
+    if(domain.defaultIntent)styles.defaults.intent=domain.defaultIntent
+  }
+  const modes: {intent?:string;validation?:string}[] = [
+    {}, ...(domain?.intents??['accent']).map(intent=>({intent})),
+    {validation:'success',intent:'success'}, {validation:'invalid',intent:'danger'}, {validation:'warning',intent:'warning'}
+  ]
+  for (const treatment of inputAxes.treatment) for (const prominence of levels) {
     for (const state of styles.statePriority) {
-      // Primary and plain use the neutral surface. Validation wins except when disabled.
-      for (const mode of ['primary', 'accent', 'success', 'invalid', 'warning']) {
-        const validation = mode !== 'primary' && mode !== 'accent';
+      // Internal slot first, then the explicit semantic choice and finally validation.
+      for (const {intent,validation} of modes) {
         if (validation && state === 'disabled') continue;
-        const intent = mode === 'primary' ? 'neutral' : mode === 'invalid' ? 'danger' : mode;
-        const path = (fill: string, channel: string) => ref(SURFACE_MODEL_ROOT + surfacePath(intent, fill, prominence, state) + channel);
+        const path = (fill: string, channel: string) => domain && !intent
+          ? ref(internalSlot('input',fill,state,channel))
+          : ref(SURFACE_MODEL_ROOT + surfacePath(intent ?? 'neutral', fill, prominence, state) + channel);
         const background = path(treatment, 'background');
         const foreground = path(treatment, 'foreground');
         const borderColor = path(validation ? 'solid' : treatment, 'border');
         const when: Record<string, string> = { treatment, prominence, state };
-        if (mode === 'accent') when.intent = mode;
-        if (validation) when.validation = mode;
+        if (validation) when.validation = validation;
+        else if (intent) when.intent = intent;
         styles.compoundVariants.push({ when, set: {
           root: { background, color: foreground, borderColor, backdropBlur: blur(treatment) },
           input: { color: foreground, caretColor: foreground }, placeholder: { color: foreground },
@@ -187,7 +208,9 @@ function progress(): RecipeStyles {
   return styles;
 }
 
-function segmented(): RecipeStyles {
+function segmented(domain?: ControlDomain): RecipeStyles {
+  // The plain canvas indicator is a local style, independent of ControlSurface.
+  const intents=domain?.intents??SURFACE_INTENTS
   const inset = space(4);
   const inner = { borderRadius: calc('max', 0, calc('subtract', input('rootRadius'), inset)) };
   const styles = recipe({
@@ -204,7 +227,7 @@ function segmented(): RecipeStyles {
   })), { size: 'lg', intent: 'neutral', orientation: 'horizontal', widthStrategy: 'auto', radiusStrategy: 'capsule', motion: 'normal' }, {
     orientation: { horizontal: {}, vertical: { root: { flexDirection: 'column' } } },
     widthStrategy: { auto: {}, fill: { root: { width: '100%' } } },
-    intent: Object.fromEntries(SURFACE_INTENTS.map(intent => [intent, {
+    intent: Object.fromEntries(intents.map(intent => [intent, {
       indicator: { background: intent === 'neutral' ? color('canvas/background') : surface(intent, 'solid', 'default') },
     }])),
     radiusStrategy: { capsule: {}, full: {}, system: { root: { borderRadius: radius(2) }, item: inner, indicator: inner },
@@ -213,7 +236,7 @@ function segmented(): RecipeStyles {
   }, { default: {}, selected: { item: { color: text('primary') } }, focused: { item: { ...ring, outlineOffset: '-2px' } },
     disabled: { item: { cursor: 'not-allowed', opacity: 0.5 } } });
   styles.compoundVariants.push({ when: { orientation: 'horizontal', widthStrategy: 'fill' }, set: { item: { flex: '1 1 0' } } });
-  for (const intent of SURFACE_INTENTS) {
+  for (const intent of intents) {
     if (intent !== 'neutral') styles.compoundVariants.push({ when: { intent, state: 'selected' },
       set: { item: { color: surface(intent, 'solid', 'default', 'foreground') } } });
   }
@@ -330,11 +353,19 @@ function split(): RecipeStyles {
   } }, { default: {} });
 }
 
-const definitions: Record<string, () => RecipeStyles> = {
+const definitions: Record<string, (domain?:ControlDomain) => RecipeStyles> = {
   Button: button, Input: field, Icon: icon, Slider: slider, Progressbar: progress, SegmentedControl: segmented,
   Menu: () => list(false), Select: () => list(true), Tree: tree, ColorPicker: picker, Group: group, SplitView: split,
 };
-export function componentStyles(id: string): RecipeStyles {
+export function componentStyles(id: string,domain?:ControlDomain): RecipeStyles {
   if (!Object.hasOwn(definitions, id)) throw new Error('Missing visual recipe for ' + id);
-  return definitions[id]();
+  const styles=definitions[id](domain);
+  if(domain && id==='SegmentedControl' && !domain.intents.includes(styles.defaults.intent))delete styles.defaults.intent;
+  if(domain?.defaultProminence && styles.variants.prominence)styles.defaults.prominence=domain.defaultProminence;
+  if(domain && domain.levels.length===1 && styles.variants.prominence){
+    delete styles.variants.prominence;
+    delete styles.defaults.prominence;
+    for(const rule of styles.compoundVariants)delete rule.when.prominence;
+  }
+  return styles;
 }

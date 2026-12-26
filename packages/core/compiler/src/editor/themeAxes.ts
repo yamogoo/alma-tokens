@@ -1,3 +1,4 @@
+import { themeTypography } from './themeGeometry';
 import { densityReference } from '@alma-tokens/core-tokens/product';
 import {getAlmaFoundationProfile} from '@alma-tokens/foundations';
 import {foundationPlatform} from './sizingMigration';
@@ -58,7 +59,9 @@ export function resolveThemeAxes(config:ThemeBuilderConfig,axes:ThemeAxes,aliase
  if(!appearance)throw new Error(`Unknown appearance context ${context.appearance}`);
  const base=appearance.inherits?axes.appearance[appearance.inherits]:undefined;
  const colorOverrides={...base?.colorOverrides,...appearance.colorOverrides};
- const typography={...config.typography,...base?.typographyOverrides,...appearance.typographyOverrides};
+ const foundation={...config.typography,...base?.typographyOverrides,...appearance.typographyOverrides};
+ const geometry=config.themes.default?.geometry;
+ const typography=geometry?themeTypography(foundation,[{id:'default',geometry}]).effective:foundation;
  const source=clone(axes.density[context.density]),dimensions=config.relationships?resolveLayoutRelationships(source,config.relationships,context.density):source;
  return{context,aliases:aliases.map(alias=>({...alias,[appearance.colorMode]:colorOverrides[alias.id]??alias[appearance.colorMode],[`${appearance.colorMode}Origin`]:colorOverrides[alias.id]!==undefined?"user":alias[`${appearance.colorMode}Origin`]})),dimensions,platform:[{id:"platform/interaction/minTargetSize",type:"number",value:axes.platform[context.platform].minTargetSize}],typography};
 }

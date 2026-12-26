@@ -12,8 +12,9 @@ export type BackgroundEffectOwner = typeof BACKGROUND_EFFECT_OWNERS[number];
 
 export function backgroundEffectOwner(path: string): BackgroundEffectOwner | undefined {
   const [, , kind, owner] = path.split('/');
-  const surface = kind === 'models' && owner === 'surface' || kind === 'control' && ['button','input'].includes(owner);
-  const key = surface ? `surface/${semanticAxes(path).treatment ?? 'solid'}` : ['archetypes','composed'].includes(kind) ? owner : undefined;
+  const surface = owner === 'controlSurface' || kind === 'models' && owner === 'surface' || kind === 'control' && ['button','input'].includes(owner);
+  const legacyOwner=owner==='dialog'?'modal':owner==='notification'?'message':owner==='handle'?'thumb':owner;
+  const key = surface ? `surface/${semanticAxes(path).treatment ?? 'solid'}` : ['archetypes','composed'].includes(kind) ? legacyOwner : undefined;
   return BACKGROUND_EFFECT_OWNERS.find(value => value === key);
 }
 export const backgroundEffectCssName = (owner: BackgroundEffectOwner, prefix = 'alma') => `--${prefix}-${backgroundEffectId(owner).replaceAll('/', '-')}`;
@@ -54,8 +55,8 @@ export function backgroundOpacityReference(appearance: AppearanceMode, owner: Ba
 }
 
 /** Apply an appearance-local alpha ceiling to plane backgrounds, preserving more transparent states and inherited aliases. */
-export function applyBackgroundAppearance(theme: ResolvedAlias[], appearance: AppearanceMode, foundations: FoundationToken[], colors: ColorToken[], opacity: SemanticOpacityToken[]): ResolvedAlias[] {
-  if (!appearance.backgrounds || !Object.values(appearance.backgrounds).some(value => value.opacity)) return theme;
+export function applyBackgroundAppearance(theme: ResolvedAlias[], appearance: AppearanceMode, foundations: FoundationToken[], colors: ColorToken[], opacity: SemanticOpacityToken[], revision?:ThemeBuilderConfig["themes"]["revision"]): ResolvedAlias[] {
+  if (!revision && (!appearance.backgrounds || !Object.values(appearance.backgrounds).some(value => value.opacity))) return theme;
   const mode: ThemeMode = appearance.colorMode;
   const output = theme.map(token => ({...token, id: appearancePath(token)}));
   const byPath = new Map(output.map(token => [token.id,token]));
@@ -69,7 +70,16 @@ export function applyBackgroundAppearance(theme: ResolvedAlias[], appearance: Ap
     apply(ref(token));
     const owner = path.endsWith('/background') ? backgroundEffectOwner(path) : undefined;
     if (!owner) return;
-    const opacityRef = backgroundOpacityReference(appearance,owner,foundations);
+    const intent=semanticAxes(path).intent;
+    const action=revision && owner.startsWith('surface/') && intent==='action';
+    const local=appearance.backgrounds?.[backgroundEffectId(owner)]?.intentOpacity?.action;
+    let opacityRef = backgroundOpacityReference(appearance,owner,foundations);
+    if(action){
+      const declared=local ?? revision.actionBackgroundLimit?.[mode] ?? 'opacity/48';
+      const limit=foundations.find(token=>token.kind==='opacity'&&token.name===declared);
+      if(!limit)throw Error('Unknown action opacity limit '+declared);
+      if(!opacityRef || limit.value < materializer.resolveOpacityRatio(opacityRef))opacityRef=declared;
+    }
     if (!opacityRef) return;
     const limit = materializer.resolveOpacityRatio(opacityRef);
     if (materializer.resolve(path,mode).a <= limit) return;

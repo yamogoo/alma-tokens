@@ -1,3 +1,4 @@
+import { inputBindings } from './inputBindings'
 import { frostDeclarations, fontDeclarations, themeDeclarations, variable, type ThemeSettings, type ThemeExtensions, type ThemeFont } from './themeSettings.ts'
 import { materialFields, materialOwners, validateMaterials, type MaterialConfig, type MaterialOwner } from '@alma-tokens/tokens/materials'
 import { backgroundDeclarations, libraryDeclarations, type BackgroundBindings, type BackgroundTarget, type PaintLibrary } from '@alma-tokens/tokens/backgrounds'
@@ -18,6 +19,12 @@ type Defaults<C extends keyof Visual> = C extends 'Button' | 'IconButton'
   : Partial<Visual[C]>
 type Components = { readonly [C in keyof Visual]?: { readonly defaults?: Defaults<C> } }
 export interface AlmaThemeOverrides extends PaintLibrary, ThemeSettings {
+  readonly controlSurface?: {
+    readonly intents: readonly string[]
+    readonly inputIntents?: readonly string[]
+    readonly buttonIntents?: readonly string[]
+    readonly prominence?: 'low' | 'high' | false
+  }
   readonly materials?: MaterialConfig['materials']
   readonly materialRecipes?: MaterialConfig['materialRecipes']
   readonly backgrounds?: BackgroundBindings
@@ -108,7 +115,7 @@ function mergeFont(base: ThemeFont | undefined, patch: ThemeFont | undefined, pa
 }
 
 function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOverrides, useFrost = parent?.[frost] ?? false): AlmaTheme {
-  check(patch, ['colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends', 'materials', 'materialRecipes', 'icons', 'defaults', 'components', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds'], name)
+  check(patch, ['controlSurface', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends', 'materials', 'materialRecipes', 'icons', 'defaults', 'components', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds'], name)
   check(patch.defaults, ['control'], name + '.defaults')
   check(patch.components, Object.keys(axes), name + '.components')
   check(patch.modes, ['light', 'dark'], name + '.modes')
@@ -118,6 +125,26 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     throw Error(name + '.icons.library: expected a library name')
   }
   const base = parent?.overrides
+  check(patch.controlSurface, ['intents', 'inputIntents', 'buttonIntents', 'prominence'], name + '.controlSurface')
+  const controlSurface = patch.controlSurface ? freezeCopy({ ...base?.controlSurface, ...patch.controlSurface }) : base?.controlSurface
+  if (controlSurface) {
+    const ids = controlSurface.intents
+    if (!Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== 'string' || !id.trim()) || new Set(ids).size !== ids.length)
+      throw Error(name + '.controlSurface.intents requires unique active intents')
+    if (controlSurface.prominence !== undefined && ![false, 'low', 'high'].includes(controlSurface.prominence))
+      throw Error('Invalid ControlSurface prominence')
+    const inputs = controlSurface.inputIntents
+    if (inputs && (!Array.isArray(inputs) || !inputs.length || new Set(inputs).size !== inputs.length ||
+      inputs.some(id => id === 'primary' || id === 'plain' || !ids.includes(id) ||
+        base?.controlSurface?.inputIntents && !base.controlSurface.inputIntents.includes(id))))
+      throw Error('Invalid Input intent selection')
+    const supported = controlSurface.buttonIntents
+    if (supported && (!Array.isArray(supported) || !supported.length || new Set(supported).size !== supported.length ||
+      supported.some(id => !ids.includes(id) || base?.controlSurface?.buttonIntents && !base.controlSurface.buttonIntents.includes(id))))
+      throw Error('Invalid Button intent selection')
+    if (base?.controlSurface && ids.some(id => !base.controlSurface!.intents.includes(id)))
+      throw Error('A derived theme may only narrow the inherited control intents')
+  }
   check(patch.extends, ['roles', 'tokens'], name + '.extends')
   const colors = mergeFields(base?.colors, patch.colors, name + '.colors')
   const roles = mergeFields(base?.roles, patch.roles, name + '.roles')
@@ -207,13 +234,21 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     })
   }
   const modes = Object.freeze({ light: modePatch('light'), dark: modePatch('dark') })
-  const overrides = Object.freeze({ colors, roles, light, dark, colorProfile, font, extends: extensions, materials, materialRecipes, icons, defaults: Object.freeze({ control }), components, tokens, modes, gradients, assets, backgrounds })
+  if (controlSurface && effective.Input.intent === 'accent' && !(controlSurface.inputIntents ?? controlSurface.intents).includes('accent'))
+    throw Error('Input default requires ControlSurface.accent')
+  if (controlSurface) for (const owner of ['Button', 'IconButton', 'InputStepper'] as const) {
+    const intent = effective[owner].intent
+    const available = owner === 'Button' ? controlSurface.buttonIntents ?? controlSurface.intents : controlSurface.intents
+    if (intent !== 'inherit' && !available.includes(intent === 'neutralInverse' ? 'neutral-inverse' : intent))
+      throw Error(owner + ' default requires ControlSurface.' + intent)
+  }
+  const overrides = Object.freeze({ ...(controlSurface && { controlSurface }), colors, roles, light, dark, colorProfile, font, extends: extensions, materials, materialRecipes, icons, defaults: Object.freeze({ control }), components, tokens, modes, gradients, assets, backgrounds })
   validateMaterials({ materials, materialRecipes,
     components: Object.fromEntries(materialOwners.map(owner => [owner, { defaults: { material: components[owner]?.defaults?.material } }])),
     modes: {
     light: { materials: modes.light.materials }, dark: { materials: modes.dark.materials },
   } }, name)
-  const reuseScopes = parent && useFrost === parent[frost] && ['tokens', 'modes', 'gradients', 'assets', 'backgrounds', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends']
+  const reuseScopes = parent && useFrost === parent[frost] && ['controlSurface', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends']
     .every(key => patch[key as keyof AlmaThemeOverrides] === undefined)
   const generated = reuseScopes ? undefined : themeDeclarations(overrides)
   function scope(mode: Appearance) {
@@ -224,7 +259,8 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     const values = resolveScope({ ...tokens, ...modes[mode].tokens }, mode, name, declarations)
     const bindings = mergeBackgrounds(backgrounds, modes[mode].backgrounds)
     const layers = backgroundDeclarations(paintLibrary, bindings, Object.keys(bindings) as BackgroundTarget[], dsPrefix)
-    return Object.freeze({ ...values, ...Object.fromEntries(paints), ...Object.fromEntries(layers) })
+    const slots = controlSurface ? inputBindings(mode) : {}
+    return Object.freeze({ ...values, ...slots, ...Object.fromEntries(paints), ...Object.fromEntries(layers) })
   }
   const scopes = reuseScopes ? parent[resolved] : Object.freeze({
     light: scope('light'),
@@ -249,7 +285,7 @@ export const almaFrostTheme = resolve('AlmaFrost', defaultTheme, {}, true)
 // a generic constraint. Stop at a resolved parent and at primitive leaves.
 type Checked<T, Shape> = {
   [K in keyof T]: K extends keyof Shape
-    ? T[K] extends object
+    ? T[K] extends readonly unknown[] ? T[K] : T[K] extends object
       ? K extends 'base' | 'extends' ? T[K] : Checked<T[K], Extract<Shape[K], object>>
       : T[K]
     : never

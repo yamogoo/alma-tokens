@@ -3,9 +3,19 @@
 @use "../../../styles/controlRadius" as radius;
 
 @mixin input-surface($intent, $treatment, $prominence, $state, $border-treatment) {
-  --input-background: var(--#{$prefix}-color-surface-#{$intent}-#{$treatment}-#{$prominence}-#{$state}-bg);
-  --input-foreground: var(--#{$prefix}-color-surface-#{$intent}-#{$treatment}-#{$prominence}-#{$state}-fg);
-  --input-border: var(--#{$prefix}-color-surface-#{$intent}-#{$border-treatment}-#{$prominence}-#{$state}-border);
+  @if $intent == selected {
+    --input-background: var(--input-selected-#{$state}-bg);
+    --input-foreground: var(--input-selected-#{$state}-fg);
+    --input-border: var(--input-selected-#{$state}-border);
+  } @else if $intent == neutral {
+    --input-background: var(--#{$prefix}-input-#{$treatment}-#{$state}-bg, var(--#{$prefix}-color-surface-neutral-#{$treatment}-#{$prominence}-#{$state}-bg));
+    --input-foreground: var(--#{$prefix}-input-#{$treatment}-#{$state}-fg, var(--#{$prefix}-color-surface-neutral-#{$treatment}-#{$prominence}-#{$state}-fg));
+    --input-border: var(--#{$prefix}-input-#{$border-treatment}-#{$state}-border, var(--#{$prefix}-color-surface-neutral-#{$border-treatment}-#{$prominence}-#{$state}-border));
+  } @else {
+    --input-background: var(--#{$prefix}-color-surface-#{$intent}-#{$treatment}-#{$prominence}-#{$state}-bg);
+    --input-foreground: var(--#{$prefix}-color-surface-#{$intent}-#{$treatment}-#{$prominence}-#{$state}-fg);
+    --input-border: var(--#{$prefix}-color-surface-#{$intent}-#{$border-treatment}-#{$prominence}-#{$state}-border);
+  }
 }
 
 @mixin input-surface-states($intent, $treatment, $prominence, $border-treatment: $treatment) {
@@ -50,10 +60,16 @@
   .#{$prefix}-input[data-treatment='#{$treatment}'] {
     @include effects.backdrop(surface-treatment-#{$treatment}, input-treatment-#{$treatment});
     @each $prominence in 'low', 'medium', 'high' {
-      &:where([data-prominence='#{$prominence}']) {
+      // Share the original default declarations with fields converted to the axis-free recipe.
+      $selector: "[data-prominence='#{$prominence}']";
+      @if $prominence == 'low' { $selector: "#{$selector}, :not([data-prominence])"; }
+      &:where(#{$selector}) {
         @include input-surface-states(neutral, $treatment, $prominence);
         &[data-intent='accent'] {
           @include input-surface-states(accent, $treatment, $prominence);
+        }
+        &[data-presentation][data-intent] {
+          @include input-surface-states(selected, $treatment, $prominence);
         }
         @each $validation, $intent in (invalid: danger, success: success, warning: warning) {
           &[data-validation='#{$validation}']:not([data-disabled]) {
@@ -143,13 +159,13 @@
   }
 }
 
-.#{$prefix}-search-input[data-intent='plain'][data-treatment='transparent'] {
-  --input-border: var(--#{$prefix}-color-surface-neutral-solid-high-default-border);
-  &:hover { --input-border: var(--#{$prefix}-color-surface-neutral-solid-high-hover-border); }
-  &:focus-within { --input-border: var(--#{$prefix}-color-surface-neutral-solid-high-focused-border); }
-  &:active { --input-border: var(--#{$prefix}-color-surface-neutral-solid-high-pressed-border); }
+.#{$prefix}-search-input:is([data-intent='plain'], [data-presentation='plain']:not([data-intent]))[data-treatment='transparent'] {
+  --input-border: var(--#{$prefix}-search-default-border, var(--#{$prefix}-color-surface-neutral-solid-high-default-border));
+  &:hover { --input-border: var(--#{$prefix}-search-hover-border, var(--#{$prefix}-color-surface-neutral-solid-high-hover-border)); }
+  &:focus-within { --input-border: var(--#{$prefix}-search-focused-border, var(--#{$prefix}-color-surface-neutral-solid-high-focused-border)); }
+  &:active { --input-border: var(--#{$prefix}-search-pressed-border, var(--#{$prefix}-color-surface-neutral-solid-high-pressed-border)); }
   &:is(:disabled, :has(> input:disabled)) {
-    --input-border: var(--#{$prefix}-color-surface-neutral-solid-high-disabled-border);
+    --input-border: var(--#{$prefix}-search-disabled-border, var(--#{$prefix}-color-surface-neutral-solid-high-disabled-border));
   }
 }
 
@@ -210,15 +226,9 @@
   min-height: 0;
   padding: 0;
   border-radius: var(--#{$prefix}-sizing-panel-radius);
-  background: var(
-    --#{$prefix}-color-surface-neutral-solid-low-default-bg
-  );
-  color: var(
-    --#{$prefix}-color-surface-neutral-solid-low-default-fg
-  );
-  border-color: var(
-    --#{$prefix}-color-surface-neutral-solid-low-default-border
-  );
+  background: var(--#{$prefix}-input-solid-default-bg, var(--#{$prefix}-color-surface-neutral-solid-low-default-bg));
+  color: var(--#{$prefix}-input-solid-default-fg, var(--#{$prefix}-color-surface-neutral-solid-low-default-fg));
+  border-color: var(--#{$prefix}-input-solid-default-border, var(--#{$prefix}-color-surface-neutral-solid-low-default-border));
 }
 
 .#{$prefix}-input .#{$prefix}-input__clear {

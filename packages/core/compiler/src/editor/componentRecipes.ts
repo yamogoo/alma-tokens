@@ -1,8 +1,12 @@
+import {archetypePath,archetypeName} from './archetypeRevision'
+import {componentStyles} from './componentStyles';
+import {internalReference} from './recipeBindings';
+import {buttonIntents,inputIntents,intentDefinitions,defaultsByComponent} from './intentPolicy';
 import {resolveStates,channelAllowed} from './projectInteraction';
 import {materialFacet} from './materials';
 import {materialOwners,materialParts,type MaterialOwner} from '@alma-tokens/tokens/materials';
 import {projectStyles} from './recipeStyles';
-import {semanticAxes,appearanceReference,canonicalSemanticPath,SURFACE_MODEL_ROOT} from '../semanticPath';
+import {controlPath,CONTROL_SURFACE_ROOT,semanticAxes,appearanceReference,canonicalSemanticPath,SURFACE_MODEL_ROOT} from '../semanticPath';
 import type {ResolvedAlias,ThemeBuilderConfig,TypographyRow} from './domain';
 import {appearancePath,COMPONENT_APPEARANCE_CONTRACT_VERSIONS,COMPONENT_GEOMETRY_CONTRACT_VERSIONS,CONCRETE_COMPONENTS,concreteAppearanceSlots,RECIPES,type ComponentDefinition,type ComponentToken,type ConcreteAppearanceBinding,type ConcreteMaterialization,type RecipeDefinition} from './tokenArchitecture';
 
@@ -75,6 +79,10 @@ export function recipeColorReference(id:string, bindings:ConcreteAppearanceBindi
   }
  }
  return (token:string,slot:string)=>{
+  if(id==='button' && token.startsWith(CONTROL_SURFACE_ROOT+'/')){
+   const path=owner+'/controlSurface'+token.slice(CONTROL_SURFACE_ROOT.length);
+   return concrete.has(path)?path:token;
+  }
   if(id==='button' && token.startsWith(SURFACE_MODEL_ROOT+'/')){
    const path=owner+token.slice(SURFACE_MODEL_ROOT.length);
    return concrete.has(path)?path:token;
@@ -107,17 +115,45 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
  for(const {id} of compositions)groups.set(id,'composition');
  for(const {id} of typography)groups.set('typography/'+id,'typography');
  const configMaterials=config.themes.surfaceMaterials;
- const recipes = [...RECIPES];
+ const revision=config.themes.revision;
+ const definitions=revision?intentDefinitions(config,'controlSurface'):[];
+ const active=definitions.filter(d=>d.active);
+ const button=revision?buttonIntents(config):undefined;
+ const field=revision?inputIntents(config):undefined;
+ const neutral=active.some(d=>d.name==='neutral');
+ const recipes=revision?RECIPES.map(recipe=>{
+   const owner=CONCRETE_COMPONENTS.find(c=>c.recipe===recipe.id);
+   if(!owner?.appearanceOwners.includes('surface'))return recipe;
+   const level=owner.id==='input'?defaultsByComponent.input:defaultsByComponent.button;
+   const levels=revision.prominence?.enabled?['low','high']:[level];
+   const allowed=recipe.id==='Button'?button:recipe.id==='Input'?field:undefined;
+   const names=allowed?.names??active.map(d=>d.name);
+   return {...recipe,styles:componentStyles(recipe.id,{intents:names,levels,
+     defaultProminence:revision.prominence?.enabled?revision.prominence.defaultValue:undefined,
+     defaultIntent:allowed?allowed.defaultName:recipe.styles.defaults.intent})}
+ }):[...RECIPES];
  if(configMaterials)for(const owner of materialOwners) {
   if(!recipes.some(r=>r.id===owner))recipes.push(materialRecipe(owner));
  }
  return recipes.map(recipe=>{
   const component=CONCRETE_COMPONENTS.find(definition=>definition.recipe===recipe.id);
-  const appearanceBindings=component?concreteAppearanceSlots(component.id).map(binding=>({...binding,source:appearanceReference(binding.source)})):[];
+  const appearanceBindings=component?concreteAppearanceSlots(component.id,field?.names).map(binding=>{
+   const path=controlPath(appearanceReference(binding.source),revision);
+   const source=revision?archetypePath(path):path;
+   if(revision && semanticAxes(source).intent==='neutral' && (!neutral || component.id==='input'&&!binding.slot.includes('intent/'))){
+    const slot=canonicalSemanticPath('theme/default/'+component.category+'/'+component.id+'/'+binding.slot);
+    const target=groups.has(slot);
+    if(!target)throw Error('Activate neutral or explicitly bind '+slot);
+    return {...binding,source:slot};
+   }
+   return {...binding,source};
+  }):[];
   // Button materializes the whole Surface model. Expose its channel bindings even
   // in presets without aliases, without changing the generated Core inventory.
   if(component?.id==='button')for(const source of appearancePaths){
-   if(source.startsWith(SURFACE_MODEL_ROOT+'/'))appearanceBindings.push({slot:source.slice(SURFACE_MODEL_ROOT.length+1),source});
+   const root=revision?CONTROL_SURFACE_ROOT:SURFACE_MODEL_ROOT;
+   if(button && !button.names.includes(semanticAxes(source).intent))continue;
+   if(source.startsWith(root+'/'))appearanceBindings.push({slot:source.slice(root.length+1),source});
   }
   const bindingSources=new Set(appearanceBindings.map(binding=>binding.source));
   const compositionRoots=Object.values(recipe.composition??{}).map(path=>path.startsWith('view/')?`component/default/archetypes/${path}`:canonicalSemanticPath(path));
@@ -150,6 +186,10 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
     const row=rows[ref.token.slice('typography/'.length)];
     if(row)ref={...ref,token:'typography/'+row};
    }
+   if(revision&&!neutral && ref.token.startsWith(SURFACE_MODEL_ROOT+'/intent/neutral/')){
+     ref={...ref,token:internalReference(ref.token,component?.id??'')};
+   }
+   if(revision)ref={...ref,token:archetypePath(controlPath(ref.token,revision))};
    const group=groups.get(ref.token);
    // Optional typography roles may be disabled by the author.
    if(!group && ref.field)return;
@@ -162,7 +202,11 @@ export function componentRecipeRecords(config:ThemeBuilderConfig,geometry:Compon
   },(axis,value)=>axis!=='state'||states.includes(value));
   for(const key of Object.keys(tokenRefs) as (keyof RecipeTokenReferences)[])tokenRefs[key]=unique(tokenRefs[key]);
   const owner=recipe.id as MaterialOwner;
-  const record={...recipe,stateModel:styles.statePriority,styles,tokenRefs,...(configMaterials && materialOwners.includes(owner)?{material:materialFacet(configMaterials,owner)}:{})};
+  const owners=revision?{
+    geometry:recipe.geometry.map(archetypeName),
+    appearance:unique(recipe.appearance.map(owner=>owner==='icon'?'text':owner==='surface'?'controlSurface':archetypeName(owner)))
+  }:{};
+  const record={...recipe,...owners,stateModel:styles.statePriority,styles,tokenRefs,...(configMaterials && materialOwners.includes(owner)?{material:materialFacet(configMaterials,owner)}:{})};
   if(!component)return record;
   const enabled=config.components.enabled.includes(component.id);
   return {...record,contract:{

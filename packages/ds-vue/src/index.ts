@@ -41,7 +41,7 @@ export { almaFrostTheme, defaultTheme, defineTheme, token, type AlmaTheme, type 
 export { default as Select } from './components/forms/select/Select.vue'
 export { default as Input } from './components/forms/input/Input.vue'
 export type { InputSize, InputTreatment } from './contracts/visual'
-export type { InputIntent, InputProminence, InputSurfaceProps, InputProps } from './contracts/input'
+export type { InputIntent, InputPresentation, InputProminence, InputSurfaceProps, InputProps } from './contracts/input'
 export { default as TextInput } from './components/forms/text-input/TextInput.vue'
 export { default as PasswordInput } from './components/forms/password-input/PasswordInput.vue'
 export { default as InputStepper } from './components/forms/input-stepper/InputStepper.vue'

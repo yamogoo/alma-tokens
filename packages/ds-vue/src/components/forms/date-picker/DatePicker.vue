@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useControlBinding } from '../../../composables/useControlBinding'
 import type { RadiusStrategy } from '../../../contracts/control'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
@@ -12,6 +13,7 @@ const model = defineModel<string[]>({ default: () => [] })
 const open = defineModel<boolean>('open', { default: false })
 const dates = computed(() => parseCalendarDates(model.value))
 const valueId = useId()
+const triggerBinding = useControlBinding()
 </script>
 
 <template>
@@ -23,7 +25,7 @@ const valueId = useId()
   >
     <DatePicker.Control>
       <DatePicker.Trigger as-child>
-        <Button size="md" :radius-strategy="radiusStrategy" intent="neutral" treatment="solid" :class="dsPrefix + '-date-trigger'" :data-empty="!dates.length || undefined" :aria-describedby="dates.length ? valueId : undefined">
+        <Button size="md" :radius-strategy="radiusStrategy" v-bind="triggerBinding" treatment="solid" :class="dsPrefix + '-date-trigger'" :data-empty="!dates.length || undefined" :aria-describedby="dates.length ? valueId : undefined">
           <DatePicker.ValueText :id="valueId" :placeholder="label" :separator="selection === 'range' ? ' – ' : ', '" />
         </Button>
       </DatePicker.Trigger>

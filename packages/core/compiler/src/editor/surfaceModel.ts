@@ -264,7 +264,7 @@ export function shiftSurfaceTone(palette:readonly Pick<ColorToken,'name'|'step'|
 
 /** Low owns the base. Medium/High use its resolved state and the inherited tone model. */
 export function deriveSurfaceProminences(theme:ResolvedAlias[],aliases:SemanticAlias[],colors:ColorToken[],overrides:NonNullable<ThemeBuilderConfig['themes']['stateOverrides']>,opacity:ThemeBuilderConfig['opacity'],foundations:FoundationToken[],bases?:ThemeBuilderConfig['themes']['surfaceBases'],settings:SurfaceModelConfig=defaultSurfaceModel(),opacityOverrides:Record<string,Partial<Record<'light'|'dark',string>>>={},
- statePattern?: ThemeBuilderConfig['themes']['statePattern'], transparency?: ThemeBuilderConfig['themes']['transparency']):ResolvedAlias[]{
+ statePattern?: ThemeBuilderConfig['themes']['statePattern'], transparency?: ThemeBuilderConfig['themes']['transparency'], revision?:ThemeBuilderConfig['themes']['revision']):ResolvedAlias[]{
  if(settings.version===2)return deriveLegacyProminences(theme,aliases,colors,overrides,opacity,foundations,bases,settings);
  assertSurfaceModel(settings);
  const output:ResolvedAlias[]=theme.map(t=>({...t,lightColorValue:t.lightColorValue?{...t.lightColorValue}:undefined,darkColorValue:t.darkColorValue?{...t.darkColorValue}:undefined}));
@@ -302,7 +302,7 @@ export function deriveSurfaceProminences(theme:ResolvedAlias[],aliases:SemanticA
    if(!tones.low||explicit(source.id,mode)||settings.protectedSources?.[source.id]?.[mode])continue;
    const next=shift(source,mode,tones.low);if('reference' in next&&next.reference!==next.from)assign(source,source,mode,next.reference,'inherited');
   }
-  for(const prominence of ['medium','high']as const){
+  for(const prominence of revision?['high'] as const:['medium','high'] as const){
    const id=source.id.replace('/prominence/low/',`/prominence/${prominence}/`),target:ResolvedAlias={...source,id,exportId:id,canonicalIdentity:id,semanticAxes:semanticAxes(id),semantic:resolveSemanticIdentity(id),prominenceDerivation:{version:3,source:source.id,channel,modes:{}}};
    const inherit=(mode:'light'|'dark')=>assign(target,source,mode,source.id,'inherited');
    for(const mode of ['light','dark']as const){

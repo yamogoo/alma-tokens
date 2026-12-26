@@ -1,3 +1,4 @@
+import {themeTypography} from './themeGeometry';
 import {almaCodeRoleSchema,moduleThemeAliases,resolveColorSteps,type ThemeBuilderConfig,type ThemeMode} from './domain';
 import {metaColors,validateKeyShifts,validateKeyBindings} from './metaColors';
 import {emptyScopes,themeRegistry,type ThemeDefinition,type ThemeRegistry,type ThemeScopes} from './themeScopes';
@@ -49,6 +50,11 @@ export function uiThemeConfig(config:ThemeBuilderConfig,registry:ThemeRegistry,t
  for(const [name,color] of Object.entries(draft.themes.default?.meta?.color??{})) {
   color[mode]=values[name].ref;
   if(color.fromSurface && values[name].from!==mode)delete color.fromSurface[mode];
+ }
+ const layers=[{id:'default',geometry:draft.themes.default?.geometry},...registry.lineage(theme)];
+ if(layers.some(layer=>layer.geometry)) {
+  draft.typography=themeTypography(draft.typography,layers).effective;
+  if(draft.themes.default)delete draft.themes.default.geometry;
  }
  if(draft.themes.default)delete draft.themes.default.scopes;
  draft.axes!.selection.appearance=mode;

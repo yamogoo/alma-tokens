@@ -28,9 +28,9 @@ export interface ButtonContract {
   /** Toggle value, defaulting to false. Supplying it enables aria-pressed. */
   pressed?: boolean
 }
-export function buttonAttributes(props: ButtonContract, hasPressed = props.pressed !== undefined) {
-  const intent = props.intent ?? (props.variant === 'transparent' ? 'action' : builtins.Button.intent)
-  const modern =
+export function buttonAttributes(props: ButtonContract, hasPressed = props.pressed !== undefined, internal = false) {
+  const intent = internal ? undefined : props.intent ?? (props.variant === 'transparent' ? 'action' : builtins.Button.intent)
+  const modern = internal ||
     props.intent !== undefined ||
     props.treatment !== undefined ||
     props.prominence !== undefined ||
@@ -41,7 +41,7 @@ export function buttonAttributes(props: ButtonContract, hasPressed = props.press
     'data-size': props.size ?? builtins.Button.size,
     'data-intent': intent,
     'data-treatment': props.treatment ?? props.variant ?? builtins.Button.treatment,
-    'data-prominence': intent === 'debug' ? 'high' : (props.prominence ?? builtins.Button.prominence),
+    'data-prominence': internal ? undefined : intent === 'debug' ? 'high' : (props.prominence ?? builtins.Button.prominence),
     'data-inset-inline-start': props.insetInlineStart ?? builtins.Button.insetInlineStart,
     'data-inset-inline-end': props.insetInlineEnd ?? builtins.Button.insetInlineEnd,
     'data-static-state': props.state !== undefined || undefined,
@@ -49,7 +49,7 @@ export function buttonAttributes(props: ButtonContract, hasPressed = props.press
     'data-button-contract': modern ? 'surface' : undefined,
     'data-button-intent': intent,
     'data-button-treatment': props.treatment ?? props.variant ?? builtins.Button.treatment,
-    'data-button-prominence': intent === 'debug' ? 'high' : (props.prominence ?? builtins.Button.prominence),
+    'data-button-prominence': internal ? undefined : intent === 'debug' ? 'high' : (props.prominence ?? builtins.Button.prominence),
     'data-button-radius': props.radiusStrategy ?? builtins.Button.radiusStrategy,
     'data-button-inset-start': props.insetInlineStart ?? builtins.Button.insetInlineStart,
     'data-button-inset-end': props.insetInlineEnd ?? builtins.Button.insetInlineEnd,

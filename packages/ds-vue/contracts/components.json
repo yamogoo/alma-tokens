@@ -2245,6 +2245,7 @@
           "IconButton"
         ],
         "modules": [
+          "src/composables/useControlBinding",
           "src/icons/glyphs/CheckIcon.vue",
           "src/icons/glyphs/CopyIcon.vue"
         ],
@@ -3297,7 +3298,8 @@
         ],
         "modules": [
           "src/components/forms/calendar/CalendarGrid.vue",
-          "src/components/forms/calendar/calendarDates"
+          "src/components/forms/calendar/calendarDates",
+          "src/composables/useControlBinding"
         ],
         "packages": [
           "@alma-tokens/tokens/prefix",
@@ -4496,6 +4498,10 @@
           "type": "String",
           "required": false
         },
+        "presentation": {
+          "type": "unknown",
+          "required": false
+        },
         "intent": {
           "type": "unknown",
           "required": false
@@ -4575,10 +4581,12 @@
           "InputStepper"
         ],
         "modules": [
-          "src/composables/useAlmaTheme"
+          "src/composables/useAlmaTheme",
+          "src/inputBindings"
         ],
         "packages": [
           "@alma-tokens/tokens/prefix",
+          "@alma-tokens/tokens/recipe-facets",
           "@ark-ui/vue/factory",
           "@ark-ui/vue/field",
           "vue"
@@ -5261,6 +5269,10 @@
           "type": "String",
           "required": false
         },
+        "presentation": {
+          "type": "unknown",
+          "required": false
+        },
         "intent": {
           "type": "unknown",
           "required": false
@@ -5338,6 +5350,10 @@
         },
         "radiusStrategy": {
           "type": "String",
+          "required": false
+        },
+        "presentation": {
+          "type": "unknown",
           "required": false
         },
         "intent": {
@@ -5537,7 +5553,8 @@
           "IconButton"
         ],
         "modules": [
-          "src/composables/useAlmaTheme"
+          "src/composables/useAlmaTheme",
+          "src/composables/useControlBinding"
         ],
         "packages": [
           "@alma-tokens/tokens/prefix",
@@ -6460,6 +6477,7 @@
           "Separator"
         ],
         "modules": [
+          "src/composables/useControlBinding",
           "src/composables/useOverlayNavigation",
           "src/composables/useScopedTeleport"
         ],
@@ -10097,6 +10115,10 @@
     "Surface": {
       "source": "src/components/surfaces/surface/Surface.vue",
       "props": {
+        "treatment": {
+          "type": "String",
+          "required": false
+        },
         "material": {
           "type": "String",
           "required": false
@@ -10137,7 +10159,9 @@
         "--alma-color-card-neutral-subtle-bg",
         "--alma-color-card-neutral-subtle-border",
         "--alma-color-card-ring",
+        "--alma-color-page-bg",
         "--alma-color-panel-bg",
+        "--alma-color-panel-border",
         "--alma-color-surface-neutral-solid-low-default-bg",
         "--alma-color-surface-neutral-solid-low-default-border",
         "--alma-color-text-disabled-fg",

@@ -4,7 +4,7 @@ import { useMaterial } from '../../../composables/material'
 import type { MaterialValues } from '@alma-tokens/tokens/materials'
 import { ark } from '@ark-ui/vue/factory'
 import { useAlmaTheme } from '../../../composables/useAlmaTheme'
-import { computed, getCurrentInstance, inject, provide, h, type Slots } from 'vue'
+import { computed, useAttrs, getCurrentInstance, inject, provide, h, type Slots } from 'vue'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
 import { buttonAttributes, buttonClasses, type ButtonContract } from '../../../contracts/button'
@@ -31,9 +31,22 @@ const visual = computed<ButtonContract>(() => {
   }
 })
 // An explicitly supplied pressed prop enables toggle semantics. Native Enter/Space activate both kinds of button.
+const attrs = useAttrs()
 const instance = getCurrentInstance()
 function attributes() {
-  const attributes = buttonAttributes(visual.value, instance?.vnode.props?.pressed != null)
+  const internal = props.intent === undefined && attrs['data-button-binding'] === 'trigger'
+  const attributes = buttonAttributes(visual.value, instance?.vnode.props?.pressed != null, internal)
+  const intent = attributes['data-button-intent']
+  const policy = theme.value.overrides.controlSurface
+  const available = policy?.buttonIntents ?? policy?.intents
+  if (available && intent && !available.includes(intent === 'neutralInverse' ? 'neutral-inverse' : intent))
+    throw Error('Unavailable ControlSurface.' + intent)
+  if (policy && !internal) {
+    const level = policy.prominence
+    if (props.prominence === 'medium' || (!level && props.prominence))
+      throw Error('Unavailable ControlSurface prominence')
+    attributes['data-button-prominence'] = attributes['data-prominence'] = level ? props.prominence ?? level : undefined
+  }
   if (props.as === 'button') return attributes
   return { ...attributes, 'data-static-state': true, disabled: undefined, 'aria-pressed': undefined, 'data-button-state': attributes['data-button-state'] ?? 'default', 'aria-disabled': props.disabled || props.state === 'disabled' || undefined }
 }

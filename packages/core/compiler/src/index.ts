@@ -1,3 +1,7 @@
+export * from './editor/semanticReplacer'
+export * from './editor/intentPolicy'
+export { newThemeRevision, previewThemeMigration } from './editor/themeMigration'
+export { themeTypography, type ThemeGeometry } from './editor/themeGeometry'
 export { defaultConfig, generateFoundations, generateThemeContract, type ThemeBuilderConfig } from './editor/domain'
 export { normalizeEditorConfig, normalizeConfig } from './editor/normalizeConfig'
 export { buildTheme } from './editor/engine/theme'

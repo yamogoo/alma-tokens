@@ -22,7 +22,7 @@ export function getStrictContrastMode(themes:Pick<ThemeBuilderConfig["themes"],"
 }
 export function contrastLevelFor(mode:StrictContrastMode):ContrastLevel {return mode==="AAA"?"AAA":"AA";}
 const threshold=(kind:ContrastKind,level:ContrastLevel)=>kind==="nonText"?3:kind==="largeText"?(level==="AAA"?4.5:3):(level==="AAA"?7:4.5);
-const surfaces=["canvas/background","page/background","sidebar/mode/default/background","view/primary/background","view/secondary/background","panel/background","modal/background","popover/default/background",...(["neutral","accent","info"] as const).map(tone=>`card/${tone}/subtle/background`)];
+const surfaces=["canvas/background","page/background","sidebar/mode/default/background","view/primary/background","view/secondary/background","panel/background","panel/treatment/solid/background","panel/treatment/subtle/background","dialog/background","modal/background","popover/default/background",...(["neutral","accent","info"] as const).map(tone=>`card/${tone}/subtle/background`)];
 
 /** Relationships declared by Alma. Custom/product ownership requires explicit declarations. */
 export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
@@ -30,8 +30,15 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
   const add=(foreground:string,background:string,kind:ContrastKind,inactive=false)=>pairs.push({id:`${foreground}|${background}|${kind}`,foreground,background,kind,inactive});
   for(const path of tokens.keys())if(path.startsWith(root)||path.startsWith(SURFACE_MODEL_ROOT+'/')){
     const local=relationshipModelPath(path).slice(path.startsWith(SURFACE_MODEL_ROOT+'/')?'theme/default/models/'.length:root.length),owner=local.split("/")[0];
+    if(owner==='controlSurface'){
+      if(path.endsWith('/background'))backdrops[path]=contrastPath('page/background');
+      if(path.endsWith('/foreground')){
+        const background=path.replace(/foreground$/,'background');
+        if(tokens.has(background))add(path,background,'text',semanticAxes(path).state==='disabled');
+      }
+    }
     if(local.endsWith("/background")||local.includes("/background/")){
-      if(["page","sidebar","view","panel","card","modal","popover","tooltip","message","surface","track","thumb","indicator","highlight"].includes(owner))backdrops[path]=contrastPath(owner==="page"||owner==="sidebar"?"canvas/background":owner==="popover"?"card/neutral/subtle/background":"page/background");
+      if(["page","sidebar","view","panel","card","modal","dialog","notification","handle","popover","tooltip","message","surface","track","thumb","indicator","highlight"].includes(owner))backdrops[path]=contrastPath(owner==="page"||owner==="sidebar"?"canvas/background":owner==="popover"?"card/neutral/subtle/background":"page/background");
     }
     if ((owner === "text" || owner === "icon") && local.endsWith("/foreground")) {
       const backgrounds = local.includes("/inverse/") ? ["popover/inverse/background", "tooltip/background"] : surfaces;
@@ -41,11 +48,15 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
       }
     }
     else if(owner==="code"&&local!=="code/surface/background"&&/\/(foreground|keyword|function|variable|property|string|number|boolean|operator|comment|punctuation|tag|attribute|type)$/.test(local))add(path,contrastPath("code/surface/background"),"text");
-    else if(["surface","card","message","popover","modal","tooltip","highlight","indicator"].includes(owner)&&/\/(foreground|icon)(\/[^/]+)?$/.test(local)){
+    else if(["surface","card","message","notification","dialog","popover","modal","tooltip","highlight","indicator"].includes(owner)&&/\/(foreground|icon)(\/[^/]+)?$/.test(local)){
       const channel=local.includes("/foreground")?"foreground":"icon",background=contrastPath(relationshipModelPath(path).replace(new RegExp(`/${channel}(?=/|$)`),"/background"));
       if(tokens.has(background))add(path,background,channel==="icon"||owner==="indicator"?"nonText":"text",local.endsWith("/disabled"));
     }
     if(local==="accessibility/focusRing/border"||local==="accessibility/focus-ring/border")for(const surface of ["canvas/background","page/background","sidebar/mode/default/background"])if(tokens.has(contrastPath(surface)))add(path,contrastPath(surface),"nonText");
+  }
+  for(const path of tokens.keys())if(path.startsWith('theme/default/composed/icon/')&&path.endsWith('/foreground')&&!tokens.has(root+'icon/foreground')){
+    const backgrounds=path.includes('/inverse/')?['popover/inverse/background','tooltip/background']:surfaces;
+    for(const bg of backgrounds)if(tokens.has(contrastPath(bg)))add(path,contrastPath(bg),'nonText',path.includes('/disabled/'));
   }
   const inactiveCodePaths=new Set<string>();
   for(const {id,contrastAgainst} of almaCodeRoleSchema){
@@ -63,6 +74,17 @@ export function contrastRegistry(theme:ResolvedAlias[],custom?:ContrastConfig){
     for(const [path,token]of tokens){if(!path.startsWith(prefix))continue;
     const suffix=path.slice(prefix.length),archetype=component.appearanceOwners.length===1?`${component.appearanceOwners[0]}/${suffix}`:suffix,source=tokens.has(contrastPath(archetype))?contrastPath(archetype):token.light===token.dark&&token.light.startsWith(root)?token.light:contrastPath(archetype);
     const binding=bindings.get(path);
+    // A direct Color Role has no Surface parent to supply the compositing context.
+    // These local recipe slots use the same declared underlay as other controls.
+    const internal = suffix.startsWith('controlSurface/') || /^trigger\/treatment\/[^/]+\/state\/[^/]+\//.test(suffix) ||
+      component.id==='input' && /^(?:treatment\/[^/]+\/)?(?:container|value)\/state\/[^/]+\//.test(suffix);
+    if(internal && !token.light.startsWith('theme/') && !token.dark.startsWith('theme/')){
+      if(path.endsWith('/background'))backdrops[path]=contrastPath('page/background');
+      if(path.endsWith('/foreground')&&!binding?.backgroundSlot){
+        const background=path.replace('/value/state/','/container/state/').replace(/foreground$/,'background');
+        if(tokens.has(background))add(path,background,'text',semanticAxes(path).state==='disabled');
+      }
+    }
     if(binding?.backgroundSlot){
       const background=canonicalSemanticPath(prefix+binding.backgroundSlot),kind=binding.contrastKind??"text";
       if(tokens.has(background))add(path,background,kind,/\/state\/disabled\//.test(path));

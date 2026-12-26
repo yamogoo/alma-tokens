@@ -27,8 +27,8 @@
   --field-radius: var(--#{$prefix}-sizing-input-lg-radius);
 }
 
-.#{$prefix}-native-field[data-treatment='solid'] { --field-background: var(--#{$prefix}-color-surface-neutral-solid-low-default-bg); border-color: var(--field-background); }
-.#{$prefix}-native-field[data-treatment='subtle'] { --field-background: var(--#{$prefix}-color-surface-neutral-subtle-low-default-bg); }
+.#{$prefix}-native-field[data-treatment='solid'] { --field-background: var(--#{$prefix}-input-solid-default-bg, var(--#{$prefix}-color-surface-neutral-solid-low-default-bg)); border-color: var(--field-background); }
+.#{$prefix}-native-field[data-treatment='subtle'] { --field-background: var(--#{$prefix}-input-subtle-default-bg, var(--#{$prefix}-color-surface-neutral-subtle-low-default-bg)); }
 .#{$prefix}-native-field[aria-invalid='true'] { border-color: var(--#{$prefix}-color-message-danger-border); }
 .#{$prefix}-native-field:disabled { color: var(--#{$prefix}-color-text-disabled-fg); cursor: not-allowed; }
 .#{$prefix}-form-label { font: var(--#{$prefix}-typography-label-md-fontweight) var(--#{$prefix}-typography-label-md-fontsize)/var(--#{$prefix}-typography-label-md-lineheight) var(--#{$prefix}-typography-label-md-fontfamily); }
@@ -48,7 +48,7 @@
   text-align: start;
 }
 .#{$prefix}-catalog-option:not(:disabled):is(:hover, :focus-visible) {
-  background: var(--#{$prefix}-color-surface-neutral-transparent-low-hover-bg);
+  background: var(--#{$prefix}-input-transparent-hover-bg, var(--#{$prefix}-color-surface-neutral-transparent-low-hover-bg));
 }
 .#{$prefix}-catalog-option:disabled { color: var(--#{$prefix}-color-text-disabled-fg); }
 .#{$prefix}-floating-panel__title { font-weight: var(--#{$prefix}-typography-title-md-fontweight); }

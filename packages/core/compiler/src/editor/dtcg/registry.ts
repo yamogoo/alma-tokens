@@ -13,7 +13,7 @@ import {canonicalSemanticPath,SIZE_OWNERS} from '../../semanticPath';
 import {assertFiniteData,createColorMaterializer,finiteHexColor,type FiniteRGBA} from '../../colorMaterialization';
 import {alias,dimension,fail,type SourceToken,type TokenMetadata,type Registry,type TokenType} from './types';
 
-const knownOwners=new Set<string>([...SIZE_OWNERS,...THEME_ARCHETYPES,...COMPONENT_ARCHETYPES,...COLOR_MODELS]);
+const knownOwners=new Set<string>(["controlSurface","cardSurface","dialog","handle","notification",...SIZE_OWNERS,...THEME_ARCHETYPES,...COMPONENT_ARCHETYPES,...COLOR_MODELS]);
 const axisWords=new Set(['intent','treatment','prominence','state','size','polarity','density','mode']);
 const colorChannels=new Set(['background','foreground','border','icon']);
 const foundationKinds:Record<string,{category:TokenMetadata['category'];type:TokenType;role?:string}>={blur:{category:'effect',type:'dimension'},spacing:{category:'sizing',type:'dimension'},sizing:{category:'sizing',type:'dimension',role:'scale'},radius:{category:'sizing',type:'dimension'},strokeWidth:{category:'sizing',type:'dimension'},breakpoint:{category:'sizing',type:'dimension'},container:{category:'sizing',type:'dimension'},opacity:{category:'opacity',type:'number'},alpha:{category:'opacity',type:'number',role:'alpha'},zIndex:{category:'zindex',type:'number'},'z-index':{category:'zindex',type:'number'},elevation:{category:'sizing',type:'dimension'},motion:{category:'motion',type:'duration'}};
@@ -177,7 +177,7 @@ export function readRegistry(input:ThemeBuilderConfig,colorSpace:'oklch'|'srgb'|
   add(m,'dimension',density[selected.density],{density});
  }
  for(const [name,value]of Object.entries(config.typography.weights))add(meta(`weight/${name}`,'weight','typography',name,'primitive'),'fontWeight',value);
- const baseRows=generateTypography(config.typography);
+ const baseRows=config.themes.default?.geometry ? first.typography : generateTypography(config.typography);
  for(const row of baseRows)for(const property of ['fontFamily','fontSize','lineHeight','fontWeight','letterSpacing'] as const){
   const suffix={fontFamily:'font-family',fontSize:'font-size',lineHeight:'line-height',fontWeight:'font-weight',letterSpacing:'letter-spacing'}[property];
   const id=`${row.id}/${suffix}`,m=meta(id,'typography','typography',property,'semantic',row.id.split('-'));m.sourcePath=`typography/${row.id}/${property}`;

@@ -632,8 +632,8 @@
     border-color: var(--#{$prefix}-color-card-neutral-subtle-border);
   }
   .#{$prefix}-surface {
-    --#{$prefix}-material-color: var(--#{$prefix}-color-surface-neutral-solid-low-default-bg); background-color: var(--#{$prefix}-color-surface-neutral-solid-low-default-bg);
-    border-color: var(--#{$prefix}-color-surface-neutral-solid-low-default-border);
+    --#{$prefix}-material-color: var(--#{$prefix}-input-solid-default-bg, var(--#{$prefix}-color-surface-neutral-solid-low-default-bg)); background-color: var(--#{$prefix}-input-solid-default-bg, var(--#{$prefix}-color-surface-neutral-solid-low-default-bg));
+    border-color: var(--#{$prefix}-input-solid-default-border, var(--#{$prefix}-color-surface-neutral-solid-low-default-border));
   }
 }
 

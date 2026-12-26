@@ -1,3 +1,5 @@
+import { inputSelection } from './recipeFacets.ts'
+
 /** Portable values. Typography fields address rows in the graph and individual tokens in DTCG. */
 export interface StyleReference { token: string; field?: string }
 export type StyleValue = string | number | StyleReference | { input: string } |
@@ -26,6 +28,11 @@ export interface RecipeOverrides {
 /** Reference cascade for consumers. Keep token evaluation separate from variant selection. */
 export function selectRecipeStyles(styles: RecipeStyles, selection: Selection = {}, active: string[] = []): SlotStyles {
   const axes = { ...styles.defaults, ...selection };
+  if (styles.variants.presentation?.primary && styles.variants.presentation?.plain && styles.variants.intent) {
+    const local = inputSelection(axes.intent, selection.presentation, Object.keys(styles.variants.intent))
+    delete axes.intent
+    Object.assign(axes, local)
+  }
   const result: SlotStyles = {};
   function apply(slots?: SlotStyles) {
     for (const [slot, declarations] of Object.entries(slots ?? {}))

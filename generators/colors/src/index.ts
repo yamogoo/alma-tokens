@@ -1,7 +1,8 @@
 export * from './engine.js';
 export * from './stops.js';
 export { rgb as hexToRgb, generatedColorAtStep as colorAtStep } from './engine.js';
-export type { ColorConfig, SourceColor, ColorToken, ColorRoleToken, AlphaColorToken, AlphaAlias, ScaleProfile } from '../../types.js';
+export * from './distribution.js';
+export type { ColorScaleDistribution, ColorConfig, SourceColor, ColorToken, ColorRoleToken, AlphaColorToken, AlphaAlias, ScaleProfile } from '../../types.js';
 import type { ColorConfig } from '../../types.js';
 import { resolveColorSteps } from './stops.js';
 

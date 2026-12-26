@@ -1,3 +1,7 @@
+import {inputSelection} from '@alma-tokens/tokens/recipe-facets'
+import { buttonIntents, inputIntents } from '../../../intentPolicy';
+import { componentRecipeRecords } from '../../../componentRecipes';
+import { backgroundEffectTokens } from '../../../backgroundEffects';
 import { validateTokenBindings } from '../../../tokenBindings';
 import { getAlmaFoundationProfile } from '@alma-tokens/foundations';
 import { controlProfile, required, resolveProduct, type Platform, type ProductRules, type Pilot, type Environment } from '@alma-tokens/core-tokens/product';
@@ -27,7 +31,7 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
   if (!(profile in controlProfile)) throw Error('Unsupported product profile ' + profile);
   const platform = axes.selection.platform;
   const data: ProductRules = {
-    version: 1, core: SEMANTIC_CORE_VERSION, preset: config.systemPresetId, platform, profile: profile as Platform,
+    version: 1, core: config.themes.revision?.version ?? SEMANTIC_CORE_VERSION, preset: config.systemPresetId, platform, profile: profile as Platform,
     profileSource: config.foundations.profile ? 'foundations.profile' : 'axes.selection.platform',
     target: config.platform.target, adapter: config.platform.adapter,
     density: axes.selection.density, appearance: axes.selection.appearance, responsive: product.responsive,
@@ -35,12 +39,30 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
     minimum: Object.fromEntries(Object.entries(axes.platform).map(([k,v]) => [k,v.minTargetSize])) as ProductRules['minimum'],
   };
   const defaults = mergeLayer(product).defaults;
+  const recipes=config.themes.revision?componentRecipeRecords(config,g.components,g.canonicalTheme,g.themeGeometry,g.typography,g.foundations,backgroundEffectTokens(axes.appearance[axes.selection.appearance])):undefined;
   const geometry = new Map(g.components.map(t => [t.id,t]));
   const needed = new Set<string>();
   for (const name of Object.keys(required) as Pilot[]) {
-    const styles = componentStyles(name);
-    const local = defaults[name.toLowerCase()] ?? {};
+    const styles = recipes?.find(row=>row.id===name)?.styles ?? componentStyles(name);
+    if(config.themes.revision && (name==='Button'||name==='Input')){
+      const domain=name==='Button'?buttonIntents(config,product.intents?.button):inputIntents(config,product.intents?.input);
+      styles.variants.intent=Object.fromEntries(domain.names.map(id=>[id,styles.variants.intent[id]]));
+      if(domain.defaultName)styles.defaults.intent=domain.defaultName;
+      else delete styles.defaults.intent;
+      styles.compoundVariants=styles.compoundVariants.filter(rule=>!rule.when.intent||domain.names.includes(rule.when.intent));
+    }
+    const local = {...defaults[name.toLowerCase()]};
+    if(config.themes.revision && name==='Input'){
+      const selection=inputSelection(typeof local.intent==='string'?local.intent:undefined,
+        typeof local.presentation==='string'?local.presentation:undefined,Object.keys(styles.variants.intent));
+      delete local.intent;
+      Object.assign(local,selection);
+    }
     const selection = { ...styles.defaults, ...Object.fromEntries(Object.entries(local).filter(([,v]) => typeof v === 'string')), size: 'md' };
+    if(config.themes.revision){
+      if(typeof local.intent==='string' && !Object.hasOwn(styles.variants.intent??{},local.intent))throw Error('Unavailable '+name+' intent '+local.intent);
+      if(typeof local.prominence==='string' && !Object.hasOwn(styles.variants.prominence??{},local.prominence))throw Error('Unavailable '+name+' prominence '+local.prominence);
+    }
     const slots = selectRecipeStyles(styles, selection);
     const bindings: Record<string,string> = {};
     for (const key of required[name]) {
@@ -73,6 +95,8 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
     const conditions: ProductRules['recipes'][Pilot]['conditions'] = [];
     for (const [appearance, entries] of Object.entries(config.components.recipeOverrides?.appearances ?? {})) {
       for (const {when,set} of entries[name] ?? []) {
+        if(config.themes.revision && when.intent && !facets.intent?.includes(when.intent))
+          throw Error('Unavailable '+name+' recipe intent '+when.intent);
         const patch: Record<string,string> = {};
         for (const key of Object.keys(bindings)) {
           const [slot,field] = key.split('.');

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useControlBinding } from '../../../composables/useControlBinding'
 import { computed } from 'vue'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 import { useAlmaTheme } from '../../../composables/useAlmaTheme'
@@ -22,7 +23,8 @@ const props = withDefaults(defineProps<{
   decrementLabel?: string
 }>(), { incrementLabel: 'Increase value', decrementLabel: 'Decrease value' })
 const emit = defineEmits<{ step: [direction: 1 | -1] }>()
-const { components } = useAlmaTheme()
+const { components, theme } = useAlmaTheme()
+const triggerBinding = useControlBinding()
 const visual = computed(() => {
   const { InputStepper: defaults, Input: input } = components.value
   const size = props.size ?? defaults.size
@@ -32,9 +34,10 @@ const visual = computed(() => {
   const radiusStrategy = props.radiusStrategy ?? defaults.radiusStrategy
   return {
     size: size === 'inherit' ? props.parent?.size ?? input.size : size,
-    intent: intent === 'inherit' ? props.parent?.intent ?? (input.intent === 'accent' ? 'accent' : 'neutral') : intent,
+    inherited: intent === 'inherit',
+    intent: intent === 'inherit' ? props.parent?.intent ?? (theme.value.overrides.controlSurface ? undefined : input.intent === 'accent' ? 'accent' : 'neutral') : intent,
     treatment: treatment === 'inherit' ? props.parent?.treatment ?? input.treatment : treatment,
-    prominence: prominence === 'inherit' ? props.parent?.prominence ?? input.prominence : prominence,
+    prominence: theme.value.overrides.controlSurface && prominence === 'inherit' ? undefined : prominence === 'inherit' ? props.parent?.prominence ?? input.prominence : prominence,
     radiusStrategy: radiusStrategy === 'inherit' ? props.parent?.radiusStrategy ?? 'system' : radiusStrategy,
   } as const
 })
@@ -47,7 +50,7 @@ const visual = computed(() => {
       :key="direction"
       :class="`${dsPrefix}-input-stepper__button`"
       size="xs"
-      :intent="visual.intent"
+      v-bind="visual.inherited && !visual.intent ? { 'data-button-binding': 'trigger' } : visual.inherited && visual.intent === 'neutral' ? triggerBinding : { intent: visual.intent }"
       :treatment="visual.treatment"
       :prominence="visual.prominence"
       :radius-strategy="visual.radiusStrategy"

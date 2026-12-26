@@ -55,11 +55,15 @@
 .#{$prefix}-button[data-button-contract='surface'] {
   // The default controls share their semantic roles across both appearances.
   @each $intent in accent, action, neutral {
-    &[data-button-intent='#{$intent}'] {
+    $selector: "[data-button-intent='#{$intent}']";
+    @if $intent == neutral {
+      $selector: ":is(#{$selector}, [data-button-binding='trigger'])";
+    }
+    &#{$selector} {
       @each $state in default, hover, pressed, focused, selected, disabled {
         $active: $state == hover or $state == pressed or $state == selected;
         $facet: "--#{$prefix}-button-surface-#{$state}";
-        &[data-button-treatment='solid'][data-button-prominence] {
+        &[data-button-treatment='solid'] {
           @if $intent == neutral {
             @if $active {
               #{$facet}-background: var(--#{$prefix}-color-control-input-hover);
@@ -74,12 +78,12 @@
             #{$facet}-border: transparent;
           }
         }
-        &[data-button-treatment='subtle'][data-button-prominence] {
+        &[data-button-treatment='subtle'] {
           #{$facet}-background: var(--#{$prefix}-color-control-secondary-#{if(sass($active): hover; else: bg)});
           #{$facet}-foreground: var(--#{$prefix}-color-text-primary-fg);
           #{$facet}-border: transparent;
         }
-        &[data-button-treatment='transparent'][data-button-prominence] {
+        &[data-button-treatment='transparent'] {
           @if $active {
             #{$facet}-background: var(--#{$prefix}-color-control-secondary-bg);
           } @else {
@@ -93,7 +97,7 @@
   }
 
   &[data-button-intent='danger'] {
-    &[data-button-treatment='solid'][data-button-prominence='high'] {
+    &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-red-500);
       --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-red-600);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-red-900);
@@ -114,7 +118,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-red-850);
     }
 
-    &[data-button-treatment='subtle'][data-button-prominence='high'] {
+    &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: color-mix(
         in srgb,
         var(--#{$prefix}-color-palette-red-500) 12%,
@@ -183,7 +187,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-red-750);
     }
 
-    &[data-button-treatment='transparent'][data-button-prominence='high'] {
+    &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: transparent;
       --#{$prefix}-button-surface-default-border: transparent;
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-red-800);
@@ -476,7 +480,7 @@
   }
 
   &[data-button-intent='success'] {
-    &[data-button-treatment='solid'][data-button-prominence='high'] {
+    &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-green-500);
       --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-green-600);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-green-850);
@@ -497,7 +501,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-green-850);
     }
 
-    &[data-button-treatment='subtle'][data-button-prominence='high'] {
+    &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: color-mix(
         in srgb,
         var(--#{$prefix}-color-palette-green-500) 12%,
@@ -566,7 +570,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-green-750);
     }
 
-    &[data-button-treatment='transparent'][data-button-prominence='high'] {
+    &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: transparent;
       --#{$prefix}-button-surface-default-border: transparent;
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-green-800);
@@ -859,7 +863,7 @@
   }
 
   &[data-button-intent='warning'] {
-    &[data-button-treatment='solid'][data-button-prominence='high'] {
+    &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-yellow-500);
       --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-yellow-600);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-yellow-950);
@@ -880,7 +884,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-yellow-900);
     }
 
-    &[data-button-treatment='subtle'][data-button-prominence='high'] {
+    &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: color-mix(
         in srgb,
         var(--#{$prefix}-color-palette-yellow-500) 12%,
@@ -949,7 +953,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-yellow-750);
     }
 
-    &[data-button-treatment='transparent'][data-button-prominence='high'] {
+    &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: transparent;
       --#{$prefix}-button-surface-default-border: transparent;
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-yellow-800);
@@ -1242,7 +1246,7 @@
   }
 
   &[data-button-intent='info'] {
-    &[data-button-treatment='solid'][data-button-prominence='high'] {
+    &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-role-accent-500);
       --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-role-accent-600);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-accent-100);
@@ -1263,7 +1267,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-role-accent-850);
     }
 
-    &[data-button-treatment='subtle'][data-button-prominence='high'] {
+    &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: color-mix(in srgb, var(--#{$prefix}-color-role-accent-500) calc(var(--#{$prefix}-opacity-alpha-12) * 100%), transparent);
       --#{$prefix}-button-surface-default-border: color-mix(in srgb, var(--#{$prefix}-color-role-accent-600) calc(var(--#{$prefix}-opacity-alpha-24) * 100%), transparent);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-accent-800);
@@ -1284,7 +1288,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-role-accent-750);
     }
 
-    &[data-button-treatment='transparent'][data-button-prominence='high'] {
+    &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: transparent;
       --#{$prefix}-button-surface-default-border: transparent;
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-accent-800);
@@ -1433,7 +1437,7 @@
   }
 
   &[data-button-intent='debug'] {
-    &[data-button-treatment='solid'][data-button-prominence='high'] {
+    &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-gray-400);
       --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-gray-500);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-950);
@@ -1454,7 +1458,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-violet-750);
     }
 
-    &[data-button-treatment='subtle'][data-button-prominence='high'] {
+    &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: color-mix(
         in srgb,
         var(--#{$prefix}-color-palette-gray-500) 12%,
@@ -1523,7 +1527,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-800);
     }
 
-    &[data-button-treatment='transparent'][data-button-prominence='high'] {
+    &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: transparent;
       --#{$prefix}-button-surface-default-border: transparent;
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-800);
@@ -1578,7 +1582,7 @@
   }
 
   &[data-button-intent='neutralInverse'] {
-    &[data-button-treatment='solid'][data-button-prominence='high'] {
+    &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-gray-950);
       --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-gray-900);
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-50);
@@ -1599,7 +1603,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-25);
     }
 
-    &[data-button-treatment='subtle'][data-button-prominence='high'] {
+    &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: color-mix(
         in srgb,
         var(--#{$prefix}-color-palette-gray-950) 12%,
@@ -1652,7 +1656,7 @@
       --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-750);
     }
 
-    &[data-button-treatment='transparent'][data-button-prominence='high'] {
+    &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
       --#{$prefix}-button-surface-default-background: transparent;
       --#{$prefix}-button-surface-default-border: transparent;
       --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-800);
@@ -1980,7 +1984,7 @@
 @scope ([data-theme='dark']) to ([data-theme]) {
   .#{$prefix}-button[data-button-contract='surface'] {
     &[data-button-intent='danger'] {
-      &[data-button-treatment='solid'][data-button-prominence='high'] {
+      &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-red-400);
         --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-red-400);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-red-900);
@@ -2001,7 +2005,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-role-danger-100);
       }
 
-      &[data-button-treatment='subtle'][data-button-prominence='high'] {
+      &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: color-mix(
           in srgb,
           var(--#{$prefix}-color-palette-red-500) 12%,
@@ -2070,7 +2074,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-red-500);
       }
 
-      &[data-button-treatment='transparent'][data-button-prominence='high'] {
+      &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: transparent;
         --#{$prefix}-button-surface-default-border: transparent;
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-red-500);
@@ -2363,7 +2367,7 @@
     }
 
     &[data-button-intent='success'] {
-      &[data-button-treatment='solid'][data-button-prominence='high'] {
+      &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-green-400);
         --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-green-400);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-green-850);
@@ -2384,7 +2388,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-green-950);
       }
 
-      &[data-button-treatment='subtle'][data-button-prominence='high'] {
+      &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: color-mix(
           in srgb,
           var(--#{$prefix}-color-palette-green-500) 12%,
@@ -2453,7 +2457,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-green-550);
       }
 
-      &[data-button-treatment='transparent'][data-button-prominence='high'] {
+      &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: transparent;
         --#{$prefix}-button-surface-default-border: transparent;
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-green-500);
@@ -2746,7 +2750,7 @@
     }
 
     &[data-button-intent='warning'] {
-      &[data-button-treatment='solid'][data-button-prominence='high'] {
+      &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-yellow-500);
         --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-yellow-400);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-yellow-950);
@@ -2767,7 +2771,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-yellow-950);
       }
 
-      &[data-button-treatment='subtle'][data-button-prominence='high'] {
+      &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: color-mix(
           in srgb,
           var(--#{$prefix}-color-palette-yellow-500) 12%,
@@ -2836,7 +2840,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-yellow-600);
       }
 
-      &[data-button-treatment='transparent'][data-button-prominence='high'] {
+      &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: transparent;
         --#{$prefix}-button-surface-default-border: transparent;
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-yellow-600);
@@ -3129,7 +3133,7 @@
     }
 
     &[data-button-intent='info'] {
-      &[data-button-treatment='solid'][data-button-prominence='high'] {
+      &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-role-accent-500);
         --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-role-accent-400);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-accent-100);
@@ -3150,7 +3154,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-role-accent-950);
       }
 
-      &[data-button-treatment='subtle'][data-button-prominence='high'] {
+      &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: color-mix(in srgb, var(--#{$prefix}-color-role-accent-500) calc(var(--#{$prefix}-opacity-alpha-12) * 100%), transparent);
         --#{$prefix}-button-surface-default-border: color-mix(in srgb, var(--#{$prefix}-color-role-accent-400) calc(var(--#{$prefix}-opacity-alpha-24) * 100%), transparent);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-accent-350);
@@ -3171,7 +3175,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-role-accent-500);
       }
 
-      &[data-button-treatment='transparent'][data-button-prominence='high'] {
+      &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: transparent;
         --#{$prefix}-button-surface-default-border: transparent;
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-accent-400);
@@ -3320,7 +3324,7 @@
     }
 
     &[data-button-intent='debug'] {
-      &[data-button-treatment='solid'][data-button-prominence='high'] {
+      &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-gray-400);
         --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-gray-500);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-950);
@@ -3341,7 +3345,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-800);
       }
 
-      &[data-button-treatment='subtle'][data-button-prominence='high'] {
+      &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: color-mix(
           in srgb,
           var(--#{$prefix}-color-palette-gray-500) 12%,
@@ -3410,7 +3414,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-700);
       }
 
-      &[data-button-treatment='transparent'][data-button-prominence='high'] {
+      &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: transparent;
         --#{$prefix}-button-surface-default-border: transparent;
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-role-neutral-100);
@@ -3465,7 +3469,7 @@
     }
 
     &[data-button-intent='neutralInverse'] {
-      &[data-button-treatment='solid'][data-button-prominence='high'] {
+      &[data-button-treatment='solid']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: var(--#{$prefix}-color-palette-gray-50);
         --#{$prefix}-button-surface-default-border: var(--#{$prefix}-color-palette-gray-100);
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-950);
@@ -3486,7 +3490,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-role-neutral-975);
       }
 
-      &[data-button-treatment='subtle'][data-button-prominence='high'] {
+      &[data-button-treatment='subtle']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: color-mix(
           in srgb,
           var(--#{$prefix}-color-palette-gray-50) 12%,
@@ -3555,7 +3559,7 @@
         --#{$prefix}-button-surface-disabled-foreground: var(--#{$prefix}-color-palette-gray-250);
       }
 
-      &[data-button-treatment='transparent'][data-button-prominence='high'] {
+      &[data-button-treatment='transparent']:is([data-button-prominence='high'], :not([data-button-prominence])) {
         --#{$prefix}-button-surface-default-background: transparent;
         --#{$prefix}-button-surface-default-border: transparent;
         --#{$prefix}-button-surface-default-foreground: var(--#{$prefix}-color-palette-gray-200);

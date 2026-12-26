@@ -1,5 +1,6 @@
 // Alma generation algorithms, copyright 2026 Misha Grebennikov; MIT licensed.
 import type { SourceColor, ScaleProfile, GeneratorInputs, ColorToken, ColorRoleToken, AlphaColorToken, AlphaAlias } from "../../types.js";
+import { distributedLightness } from './distribution.js';
 import {resolveColorSteps} from "./stops.js";
 import {argbFromHex,hexFromArgb,Hct} from "@material/material-color-utilities";
 export const rgb = (hex: string) => {
@@ -127,6 +128,17 @@ export function generatedColorAtStep(
   profile: ScaleProfile,
   step: number,
 ): string {
+  if (source.distribution) {
+    const {distribution, hex: seedHex} = source;
+    if (profile !== 'oklch' && profile !== 'hct') throw Error('Distribution requires HCT or OKLCH');
+    const hct = profile === 'hct' ? Hct.fromInt(argbFromHex(seedHex)) : undefined;
+    const oklch = rgbToOklch(rgb(seedHex));
+    const lightness = distributedLightness(step, hct ? hct.tone / 100 : oklch.l, distribution);
+    if (step === 500) return seedHex.toUpperCase();
+    if (step === 0 || step === 1000) return step === 0 ? '#FFFFFF' : '#000000';
+    if (hct) return hexFromArgb(Hct.from(hct.hue, hct.chroma, lightness * 100).toInt()).toUpperCase();
+    return oklchHex({l:lightness, c:oklch.c * Math.pow(Math.sin(Math.PI * step / 1000), .7), h:oklch.h});
+  }
   // Every palette has true light and dark endpoints, independent of its seed and curve.
   if (step === 0) return "#FFFFFF";
   if (step === 1000) return "#000000";
@@ -207,7 +219,7 @@ export function generateColors(
       id: `${source.id}/${step}`,
       name: `${name}/${step}`,
       step,
-      hex: generatedColorAtStep(source, source.algorithm ?? config.profile, step),
+      hex: generatedColorAtStep({...source,distribution:source.distribution ?? config.distribution}, source.algorithm ?? config.profile, step),
     })),
   );
 }

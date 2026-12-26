@@ -1,3 +1,5 @@
+import {buttonIntents,inputIntents} from './intentPolicy'
+import {archetypePath,revisionGeometry,revisionAppearance} from './archetypeRevision'
 import { assertBinding, bindingProblem, tokenKind } from '@alma-tokens/tokens/recipe-token-kinds';
 import {isMetaColor} from './metaColors';
 import {componentStyles} from './componentStyles';
@@ -9,7 +11,7 @@ import {isUnassignedColorRole} from './colorRole';
 import {CARD_GEOMETRY_CONTRACT_VERSION,CARD_DENSITIES,CARD_PROPERTIES,CARD_SIZES,effectiveCardGeometry} from './cardGeometry';
 import {retiredGeometry} from "../layoutMigration";
 import {compositionAppearance} from "./composition";
-import {COLOR_TREATMENTS,SURFACE_MODEL_ROOT,appearanceReference,semanticAxes,canonicalSemanticPath,resolveSemanticIdentity,type SemanticIdentity,relationshipModelPath,geometryModelPath,semanticPathCollisions,assertCanonicalTokenPaths} from "../semanticPath";
+import {controlPath,CONTROL_SURFACE_ROOT,COLOR_TREATMENTS,SURFACE_MODEL_ROOT,appearanceReference,semanticAxes,canonicalSemanticPath,resolveSemanticIdentity,type SemanticIdentity,relationshipModelPath,geometryModelPath,semanticPathCollisions,assertCanonicalTokenPaths} from "../semanticPath";
 import {figmaOpacityRatio} from "../colorMaterialization";
 import type {
   ColorToken,
@@ -459,16 +461,16 @@ export function generateComponentContracts(
         id: `component/${product.slug}/${token.id.replace(/^component\/[^/]+\//, "")}`,
       })),
     );
-  return tokens.map(token=>({...token,id:canonicalSemanticPath(token.id),semantic:resolveSemanticIdentity(token.id),reference:token.reference?canonicalSemanticPath(token.reference):undefined,density:token.density?Object.fromEntries(Object.entries(token.density).map(([mode,reference])=>[mode,canonicalSemanticPath(reference)])):undefined}));
+  return revisionGeometry(config,tokens.map(token=>({...token,id:canonicalSemanticPath(token.id),semantic:resolveSemanticIdentity(token.id),reference:token.reference?canonicalSemanticPath(token.reference):undefined,density:token.density?Object.fromEntries(Object.entries(token.density).map(([mode,reference])=>[mode,canonicalSemanticPath(reference)])):undefined})));
 }
 export interface ConcreteAppearanceBinding {slot:string;source:string;backgroundSlot?:string;contrastKind?:"text"|"nonText"}
-export function concreteAppearanceSlots(id:string):ConcreteAppearanceBinding[]{
+export function concreteAppearanceSlots(id:string,intents:readonly string[]=INPUT_INTENTS):ConcreteAppearanceBinding[]{
  const bindings:ConcreteAppearanceBinding[]=[];
  if(id==="input"){
   for(const channel of ["background","border"])for(const state of TOKEN_INTERACTION_STATES)bindings.push({slot:`container/${channel}/${state}`,source:`surface/neutral/solid/low/${channel}/${state}`});
   bindings.push({slot:"value/foreground",source:"surface/neutral/solid/low/foreground/default"},{slot:"placeholder/foreground",source:"surface/neutral/solid/low/foreground/default"});
   for(const state of TOKEN_INTERACTION_STATES)bindings.push({slot:`icon/state/${state}/foreground`,source:`surface/neutral/solid/low/foreground/${state}`});
-  for(const intent of INPUT_INTENTS)for(const state of TOKEN_INTERACTION_STATES){
+  for(const intent of intents)for(const state of TOKEN_INTERACTION_STATES){
    const prefix=`intent/${intent}`,backgroundSlot=`${prefix}/container/state/${state}/background`,source=`surface/${intent}/solid/low`;
    for(const channel of ["background","border"])bindings.push({slot:`${prefix}/container/state/${state}/${channel}`,source:`${source}/${channel}/${state}`});
    for(const slot of ["value","placeholder","icon"])bindings.push({slot:`${prefix}/${slot}/state/${state}/foreground`,source:`${source}/foreground/${state}`,backgroundSlot,contrastKind:slot==="icon"?"nonText":"text"});
@@ -491,20 +493,35 @@ export function generateConcreteTheme(
   config: ThemeBuilderConfig,
   archetypes: ResolvedAlias[],
   colors: ColorToken[] = [],
+  appearance = config.axes?.selection.appearance,
 ): ResolvedAlias[] {
   const output = [...archetypes,...compositionAppearance(config,archetypes)];
+  const allowed=config.themes.revision?buttonIntents(config).names:undefined;
   for (const id of config.components.enabled) {
     const component = CONCRETE_COMPONENTS.find((item) => item.id === id);
     if (!component) continue;
     const policy=config.components.materialization?.[id]??component.materialization;
     if(policy==="none")continue;
-    for(const binding of concreteAppearanceSlots(id).filter(binding=>policy==="slots"||(binding.slot.startsWith("intent/")||binding.slot.startsWith("treatment/")))){const path=appearanceReference(binding.source),source=archetypes.find(token=>legacyAppearancePath(token)===path);if(!source)throw new Error(`Unresolved ${id} slot ${binding.source}`);const name=`theme/default/${component.category}/${id}/${binding.slot}`;output.push({...source,id:name,exportId:name,light:path,dark:path,lightColorValue:undefined,darkColorValue:undefined,lightOpacityRef:undefined,darkOpacityRef:undefined,lightAlphaRef:undefined,darkAlphaRef:undefined})}
+    const inputDomain=config.themes.revision && id==='input'?inputIntents(config).names:undefined;
+    for(const binding of concreteAppearanceSlots(id,inputDomain).filter(binding=>policy==="slots"||(binding.slot.startsWith("intent/")||binding.slot.startsWith("treatment/")))){const path=controlPath(appearanceReference(binding.source),config.themes.revision),source=archetypes.find(token=>legacyAppearancePath(token)===path);if(!source){
+      const slot=canonicalSemanticPath('theme/default/'+component.category+'/'+id+'/'+binding.slot)
+      if(config.themes.revision && semanticAxes(path).intent==='neutral' &&
+        config.themes.default?.bindings?.some(row=>row.id===slot))continue
+      throw new Error(`Unresolved ${id} slot ${binding.source}`)
+    }
+    const name=`theme/default/${component.category}/${id}/${binding.slot}`;output.push({...source,id:name,exportId:name,light:path,dark:path,lightColorValue:undefined,darkColorValue:undefined,lightOpacityRef:undefined,darkOpacityRef:undefined,lightAlphaRef:undefined,darkAlphaRef:undefined})}
     if(policy==="slots")continue;
     for (const alias of archetypes) {
       const path = legacyAppearancePath(alias),
         suffix = path.replace(/^theme\/default\/(?:archetypes|models)\//, "");
       if (path === suffix) continue;
       const owner = suffix.split("/")[0]!;
+      if(owner==='controlSurface' && id==='button'){
+        if(!allowed?.includes(semanticAxes(path).intent))continue;
+        const name='theme/default/control/button/'+suffix;
+        output.push({...alias,id:name,exportId:name,light:path,dark:path,lightColorValue:undefined,darkColorValue:undefined,lightOpacityRef:undefined,darkOpacityRef:undefined,lightAlphaRef:undefined,darkAlphaRef:undefined});
+        continue;
+      }
       if (!component.appearanceOwners.includes(owner)) continue;
       // A concrete binding is generated only for a registered, enabled contract.
       const local =
@@ -527,10 +544,29 @@ export function generateConcreteTheme(
       });
     }
   }
-  for (const override of [...config.themes.default?.bindings ?? [], ...config.themes.componentOverrides ?? []]) {
-    const index = output.findIndex(
-        (token) => canonicalSemanticPath(legacyAppearancePath(token)) === canonicalSemanticPath(override.id),
-      ),
+  const positions = new Map<string,number>();
+  for(const [index, token] of output.entries()){
+    const key=canonicalSemanticPath(legacyAppearancePath(token));
+    const id=config.themes.revision && !key.includes('/archetypes/icon/')?archetypePath(key):key;
+    if(!positions.has(id))positions.set(id,index);
+  }
+  const mode=appearance && config.axes?.appearance[appearance]?.colorMode;
+  const patch=appearance && config.themes.revision?.appearanceBindings?.[appearance];
+  const converted=new Set(config.themes.revision?.convertedSlots);
+  const publicNeutral=archetypes.some(row=>row.id.startsWith(CONTROL_SURFACE_ROOT+'/intent/neutral/'));
+  const bindings=(config.themes.default?.bindings??[]).filter(binding=>{
+    if(!converted.has(binding.id))return true;
+    if(binding.id.startsWith('theme/default/control/input/'))return true;
+    if(!binding.id.startsWith('theme/default/control/button/controlSurface/'))return !publicNeutral;
+    if(config.themes.revision?.prominence?.enabled)return false;
+    const parent=binding.id.replace('theme/default/control/button/controlSurface',CONTROL_SURFACE_ROOT);
+    return positions.has(parent) && allowed?.includes(semanticAxes(parent).intent);
+  }).map(binding=>{
+    const value=patch && patch[binding.id];
+    return value && mode ? {...binding,[mode]:value.colorRef,[`${mode}OpacityRef`]:value.opacityRef} : binding;
+  });
+  for (const override of [...bindings, ...config.themes.componentOverrides ?? []]) {
+    const index = positions.get(canonicalSemanticPath(override.id)) ?? -1,
       token: ResolvedAlias = { ...override, exportId: override.id };
     for (const mode of ["light", "dark"] as const) {
       if(override[`${mode}Origin`]==="auto"&&index>=0){
@@ -539,9 +575,7 @@ export function generateConcreteTheme(
         continue;
       }
       const color = colors.find((color) => color.name === override[mode]),
-        inherited = output.find(
-          (token) => canonicalSemanticPath(legacyAppearancePath(token)) === canonicalSemanticPath(override[mode]),
-        );
+        inherited = output[positions.get(canonicalSemanticPath(override[mode])) ?? -1];
       if (override[mode]) token[`${mode}Origin`] ??= 'user';
       token[`${mode}Hex`] = color?.hex ?? inherited?.[`${mode}Hex`];
       const prior= index>=0?output[index]:undefined;
@@ -564,10 +598,13 @@ export function generateConcreteTheme(
         token[`${mode}Alpha`] = step < 100 ? figmaOpacityRatio(step) : undefined;
       }
     }
-    if (index < 0) output.push(token);
+    if (index < 0) {
+      positions.set(canonicalSemanticPath(override.id),output.length);
+      output.push(token);
+    }
     else output[index] = token;
   }
-  return deriveSurfaceBorders(config,output,colors).map(token=>{
+  return revisionAppearance(config,deriveSurfaceBorders(config,output,colors).map(token=>{
     const composed={...token};
     for(const mode of ["light","dark"] as const){
       const reference=token[mode],legacy=reference.match(/^generated\/alpha\/(.+)\/(\d+)$/);
@@ -580,7 +617,7 @@ export function generateConcreteTheme(
     composed.id=canonicalSemanticPath(composed.id);composed.exportId=canonicalSemanticPath(legacyAppearancePath(composed));composed.semantic=resolveSemanticIdentity(composed.exportId);Object.assign(composed,{canonicalIdentity:composed.exportId,semanticAxes:semanticAxes(composed.exportId)});
     for(const mode of ["light","dark"] as const){composed[mode]=canonicalSemanticPath(composed[mode]);const value=composed[`${mode}ColorValue`];if(value)composed[`${mode}ColorValue`]={...value,colorRef:canonicalSemanticPath(value.colorRef)}}
     return composed;
-  });
+  }));
 }
 export function validateArchitecture(
   config: ThemeBuilderConfig,
@@ -605,11 +642,11 @@ export function validateArchitecture(
       message,
     });
   if(config.themes.surfaceBases){
-    const model=config.themes.surfaceBases,branches=interactiveBaseBranches(theme,"theme/default/models/surface");
+    const model=config.themes.surfaceBases,branches=interactiveBaseBranches(theme,config.themes.revision?CONTROL_SURFACE_ROOT:SURFACE_MODEL_ROOT);
     if(model.version!==1)fail("themes/surfaceBases","Unsupported Interactive base-color relationship version.");
     const colors=palette?new Set(palette.map(color=>color.name)):undefined,families=new Set(config.colors.sources.flatMap(source=>isUnassignedColorRole(source.role)?[source.name]:[source.name,source.role.toLowerCase()]));
     for(const [path,values]of Object.entries(model.branches)){
-      if(!branches.has(path))fail(path,"Base colors require an existing Interactive semantic branch.");
+      if(!branches.has(controlPath(path,config.themes.revision)))fail(path,"Base colors require an existing Interactive semantic branch.");
       for(const reference of Object.values(values)){
         if(reference && isMetaColor(reference) && appearance.has(reference))continue;
         const match=reference?.match(/^(.+)\/(\d+)$/);if(!match||(colors?!colors.has(reference!):!families.has(match[1]!)))fail(path,`Unresolved palette base color ${reference}.`)}

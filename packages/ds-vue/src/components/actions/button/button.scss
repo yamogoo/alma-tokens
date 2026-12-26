@@ -56,13 +56,13 @@
     font-weight: var(--#{$prefix}-typography-label-md-fontweight);
 
     // An inset border paints below positioned children. Keep the same stroke above the optical layer.
-    &:not([data-button-intent='neutral'][data-button-treatment='solid']) > [data-material-layer]::after {
+    &:not(:is([data-button-intent='neutral'], [data-button-binding='trigger'])[data-button-treatment='solid']) > [data-material-layer]::after {
       border-radius: inherit;
       box-shadow: inset 0 0 0 var(--#{$prefix}-button-surface-stroke) var(--#{$prefix}-button-surface-border);
     }
   }
 
-  &[data-button-contract='surface'][data-button-intent='neutral'][data-button-treatment='solid'] {
+  &[data-button-contract='surface']:is([data-button-intent='neutral'], [data-button-binding='trigger'])[data-button-treatment='solid'] {
     border: var(--#{$prefix}-button-surface-stroke) solid var(--#{$prefix}-button-surface-border);
     box-shadow: none;
   }
@@ -74,7 +74,7 @@
   }
 
   /* Keep the surface model above the legacy variant pseudo-class rules. */
-  &[data-button-contract='surface'][data-button-intent] {
+  &[data-button-contract='surface']:is([data-button-intent], [data-button-binding='trigger']) {
     --#{$prefix}-material-color: var(--#{$prefix}-button-surface-background);
     background: var(--#{$prefix}-button-surface-background);
     color: var(--#{$prefix}-button-surface-foreground);

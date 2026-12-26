@@ -8,6 +8,7 @@ export const domains = {
 export type Domain = keyof typeof domains;
 export const domainIds = Object.keys(domains) as Domain[];
 export type ThemeDefinition = {
+  geometry?:import('./themeGeometry').ThemeGeometry;
   id:string; domain:Domain; name:string; extends?:string; values:Record<string,string>;
 };
 export type Binding = {mode:'inherit'|'root'} | {mode:'local'; themeId:string};
@@ -104,7 +105,16 @@ export function themeRegistry(builtins:ThemeDefinition[], scopes:ThemeScopes, av
     ]));
     return {color};
   }
-  return {definitions,root,lookup,values,resolve,authoring};
+  // Color and geometry inherit independently along the same validated chain.
+  function lineage(def: ThemeDefinition) {
+    const result = [def]
+    while (def.extends) {
+      def=lookup(def.domain,def.extends)
+      result.unshift(def)
+    }
+    return result
+  }
+  return {definitions,root,lookup,values,resolve,authoring,lineage};
 }
 
 export function assignTheme(scopes:ThemeScopes,instance:string,path:string,domain:Domain,binding:Binding) {

@@ -1,3 +1,5 @@
+import {themeTypography} from '../themeGeometry';
+import {generateTypography} from '../domain';
 import {colorManifest} from '../runtimeColors';
 import {dsPrefix} from '@alma-tokens/tokens/prefix';
 import {generateColors,generateColorRoles,type ThemeBuilderConfig} from '../domain';
@@ -24,6 +26,18 @@ export function scopeStyles(config:ThemeBuilderConfig) {
  if (scopedRoles.size) for (const token of primitives) seeds[primitive(token.name)] = token.hex;
  for(const def of registry.definitions){
   const vars:Record<string,string>=styles[def.id]={};
+  const layers=[{id:'default',geometry:config.themes.default?.geometry},...registry.lineage(def)];
+  if(layers.some(layer=>layer.geometry)) {
+   const effective=themeTypography(config.typography,layers).effective;
+   for (const row of generateTypography(effective)) {
+    if (def.domain==='syntax' && row.role!=='code') continue;
+    const prefix='--'+dsPrefix+'-typography-'+row.id+'-';
+    vars[prefix+'fontfamily']=JSON.stringify(row.fontFamily);
+    vars[prefix+'fontweight']=String(row.fontWeight);
+    for(const field of ['fontSize','lineHeight','letterSpacing'] as const)
+     vars[prefix+field.toLowerCase()]=row[field]+'px';
+   }
+  }
   if(def.domain==='syntax'){
    for(const [role,{ref}] of Object.entries(registry.values(def)))
     vars['--'+dsPrefix+'-color-extension-'+role.replaceAll('/','-')]=tone(ref);

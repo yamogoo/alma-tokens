@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<Omit<ButtonContract, 'size' | 'insetInlin
   icon?: Component
   label: string
 }>(), { pressed: false })
-const { components } = useAlmaTheme()
+const { components, theme } = useAlmaTheme()
 // Supply every visual axis so the implementation Button cannot pick up
 // unrelated Button defaults from this or an outer provider.
 const visual = computed(() => {
@@ -27,7 +27,7 @@ const visual = computed(() => {
     size: props.size ?? defaults.size,
     intent: props.intent ?? defaults.intent,
     treatment: props.treatment ?? props.variant ?? defaults.treatment,
-    prominence: props.prominence ?? defaults.prominence,
+    prominence: props.prominence ?? (theme.value.overrides.controlSurface ? undefined : defaults.prominence),
     radiusStrategy: props.radiusStrategy ?? defaults.radiusStrategy,
   }
 })
@@ -39,7 +39,7 @@ const instance = getCurrentInstance()
     v-bind="$attrs"
     :class="`${dsPrefix}-icon-button`"
     :data-icon-button-size="visual.size"
-    :intent="visual.intent"
+    :intent="$attrs['data-button-binding'] === 'trigger' ? intent : visual.intent"
     :treatment="visual.treatment"
     :prominence="visual.prominence"
     :radius-strategy="visual.radiusStrategy"
