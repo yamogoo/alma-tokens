@@ -216,3 +216,17 @@ it('uses internal channels without a public Input intent, preserving legacy pres
  expect(JSON.stringify(selectRecipeStyles(migrated,{intent:'neutral'}).root.background)).toContain('/intent/neutral/')
  expect(generateTokenDocument(old).componentRecipes.find(r=>r.id==='Input')!.styles.defaults.intent).toBe('primary')
 },60000)
+
+it('snapshots reactive palette distributions before creating the editor runtime',()=>{
+  const colors=fresh().colors
+  colors.distribution=new Proxy({type:'power' as const,exponent:1.6},{})
+  colors.sources[0].distribution=new Proxy({type:'linear' as const,reverse:true},{})
+  for(const mode of ['light','dark'] as const){
+    const manifest=colorManifest(colors,'alma',undefined,mode)
+    expect(manifest.seeds[colors.sources[0].id].distribution).toEqual({type:'linear',reverse:true})
+    expect(Object.values(manifest.seeds).some(seed=>seed.distribution?.exponent===1.6)).toBe(true)
+    const runtime=createColorRuntime({manifest})
+    runtime.destroy()
+    expect(manifest.seeds[colors.sources[0].id].distribution).not.toBe(colors.sources[0].distribution)
+  }
+})

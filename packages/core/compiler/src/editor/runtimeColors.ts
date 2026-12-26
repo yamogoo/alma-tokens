@@ -24,7 +24,9 @@ export function colorManifest(colors: Colors, prefix: string, selected?: Map<str
     const samples = colors.recovery ? primitives.filter(p => colorPrimitiveName(family(p.name)) === name) : [];
     const distribution = byFamily.get(name)!.distribution ?? colors.distribution;
     seeds[source.id] = { name:source.name, hex:source.hex, algorithm:byFamily.get(name)!.algorithm ?? colors.profile,
-      ...distribution && { distribution },
+      // The manifest crosses the structured-clone boundary independently of
+      // the editor. Snapshot the scalar settings even for a reactive palette.
+      ...distribution && { distribution: { ...distribution } },
       ...colors.recovery && { samples:Object.fromEntries(samples.map(t => [t.step,t.hex])) } };
   }
   const manifest: ColorManifest = {schemaVersion:1,engineVersion:colorEngineVersion,gamut:'srgb',prefix,seeds,roles:Object.create(null)};

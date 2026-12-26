@@ -15,7 +15,7 @@ import { defaultThemeDimensions, generateFoundations, generateTypography, type T
 import { foundationPlatform } from '../../../sizingMigration';
 import { createThemeAxes, resolveThemeAxes } from '../../../themeAxes';
 import type { buildTheme } from '../../../engine/theme';
-import { mergeLayer, type Product } from './model';
+import { copy, mergeLayer, type Product } from './model';
 
 type Generated = ReturnType<typeof buildTheme>['generated'];
 const parts = {
@@ -36,7 +36,7 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
     profileSource: config.foundations.profile ? 'foundations.profile' : 'axes.selection.platform',
     target: config.platform.target, adapter: config.platform.adapter,
     density: axes.selection.density, appearance: axes.selection.appearance, responsive: product.responsive,
-    ...(config.platform.context && {authoredPlatform:structuredClone(config.platform.context),platformContext:resolvedPlatform(config,g.components,g.foundations)}),
+    ...(config.platform.context && {authoredPlatform:copy(config.platform.context),platformContext:resolvedPlatform(config,g.components,g.foundations)}),
     profiles: {}, tokens: {}, recipes: {} as ProductRules['recipes'],
     minimum: Object.fromEntries(Object.entries(axes.platform).map(([k,v]) => [k,v.minTargetSize])) as ProductRules['minimum'],
   };
