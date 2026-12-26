@@ -1,0 +1,3 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-textarea { min-block-size: var(--#{$prefix}-sizing-size-textarea); padding-block: var(--#{$prefix}-sizing-spacing-6); resize: vertical; }

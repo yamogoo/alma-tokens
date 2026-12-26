@@ -42,11 +42,4 @@ const areaProps = computed(() => {
   ><slot /></Layout>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-scroll-view { overflow: auto; scrollbar-width: thin; border-radius: var(--#{$prefix}-sizing-radius-2); }
-.#{$prefix}-scroll-view[data-direction='vertical'] { overflow-x: hidden; }
-.#{$prefix}-scroll-view[data-direction='horizontal'] { overflow-y: hidden; }
-.#{$prefix}-scroll-view[data-hide-scrollbar='true'] { scrollbar-width: none; }
-</style>
+<style src="../../../styles/recipes/scrollView.scss" lang="scss" scoped />

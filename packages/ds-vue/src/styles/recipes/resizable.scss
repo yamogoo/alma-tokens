@@ -1,0 +1,67 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-resizable {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-panel-border);
+  border-radius: var(--#{$prefix}-sizing-radius-control);
+  &__panel > & { border: 0; border-radius: 0; }
+  min-width: 0;
+  min-height: 0;
+  &[data-orientation='vertical'] { flex-direction: column; }
+  &__bound { flex: none; position: relative; min-width: 0; min-height: 0; }
+  &__panel { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+  &__bound > &__panel { height: 100%; width: 100%; }
+  // The library owns pointer capture. The adjacent separator owns presentation and keyboard focus.
+  &__bound > &__drag-pane {
+    position: absolute;
+    z-index: var(--#{$prefix}-zindex-sticky) !important;
+    touch-action: none;
+  }
+  &__bound &__drag-splitter { display: none; }
+  &[data-orientation='horizontal'] > &__bound > &__drag-pane {
+    width: var(--#{$prefix}-sizing-spacing-6) !important;
+    inset-inline-end: calc(-1 * var(--#{$prefix}-sizing-spacing-4)) !important;
+  }
+  &[data-orientation='vertical'] > &__bound > &__drag-pane {
+    height: var(--#{$prefix}-sizing-spacing-6) !important;
+    bottom: calc(-1 * var(--#{$prefix}-sizing-spacing-4)) !important;
+  }
+  &__handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--#{$prefix}-sizing-strokewidth-2);
+    background: var(--#{$prefix}-color-panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--#{$prefix}-zindex-raised);
+    &:focus-visible { outline-offset: 0; }
+    &[aria-orientation='horizontal'] {
+      inset-inline: 0;
+      inset-block: auto 0;
+      width: auto;
+      height: var(--#{$prefix}-sizing-strokewidth-2);
+    }
+  }
+  &__grip {
+    flex: none;
+    width: var(--#{$prefix}-sizing-size-3);
+    height: var(--#{$prefix}-sizing-size-4);
+    border-radius: var(--#{$prefix}-sizing-radius-1);
+    background: var(--#{$prefix}-color-panel-border);
+    display: grid;
+    place-items: center;
+    &::before {
+      content: '';
+      width: var(--#{$prefix}-sizing-spacing-5);
+      height: var(--#{$prefix}-sizing-spacing-7);
+      background: radial-gradient(currentColor var(--#{$prefix}-sizing-strokewidth-2), transparent 0)
+        center / var(--#{$prefix}-sizing-spacing-3) var(--#{$prefix}-sizing-spacing-4);
+    }
+  }
+  &__handle[aria-orientation='horizontal'] > &__grip { transform: rotate(90deg); }
+}

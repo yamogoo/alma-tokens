@@ -30,13 +30,4 @@ withDefaults(defineProps<{
   </ark.article>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-conversation-message { display: flex; align-items: start; gap: var(--#{$prefix}-sizing-spacing-6); }
-.#{$prefix}-conversation-message[data-align='end'] { flex-direction: row-reverse; }
-.#{$prefix}-conversation-message__content { display: grid; justify-items: start; gap: var(--#{$prefix}-sizing-spacing-control); min-inline-size: 0; overflow-wrap: anywhere; }
-[data-align='end'] > .#{$prefix}-conversation-message__content { justify-items: end; }
-.#{$prefix}-conversation-message__content > p { margin: 0; white-space: pre-wrap; }
-.#{$prefix}-conversation-message__header, .#{$prefix}-conversation-message__actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--#{$prefix}-sizing-spacing-4); }
-</style>
+<style src="../../../styles/recipes/message.scss" lang="scss" scoped />

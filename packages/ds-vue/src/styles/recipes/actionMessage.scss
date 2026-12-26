@@ -1,0 +1,46 @@
+@use "../../../../tokens/scss/prefix" as *;
+@use "../backgroundEffects" as effects;
+
+.#{$prefix}-action-message {
+  --message-bg: var(--#{$prefix}-color-message-neutral-bg);
+  --message-border: var(--#{$prefix}-color-message-neutral-border);
+  --message-fg: var(--#{$prefix}-color-message-neutral-fg);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--#{$prefix}-sizing-spacing-2) var(--#{$prefix}-sizing-spacing-6);
+  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--message-border);
+  @include effects.backdrop(message);
+  background-color: var(--message-bg);
+  color: var(--message-fg);
+}
+.#{$prefix}-action-message[data-intent='info'] {
+  --message-bg: var(--#{$prefix}-color-message-info-bg);
+  --message-border: var(--#{$prefix}-color-message-info-border);
+  --message-fg: var(--#{$prefix}-color-message-info-fg);
+}
+.#{$prefix}-action-message[data-intent='warning'] {
+  --message-bg: var(--#{$prefix}-color-message-warning-bg);
+  --message-border: var(--#{$prefix}-color-message-warning-border);
+  --message-fg: var(--#{$prefix}-color-message-warning-fg);
+}
+.#{$prefix}-action-message[data-intent='danger'] {
+  --message-bg: var(--#{$prefix}-color-message-danger-bg);
+  --message-border: var(--#{$prefix}-color-message-danger-border);
+  --message-fg: var(--#{$prefix}-color-message-danger-fg);
+}
+.#{$prefix}-action-message[data-intent='success'] {
+  --message-bg: var(--#{$prefix}-color-message-success-bg);
+  --message-border: var(--#{$prefix}-color-message-success-border);
+  --message-fg: var(--#{$prefix}-color-message-success-fg);
+}
+.#{$prefix}-action-message[data-size='md'] {
+  padding: var(--#{$prefix}-sizing-spacing-6) var(--#{$prefix}-sizing-spacing-control);
+  border-radius: var(--#{$prefix}-sizing-radius-control);
+}
+.#{$prefix}-action-message[data-size='sm'] {
+  padding: var(--#{$prefix}-sizing-archetype-popover-sm-paddingblock) var(--#{$prefix}-sizing-archetype-popover-sm-paddinginline);
+  border-radius: var(--#{$prefix}-sizing-archetype-popover-sm-radius);
+}
+.#{$prefix}-action-message__copy { display: grid; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.#{$prefix}-action-message__actions, .#{$prefix}-action-message__icon { display: inline-flex; align-items: center; gap: var(--#{$prefix}-sizing-spacing-4); }

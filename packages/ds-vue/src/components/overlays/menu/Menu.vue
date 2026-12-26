@@ -147,22 +147,4 @@ const triggerBinding = useControlBinding()
   </ArkMenu.Root>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-menu {
-  max-block-size: min(var(--available-height, 60vh), 60vh);
-  min-inline-size: var(--reference-width, max-content);
-}
-.#{$prefix}-menu__positioner {
-  z-index: var(--#{$prefix}-zindex-floating);
-}
-.#{$prefix}-menu__group-label {
-  padding: var(--#{$prefix}-sizing-spacing-5) var(--#{$prefix}-sizing-archetype-control-md-paddinginline);
-  color: var(--#{$prefix}-color-text-secondary-fg);
-  font-size: var(--#{$prefix}-typography-caption-md-fontsize);
-}
-.#{$prefix}-menu__separator {
-  background: var(--#{$prefix}-color-separator-strong-border);
-}
-</style>
+<style src="../../../styles/recipes/menu.scss" lang="scss" scoped />

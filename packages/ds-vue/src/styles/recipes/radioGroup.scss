@@ -1,0 +1,4 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-radio-group, .#{$prefix}-radio-group__items { display: grid; gap: var(--#{$prefix}-sizing-spacing-6); }
+.#{$prefix}-radio-group[data-orientation='horizontal'] .#{$prefix}-radio-group__items { display: flex; flex-wrap: wrap; }

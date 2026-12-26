@@ -1,7 +1,15 @@
 import { bindingProblem, propertyKind } from '@alma-tokens/tokens/recipe-token-kinds';
-import type { RecipeOverrides } from '@alma-tokens/tokens/recipe-styles';
+import { logicalPadding, type RecipeOverrides, type Selection } from '@alma-tokens/tokens/recipe-styles';
 
 export * from '@alma-tokens/tokens/recipe-styles';
+
+// Only run on the new revision's owned copy. No rewriting of inherited or pinned sources.
+export function migrateRecipePadding(overrides?: RecipeOverrides) {
+  for (const entries of Object.values(overrides?.appearances ?? {}))
+    for (const [id,rules] of Object.entries(entries)) if (!id.includes('.'))
+      for (const rule of rules)
+        for (const [part,decl] of Object.entries(rule.set)) rule.set[part] = logicalPadding(decl)
+}
 
 // Overrides accept fixed lengths only on geometry declarations. Keep arbitrary CSS out of project data.
 const lengths = new Set([
@@ -29,9 +37,18 @@ export function assertRecipeToken(property: string, source: string) {
   if (problem) throw Error(property + ' — ' + problem);
 }
 
+export function sameSelector(a:Selection,b:Selection) {
+  return Object.keys(a).length===Object.keys(b).length && Object.keys(a).every(key=>a[key]===b[key])
+}
+
 export function validateRecipeBindings(overrides?: RecipeOverrides) {
   for (const entries of Object.values(overrides?.appearances ?? {})) {
-    for (const [component, rules] of Object.entries(entries)) for (const { set } of rules) {
+    for (const [component, rules] of Object.entries(entries)) for (const [index,{when,set}] of rules.entries()) {
+      for(const earlier of rules.slice(0,index)){
+        if(!earlier.locked || Object.entries(earlier.when).some(([key,value])=>when[key] && when[key]!==value))continue
+        for(const [slot,styles] of Object.entries(set))for(const property of Object.keys(styles))
+          if(Object.hasOwn(earlier.set[slot]??{},property))throw Error('Locked property '+component+'.'+slot+'.'+property)
+      }
       for (const [slot, styles] of Object.entries(set)) for (const [property, value] of Object.entries(styles)) {
         if (isPixelOverride(property, value)) continue;
         if (typeof value !== 'object' || !value || !('token' in value) || typeof value.token !== 'string' || value.field)

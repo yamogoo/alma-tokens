@@ -32,4 +32,4 @@ const disabled = computed(() => group.value.getItemState({ value: props.value, d
   </RadioGroup.Item>
 </template>
 
-<style src="./radioButton.scss" lang="scss" />
+<style src="../../../styles/recipes/radioButton.scss" lang="scss" />

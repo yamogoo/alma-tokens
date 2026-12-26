@@ -59,10 +59,4 @@ defineExpose(inputHandle(field))
   </Input>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-password-input__toggle {
-  --#{$prefix}-icon-button-xs-glyph-max-size: none;
-}
-</style>
+<style src="../../../styles/recipes/passwordInput.scss" lang="scss" scoped />

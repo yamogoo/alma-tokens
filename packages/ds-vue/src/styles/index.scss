@@ -8,7 +8,7 @@
 @use "./components";
 @use "./extensions";
 @use "./catalog";
-@use "../components/overlays/popover/popover";
+@use "./recipes/popover";
 
 :root {
   font-family: var(--#{$prefix}-typography-body-md-fontfamily);

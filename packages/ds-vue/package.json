@@ -18,10 +18,12 @@
     "./tauri": "./src/tauri.ts",
     "./runtime": "./src/runtime/index.ts",
     "./runtime.css": "./dist/runtime.css",
+    "./contracts/recipes": "./contracts/recipes.json",
     "./contracts/components": "./contracts/components.json"
   },
   "dependencies": {
     "@alma-tokens/colors": "workspace:*",
+    "@alma-tokens/compiler": "workspace:*",
     "@alma-tokens/foundations": "workspace:*",
     "@alma-tokens/tokens": "workspace:*",
     "@alma-tokens/typography": "workspace:*",

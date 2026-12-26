@@ -2,6 +2,7 @@ import{exportTokenDocument,importTokenDocument,exportTokenStylesheet,exportToken
 import {registryStylesheet} from './dtcg/css';
 import {registryTypeScript} from './dtcg/typescript';
 import {selectTokens} from './dtcg/package';
+import {profileDocument,profileSheets,fullSystem,type RecipeProfile} from './dtcg/recipeCss';
 import {canonicalComponentRecipes} from './dtcg/recipes';
 import {assertValid} from './dtcg/validator';
 import type {Registry} from './dtcg/types';
@@ -14,11 +15,14 @@ export function prepareExport(config:ThemeBuilderConfig,format:ExportFormat,mode
  const selected={...config,axes:config.axes?{...config.axes,selection:{...config.axes.selection,density}}:undefined};return format==='typescript'?exportTokenTypeScript(selected,mode,prefix,options):exportTokenStylesheet(selected,mode,format,prefix,options);
 }
 /** Registry-backed consumer exports use the same facet selection and dependency closure. */
-export function prepareSelectedExport(registry:Registry,format:ExportFormat,mode:AppearanceModeId,density:'default'|'compact'|'comfortable',prefix:string,excludedFacets:FacetExclusions):string {
+export function prepareSelectedExport(registry:Registry,format:ExportFormat,mode:AppearanceModeId,density:'default'|'compact'|'comfortable',prefix:string,excludedFacets:FacetExclusions,profile?:RecipeProfile):string {
  const options={prefix,excludedFacets};
  if(format==='component-recipes'){
   assertValid(registry.diagnostics);
-  return JSON.stringify(canonicalComponentRecipes(registry,options,selectTokens(registry,options)),null,2);
+  const artifact=canonicalComponentRecipes(registry,options,selectTokens(registry,options));
+  if(!profile)return JSON.stringify(artifact,null,2);
+  profileSheets(profile,registry,options);
+  return JSON.stringify({...artifact,adapter:profileDocument(profile,registry,fullSystem)},null,2);
  }
  const selected={...registry,axes:{...registry.axes,appearance:{...registry.axes.appearance,default:registry.axes.appearance.contexts.includes(mode)?mode:registry.axes.appearance.default},density:{...registry.axes.density,default:density}}};
  if(format==='typescript')return registryTypeScript(selected,options);

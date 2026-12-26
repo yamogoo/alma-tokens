@@ -1,3 +1,5 @@
+import type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
+export type {CarrierId,HmiDeviceType,PlatformId,ViewingDistance} from '@alma-tokens/core-tokens/product'
 import {cleanRolePath} from './colorRole'
 import { controlPath } from '../semanticPath';
 import { patternStep, stateShift } from './intentPolicy';
@@ -120,17 +122,7 @@ export type StepId =
 export type ThemeMode = "light" | "dark";
 export type Density = "compact" | "comfortable" | "spacious";
 export type ScaleProfile = "linear" | "perceptual" | "oklch" | "material" | "hct";
-export type PlatformId = "web" | "desktop" | "android" | "ios";
 export type FrameworkId = "alma" | "shadcn" | "material3" | "apple-hig";
-export type CarrierId = "desktop" | "mobile" | "hmi";
-export type HmiDeviceType = "watch" | "kiosk" | "automotive" | "tv";
-export type ViewingDistance =
-  | "30-50cm"
-  | "50-80cm"
-  | "1-1.5m"
-  | "2-3m"
-  | "3m+"
-  | "custom";
 export type FoundationProfileId =
   | "web"
   | "desktop"
@@ -685,6 +677,7 @@ export interface ThemeBuilderConfig {
     includeSemanticAxis?: boolean;
   };
   platform: {
+    context?: import('@alma-tokens/core-tokens/product').PlatformContext;
     target: PlatformId;
     adapter: FrameworkId;
     starter: string;

@@ -1,0 +1,64 @@
+@use "../../../../tokens/scss/prefix" as *;
+@use "../controlRadius" as radius;
+
+.#{$prefix}-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--#{$prefix}-sizing-spacing-6);
+  inline-size: 100%;
+  min-block-size: var(--#{$prefix}-sizing-archetype-control-md-height);
+  padding-inline: var(--#{$prefix}-sizing-archetype-control-md-paddinginline);
+  padding-block: 0;
+  border: 0;
+  @include radius.control(var(--#{$prefix}-menu-item-radius, var(--#{$prefix}-sizing-archetype-control-lg-radius)), var(--#{$prefix}-sizing-archetype-control-md-height), var(--#{$prefix}-sizing-archetype-control-md-paddinginline));
+  &[data-radius-strategy="full"] { --#{$prefix}-control-radius-base: var(--#{$prefix}-sizing-radius-full); }
+  background: transparent;
+  color: var(--#{$prefix}-color-text-primary-fg);
+  font: var(--#{$prefix}-typography-body-md-fontweight) var(--#{$prefix}-typography-label-md-fontsize) /
+    var(--#{$prefix}-typography-label-md-lineheight) var(--#{$prefix}-typography-label-md-fontfamily);
+  letter-spacing: var(--#{$prefix}-typography-label-md-letterspacing);
+  text-align: start;
+  cursor: pointer;
+}
+
+.#{$prefix}-menu-item[data-intent='accent']:not(:disabled, [data-disabled]) {
+  background: var(--#{$prefix}-color-control-secondary-bg);
+  color: var(--#{$prefix}-color-text-primary-fg);
+}
+
+.#{$prefix}-menu-item[data-intent='action']:not(:disabled, [data-disabled]):hover {
+  background: var(--#{$prefix}-color-control-secondary-bg);
+}
+
+.#{$prefix}-menu-item:is(:disabled, [data-disabled]) {
+  color: var(--#{$prefix}-color-text-disabled-fg);
+  cursor: not-allowed;
+}
+
+.#{$prefix}-menu-item__leading,
+.#{$prefix}-menu-item__trailing {
+  @include radius.context();
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: inherit;
+}
+
+.#{$prefix}-menu-item__label {
+  @include radius.context();
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.#{$prefix}-menu-item__trailing:empty { display: none; }
+
+.#{$prefix}-menu-item__meta {
+  color: var(--#{$prefix}-color-text-secondary-fg);
+  font-size: var(--#{$prefix}-typography-caption-md-fontsize);
+  white-space: nowrap;
+}
+
+.#{$prefix}-menu-item[data-intent='accent'] .#{$prefix}-menu-item__meta {
+  color: inherit;
+}

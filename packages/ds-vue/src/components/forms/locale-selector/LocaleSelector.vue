@@ -43,35 +43,4 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
     </select>
   </ark.span>
 </template>
-<style lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-@use "../../../styles/controlRadius" as radius;
-
-.#{$prefix}-locale-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--#{$prefix}-sizing-spacing-6);
-}
-
-.#{$prefix}-locale-selector__select {
-  min-width: 0;
-  border: 0;
-  @include radius.control(var(--#{$prefix}-sizing-radius-2), var(--#{$prefix}-sizing-archetype-control-md-height));
-  &[data-radius-strategy="full"] { --#{$prefix}-control-radius-base: var(--#{$prefix}-sizing-radius-full); }
-  background: var(--#{$prefix}-color-panel-bg);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.#{$prefix}-locale-selector--compact .#{$prefix}-locale-selector__select {
-  padding: 0;
-  appearance: none;
-  background: transparent;
-}
-
-.#{$prefix}-locale-selector__select option {
-  background: var(--#{$prefix}-color-panel-bg);
-  color: var(--#{$prefix}-color-text-primary-fg);
-}
-</style>
+<style src="../../../styles/recipes/localeSelector.scss" lang="scss" />

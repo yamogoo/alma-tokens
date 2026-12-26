@@ -1,7 +1,7 @@
 import { cloneVNode, defineComponent, Fragment, h, onBeforeUnmount, onMounted, ref, useId, type PropType, type VNode } from 'vue'
 import ResizeBounding from 'vue3-resize-bounding'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
-import './resizable.scss'
+import '../../../styles/recipes/resizable.scss'
 
 const base = dsPrefix + '-resizable'
 

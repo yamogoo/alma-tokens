@@ -5,7 +5,7 @@ import {buttonIntents,inputIntents,intentDefinitions,defaultsByComponent} from '
 import {resolveStates,channelAllowed} from './projectInteraction';
 import {materialFacet} from './materials';
 import {materialOwners,materialParts,type MaterialOwner} from '@alma-tokens/tokens/materials';
-import {projectStyles} from './recipeStyles';
+import {logicalPadding,projectStyles} from './recipeStyles';
 import {controlPath,CONTROL_SURFACE_ROOT,semanticAxes,appearanceReference,canonicalSemanticPath,SURFACE_MODEL_ROOT} from '../semanticPath';
 import type {ResolvedAlias,ThemeBuilderConfig,TypographyRow} from './domain';
 import {appearancePath,COMPONENT_APPEARANCE_CONTRACT_VERSIONS,COMPONENT_GEOMETRY_CONTRACT_VERSIONS,CONCRETE_COMPONENTS,concreteAppearanceSlots,RECIPES,type ComponentDefinition,type ComponentToken,type ConcreteAppearanceBinding,type ConcreteMaterialization,type RecipeDefinition} from './tokenArchitecture';
@@ -215,12 +215,13 @@ export function configuredRecipe(config:ThemeBuilderConfig,recipe:RecipeDefiniti
    if(!revision)return recipe;
 
    const owner=CONCRETE_COMPONENTS.find(c=>c.recipe===recipe.id);
-   if(!owner?.appearanceOwners.includes('surface'))return recipe;
+   const logical=(definition:RecipeDefinition)=>({...definition,styles:projectStyles(definition.styles,ref=>ref,undefined,logicalPadding)})
+   if(!owner?.appearanceOwners.includes('surface'))return logical(recipe);
    const level=owner.id==='input'?defaultsByComponent.input:defaultsByComponent.button;
    const levels=revision.prominence?.enabled?['low','high']:[level];
    const allowed=recipe.id==='Button'?buttonIntents(config):recipe.id==='Input'?inputIntents(config):undefined;
    const names=allowed?.names??intentDefinitions(config,'controlSurface').filter(d=>d.active).map(d=>d.name);
-   return {...recipe,styles:componentStyles(recipe.id,{intents:names,levels,
+   return logical({...recipe,styles:componentStyles(recipe.id,{intents:names,levels,
      defaultProminence:revision.prominence?.enabled?revision.prominence.defaultValue:undefined,
-     defaultIntent:allowed?allowed.defaultName:recipe.styles.defaults.intent})}
+     defaultIntent:allowed?allowed.defaultName:recipe.styles.defaults.intent})})
  }

@@ -49,28 +49,4 @@ const standard = computed(() => key.value.includes('_standard_'))
   </span>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-alma-brand {
-  display: inline-flex;
-  vertical-align: middle;
-  flex: none;
-  color: inherit;
-  block-size: var(--logo-size);
-  inline-size: var(--logo-size);
-  max-inline-size: 100%;
-  @each $size in sm, md, lg {
-    &[data-size='#{$size}'] {
-      --logo-size: var(--#{$prefix}-sizing-icon-#{$size}-size, var(--#{$prefix}-sizing-archetype-icon-#{$size}-size));
-    }
-  }
-  &[data-logo*='_standard_'] { inline-size: calc(var(--logo-size) * 3.5); }
-  &[data-disabled='true'] { opacity: var(--#{$prefix}-opacity-disabled); }
-  &[data-logo$='_monochrome'] :deep([fill='black']),
-  &[data-logo$='_monochrome']:not([data-logo^='bunjs_']) :deep([fill]:not([fill='none'], [fill='white'])) {
-    fill: currentColor;
-  }
-  :deep(svg) { inline-size: 100%; block-size: 100%; }
-}
-</style>
+<style src="../../../styles/recipes/almaBrand.scss" lang="scss" scoped />

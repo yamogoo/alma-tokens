@@ -1,3 +1,4 @@
+import {migrateRecipePadding} from './recipeStyles'
 import {validateInteraction} from './projectInteraction';
 import { validateTokenBindings } from './tokenBindings';
 import {migrateKeyColors,seedSurfaceColors,linkSurfaceDefaults,linkAccentDefaults} from './metaColors';
@@ -296,6 +297,7 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  }
  if (canonical.colors.roles !== undefined || canonical.colors.light !== undefined || canonical.colors.dark !== undefined)
   generateColorRoles(canonical.colors);
+ if(canonical.themes.revision)migrateRecipePadding(canonical.components.recipeOverrides);
  validateTokenBindings(canonical);
  return canonical;
 

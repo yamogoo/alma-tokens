@@ -87,42 +87,4 @@ useDismissTimer(() => open.value && !props.overlay, () => props.delay, () => clo
   </Dialog.Root>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-@use "../../../styles/backgroundEffects" as effects;
-
-.#{$prefix}-notification-sheet__backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--#{$prefix}-zindex-overlay);
-  background: var(--#{$prefix}-color-overlay-bg);
-}
-.#{$prefix}-notification-sheet__positioner {
-  position: absolute;
-  inset: 0;
-  z-index: var(--#{$prefix}-zindex-2);
-  pointer-events: none;
-  display: grid;
-  justify-items: center;
-  align-items: end;
-}
-.#{$prefix}-notification-sheet__positioner[data-overlay='true'] { position: fixed; z-index: var(--#{$prefix}-zindex-overlay-content); }
-.#{$prefix}-notification-sheet__positioner[data-position='top'] { align-items: start; }
-.#{$prefix}-notification-sheet {
-  pointer-events: auto;
-  inline-size: min(100%, var(--#{$prefix}-sizing-notification-width));
-  @include effects.backdrop(popover);
-  background-color: var(--#{$prefix}-color-popover-default-bg);
-  color: var(--#{$prefix}-color-text-primary-fg);
-  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-popover-default-border);
-}
-.#{$prefix}-notification-sheet[data-size='md'] {
-  padding: var(--#{$prefix}-sizing-archetype-popover-md-paddingblock) var(--#{$prefix}-sizing-archetype-popover-md-paddinginline);
-  border-radius: var(--#{$prefix}-sizing-archetype-popover-md-radius);
-}
-.#{$prefix}-notification-sheet[data-intent='danger'] {
-  background: var(--#{$prefix}-color-message-danger-bg);
-  color: var(--#{$prefix}-color-message-danger-fg);
-  border-color: var(--#{$prefix}-color-message-danger-border);
-}
-</style>
+<style src="../../../styles/recipes/notificationSheet.scss" lang="scss" scoped />

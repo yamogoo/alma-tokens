@@ -34,11 +34,4 @@ const attribution = computed(() => [props.authorName, props.date].filter(Boolean
   </ark.section>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-splash-screen { display: grid; gap: var(--#{$prefix}-sizing-spacing-9); text-align: center; }
-.#{$prefix}-splash-screen__body { display: grid; justify-items: center; gap: var(--#{$prefix}-sizing-spacing-6); }
-.#{$prefix}-splash-screen__body h1, .#{$prefix}-splash-screen__footer p { margin: 0; }
-.#{$prefix}-splash-screen__footer { display: grid; gap: var(--#{$prefix}-sizing-spacing-6); }
-</style>
+<style src="../../../styles/recipes/splashScreen.scss" lang="scss" scoped />

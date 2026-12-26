@@ -159,25 +159,4 @@ defineExpose({ zoom, zoomTo, fit, reveal })
   </div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-zoom-canvas {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: clip;
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
-  outline-offset: calc(-1 * var(--#{$prefix}-sizing-spacing-2));
-
-  &[data-dragging='true'] { cursor: grabbing; }
-  &__scene {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: max-content;
-    transform-origin: top left;
-  }
-}
-</style>
+<style src="../../../styles/recipes/zoomCanvas.scss" lang="scss" scoped />

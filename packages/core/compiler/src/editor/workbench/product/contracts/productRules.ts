@@ -1,10 +1,11 @@
+import {resolvedPlatform} from '../../../platformContext'
 import {inputSelection} from '@alma-tokens/tokens/recipe-facets'
 import { buttonIntents, inputIntents } from '../../../intentPolicy';
 import { componentRecipeRecords } from '../../../componentRecipes';
 import { backgroundEffectTokens } from '../../../backgroundEffects';
 import { validateTokenBindings } from '../../../tokenBindings';
 import { getAlmaFoundationProfile } from '@alma-tokens/foundations';
-import { controlProfile, required, resolveProduct, type Platform, type ProductRules, type Pilot, type Environment } from '@alma-tokens/core-tokens/product';
+import { controlProfile, required, requiredProperties, resolveProduct, type Platform, type ProductRules, type Pilot, type Environment } from '@alma-tokens/core-tokens/product';
 import { readRegistry } from '../../../dtcg/registry';
 import { tokenClosure } from '../../../dtcg/tokenClosure';
 import { componentStyles } from '../../../componentStyles';
@@ -31,10 +32,11 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
   if (!(profile in controlProfile)) throw Error('Unsupported product profile ' + profile);
   const platform = axes.selection.platform;
   const data: ProductRules = {
-    version: 1, core: config.themes.revision?.version ?? SEMANTIC_CORE_VERSION, preset: config.systemPresetId, platform, profile: profile as Platform,
+    version: config.themes.revision ? 2 : 1, core: config.themes.revision?.version ?? SEMANTIC_CORE_VERSION, preset: config.systemPresetId, platform, profile: profile as Platform,
     profileSource: config.foundations.profile ? 'foundations.profile' : 'axes.selection.platform',
     target: config.platform.target, adapter: config.platform.adapter,
     density: axes.selection.density, appearance: axes.selection.appearance, responsive: product.responsive,
+    ...(config.platform.context && {authoredPlatform:structuredClone(config.platform.context),platformContext:resolvedPlatform(config,g.components,g.foundations)}),
     profiles: {}, tokens: {}, recipes: {} as ProductRules['recipes'],
     minimum: Object.fromEntries(Object.entries(axes.platform).map(([k,v]) => [k,v.minTargetSize])) as ProductRules['minimum'],
   };
@@ -65,7 +67,7 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
     }
     const slots = selectRecipeStyles(styles, selection);
     const bindings: Record<string,string> = {};
-    for (const key of required[name]) {
+    for (const key of requiredProperties(name,data.version)) {
       if (key === 'hit.minTouch' || key === 'hit.minTargetSize') bindings[key] = dimensions[key];
       else {
         const [slot, property] = key.split('.');
@@ -141,7 +143,7 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
   // Rebind the preset's md slot on profile changes. Authored references stay pinned.
   const primary = data.profile === 'mobile' ? 'ios' : data.profile;
   const original = createThemeAxes(defaultThemeDimensions(primary), primary).density;
-  for (const id of Object.keys(controlProfile) as Platform[]) {
+  if(data.version===1 && !data.platformContext)for (const id of Object.keys(controlProfile) as Platform[]) {
     const destination = id === 'mobile' ? 'ios' : id;
     const target = createThemeAxes(defaultThemeDimensions(destination),destination).density;
     for (const field of ['height', 'minHeight'] as const) for (const density of ['compact','default','comfortable'] as const) {
@@ -157,6 +159,7 @@ export function productRules(config: ThemeBuilderConfig, g: Generated, product: 
   }
   for (const id of Object.keys(controlProfile) as Platform[]) {
     const active = id === profile;
+    if((data.version===2 || data.platformContext) && !active)continue;
     const values: Record<string, number|string> = {};
     const foundations = active && config.foundations.profile ? g.foundations : generateFoundations({
       ...config.foundations, profile: id === 'mobile' ? 'ios' : id, values: active ? config.foundations.values : {},

@@ -1,0 +1,6 @@
+@use "../../../../tokens/scss/prefix" as *;
+.cp-surface, .cp-wheel { position:relative; width:100%; height:var(--#{$prefix}-sizing-picker-plane); border-radius:var(--#{$prefix}-sizing-radius-2); overflow:hidden; cursor:crosshair; touch-action:none }
+.cp-wheel { height:auto; aspect-ratio:1 }
+.cp-surface__canvas, .cp-wheel__canvas { display:block; width:100%; height:100% }
+.cp-surface__thumb, .cp-wheel__marker { position:absolute; width:var(--#{$prefix}-sizing-size-3); height:var(--#{$prefix}-sizing-size-3); border-radius:50%; border:var(--#{$prefix}-sizing-strokewidth-4) solid var(--#{$prefix}-color-handle-border); box-shadow:var(--#{$prefix}-shadow-handle); transform:translate(-50%,-50%); pointer-events:none }
+.cp-surface_state-disabled, .cp-wheel_state-disabled { cursor:not-allowed; opacity:var(--#{$prefix}-opacity-disabled) }

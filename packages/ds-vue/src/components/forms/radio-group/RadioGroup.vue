@@ -21,9 +21,4 @@ defineSlots<{ default?(): unknown }>()
   </RadioGroup.Root>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-radio-group, .#{$prefix}-radio-group__items { display: grid; gap: var(--#{$prefix}-sizing-spacing-6); }
-.#{$prefix}-radio-group[data-orientation='horizontal'] .#{$prefix}-radio-group__items { display: flex; flex-wrap: wrap; }
-</style>
+<style src="../../../styles/recipes/radioGroup.scss" lang="scss" scoped />

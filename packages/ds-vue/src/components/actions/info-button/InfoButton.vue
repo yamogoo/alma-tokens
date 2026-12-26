@@ -19,10 +19,4 @@ withDefaults(defineProps<{
   </Tooltip>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.info-button[data-icon-button-size='sm'] {
-  --#{$prefix}-button-icon-size: var(--#{$prefix}-sizing-size-3);
-}
-</style>
+<style src="../../../styles/recipes/infoButton.scss" lang="scss" scoped />

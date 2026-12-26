@@ -75,8 +75,4 @@ function sortBy(key: string) {
   </div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-data-table { display: grid; min-inline-size: 0; gap: var(--#{$prefix}-sizing-spacing-4); }
-</style>
+<style src="../../../styles/recipes/dataTable.scss" lang="scss" scoped />

@@ -30,14 +30,4 @@ withDefaults(defineProps<{ title: string; description?: string; closeLabel?: str
   </Drawer.Root>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-drawer__grabber { display: grid; place-items: center; padding: var(--#{$prefix}-sizing-spacing-4); touch-action: none; cursor: grab; }
-.#{$prefix}-drawer__grabber > * {
-  inline-size: var(--#{$prefix}-sizing-archetype-control-md-height);
-  block-size: var(--#{$prefix}-sizing-spacing-2);
-  border-radius: var(--#{$prefix}-sizing-radius-full);
-  background: var(--#{$prefix}-color-separator-strong-border);
-}
-</style>
+<style src="../../../styles/recipes/drawer.scss" lang="scss" scoped />

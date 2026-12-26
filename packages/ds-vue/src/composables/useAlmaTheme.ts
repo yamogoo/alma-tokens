@@ -38,7 +38,10 @@ export const AlmaThemeProvider = defineComponent({
     const parent = useAlmaTheme()
     provideIconLibraries(() => props.iconLibraries)
     const theme = computed(() => {
-      const selected = props.theme ?? parent.theme.value
+      let selected = props.theme ?? parent.theme.value
+      // A nested visual preset carries its own palette but inherits the build target.
+      if(!selected.platform && parent.theme.value.platform)
+        selected=withOverrides(selected,{platform:parent.theme.value.overrides.platform})
       return props.overrides === undefined ? selected : withOverrides(selected, props.overrides)
     })
     const system = ref<'light' | 'dark'>('light')
@@ -63,6 +66,8 @@ export const AlmaThemeProvider = defineComponent({
       return h(props.as, {
         'data-alma-theme': theme.value.name,
         'data-theme': mode,
+        'data-alma-built-platform':theme.value.platform?.context.profileId,
+        'data-platform':theme.value.platform?.context.profileId,
         'data-density': props.density,
         style: mode ? { colorScheme: mode } : undefined,
       }, [

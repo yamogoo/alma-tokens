@@ -12,17 +12,4 @@ withDefaults(defineProps<{ treatment?: 'plain' | 'solid'; size?: 'md' }>(), { tr
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-bubble { font-size: var(--#{$prefix}-typography-body-md-fontsize); color: var(--#{$prefix}-color-text-primary-fg); width: fit-content; max-width: 80%; line-height: var(--#{$prefix}-typography-prose-lineheight); min-inline-size: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.#{$prefix}-bubble[data-treatment='solid'] {
-  background: var(--#{$prefix}-color-control-secondary-bg);
-  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid transparent;
-}
-.#{$prefix}-bubble[data-size='md'][data-treatment='solid'] {
-  padding: var(--#{$prefix}-sizing-spacing-control) var(--#{$prefix}-sizing-spacing-7);
-  border-radius: var(--#{$prefix}-sizing-radius-bubble);
-}
-.#{$prefix}-bubble__reactions { display: flex; gap: var(--#{$prefix}-sizing-spacing-3); margin-block-start: var(--#{$prefix}-sizing-spacing-4); }
-</style>
+<style src="../../../styles/recipes/bubble.scss" lang="scss" scoped />

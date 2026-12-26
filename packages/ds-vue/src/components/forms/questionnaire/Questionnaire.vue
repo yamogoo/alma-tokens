@@ -82,12 +82,4 @@ function advance(skip = false) {
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-questionnaire { display: grid; gap: var(--#{$prefix}-sizing-spacing-8); }
-.#{$prefix}-questionnaire__options { display: grid; gap: var(--#{$prefix}-sizing-spacing-6); }
-.#{$prefix}-questionnaire__heading, .#{$prefix}-questionnaire__description { margin: 0; }
-.#{$prefix}-questionnaire__options label, .#{$prefix}-questionnaire__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--#{$prefix}-sizing-spacing-4); }
-.#{$prefix}-questionnaire__actions { justify-content: end; }
-</style>
+<style src="../../../styles/recipes/questionnaire.scss" lang="scss" scoped />

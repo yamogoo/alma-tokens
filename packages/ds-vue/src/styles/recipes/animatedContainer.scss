@@ -1,0 +1,48 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-animated-container {
+  --animated-container-duration: var(--#{$prefix}-motion-pattern-layout-resize-duration);
+  --animated-container-easing: var(--#{$prefix}-motion-pattern-layout-resize-easing);
+
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.#{$prefix}-animated-container__content {
+  display: flow-root;
+  min-width: 0;
+}
+
+.#{$prefix}-animated-container[data-size='width'],
+.#{$prefix}-animated-container[data-size='both'] {
+  width: fit-content;
+}
+
+.#{$prefix}-animated-container:is([data-size='width'], [data-size='both'])
+  > .#{$prefix}-animated-container__content {
+  width: max-content;
+}
+
+.#{$prefix}-container-content-enter-active,
+.#{$prefix}-container-content-leave-active {
+  transition: opacity min(var(--#{$prefix}-motion-pattern-content-change-duration), var(--animated-container-duration))
+    var(--animated-container-easing);
+}
+
+.#{$prefix}-container-content-enter-from,
+.#{$prefix}-container-content-leave-to {
+  opacity: 0;
+}
+
+.#{$prefix}-container-content-leave-active {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .#{$prefix}-animated-container,
+  .#{$prefix}-container-content-enter-active,
+  .#{$prefix}-container-content-leave-active {
+    transition: none;
+  }
+}

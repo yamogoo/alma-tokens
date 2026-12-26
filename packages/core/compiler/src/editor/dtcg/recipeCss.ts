@@ -1,6 +1,7 @@
 import { semanticAxes } from '../../semanticPath';
 import { gradientStates, type GradientState, backgroundCssName, backgroundDeclarations, parentSurface, type BackgroundTarget } from '@alma-tokens/tokens/backgrounds';
-import { compileRecipe, recipeClass, type WebOptions } from '@alma-tokens/tokens/recipe-css';
+import {propertyKind} from '@alma-tokens/tokens/recipe-token-kinds';
+import { compileRecipePart, supportsRecipeProperty, compileRecipe, recipeClass, type WebOptions } from '@alma-tokens/tokens/recipe-css';
 import { assertCssTokenName, declarationBlock } from '@alma-tokens/core-tokens/css-scopes';
 import { validateRecipeBindings } from '../recipeStyles';
 import { backgroundTarget } from '../backgroundLayers';
@@ -162,7 +163,7 @@ export function componentSheets(registry: Registry, options: ExportOptions, cach
   });
 }
 
-export function webFiles(registry: Registry, options: ExportOptions, selection: WebSelection = fullSystem, colors?: import('../domain').ThemeBuilderConfig['colors']) {
+export function webFiles(registry: Registry, options: ExportOptions, selection: WebSelection = fullSystem, colors?: import('../domain').ThemeBuilderConfig['colors'], profile?:RecipeProfile) {
   const files: Record<string,string> = {};
   let combined = '';
   const filtered = selection.selected ? {...registry, componentRecipes:registry.componentRecipes?.filter(r=>selection.selected!.includes(r.id))} : registry;
@@ -190,7 +191,9 @@ export function webFiles(registry: Registry, options: ExportOptions, selection: 
     files['tokens.scss'] = global.base;
     if (selection.themes) files['themes.css'] = global.themes;
   }
+  const extra=profile?profileSheets(profile,registry,options,selection):[];
   if (selection.recipes) {
+    if(profile)files['recipes/'+assertCssTokenName(profile.profile)+'.json']=JSON.stringify(profileDocument(profile,registry,selection));
     const {recipes,...manifest} = canonicalComponentRecipes(filtered,options,selectTokens(filtered,options));
     const index: Record<string,string> = {};
     for (const recipe of recipes) {
@@ -202,9 +205,10 @@ export function webFiles(registry: Registry, options: ExportOptions, selection: 
   }
   if (selection.components || selection.overrides) {
     const sheets = componentSheets(filtered,options);
+    for(const sheet of extra)sheets.push({...sheet,file:sheet.id.replace('.','-').toLowerCase()});
     if (!sheets.length) throw Error('Select at least one component.');
     for (const sheet of sheets) {
-      files['components/'+sheet.file+'.css'] = sheet.css;
+      if(sheet.css)files['components/'+sheet.file+'.css'] = sheet.css;
       if (selection.overrides && sheet.overrides) files['overrides/'+sheet.file+'.css'] = sheet.overrides;
     }
     files['components.css'] = sheets.map(sheet=>sheet.css+(selection.overrides ? sheet.overrides : '')).join('');
@@ -213,4 +217,87 @@ export function webFiles(registry: Registry, options: ExportOptions, selection: 
   if (selection.colorMode === 'runtime' && !files['colors.manifest.json']) throw Error('Runtime colors require semantic tokens.');
   if (!Object.keys(files).length) throw Error('Select at least one layer.');
   return files;
+}
+
+/** A trusted build adapter supplies the declarations, never the editable project.
+ * Persist only the adapter rule identity and ordinary typed recipe bindings. */
+export interface ProfileRule {
+  id:string;
+  selector:string;
+  declarations:string[][];
+  context?:string[][];
+}
+export interface RecipeProfile {
+  profile:string;
+  version:number;
+  components:Record<string,{rules?:number[];parts?:string[];uses?:string[];tokens?:string[];layout?:Record<string,string[]>}>;
+  declarations:ProfileRule[];
+}
+
+export function profileProperty(rule:ProfileRule, name:string) {
+  // CSS confined to the original SFC, keyframes and browser workarounds
+  // cannot safely be re-emitted as document-wide overrides.
+  if(!rule.selector.split(/,(?![^(]*\))/).every(part=>part.includes('.alma-')) ||
+     /:(?:deep|global|slotted)\(/.test(rule.selector) ||
+     rule.context?.some(([type])=>!['media','supports','container','layer'].includes(type)))return;
+  const property=name.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
+  if(supportsRecipeProperty(property) && propertyKind(property))return property;
+}
+
+export function profileSheets(profile:RecipeProfile,registry:Registry,options:ExportOptions,selection?:WebSelection) {
+  const patches=registry.recipeOverrides;
+  if(!patches)return [];
+  validateRecipeBindings(patches);
+  const prefix=segment(options.prefix,'components');
+  const names=new Map(selectTokens(registry,options).map(({metadata})=>[metadata.id,cssName(publicName(metadata,options))]));
+  const sheets=new Map<string,string>();
+  for(const appearance of registry.axes.appearance.contexts) {
+    for(const [key,entries] of Object.entries(patches.appearances[appearance]??{})){
+      if(!key.startsWith(profile.profile+'.'))continue;
+      const id=key.slice(profile.profile.length+1);
+      const owner=profile.components[id];
+      if(!owner?.rules)throw Error('Missing recipe '+key);
+      if(selection?.selected && !selection.selected.includes(id))continue;
+      const rules=new Map(owner.rules.map(index=>profile.declarations[index]).map(rule=>[rule.id,rule]));
+      const seen=new Set<string>();
+      const declarations=entries.map(({when,set})=>{
+        const rule=rules.get(when.rule);
+        if(!rule||Object.keys(when).length!==1)throw Error('Unreachable recipe rule '+key);
+        const allowed=new Set(rule.declarations.map(([name])=>profileProperty(rule,name)));
+        let body='';
+        for(const [part,values] of Object.entries(set)){
+          if(!owner.parts?.includes(part))throw Error('Invalid recipe part '+part);
+          for(const property of Object.keys(values)){
+            if(!allowed.has(property))throw Error('Unsupported profile property '+property);
+            const path=rule.id+'.'+property;
+            if(seen.has(path))throw Error('Conflicting bindings '+path);
+            seen.add(path);
+          }
+          body+=compileRecipePart(id,part,values,{prefix,resolve:token=>names.has(token)?'var('+names.get(token)+')':undefined})+';';
+        }
+        // Match Vue's extra scoped attribute specificity without depending on generated IDs.
+        const selector=rule.selector.replace(/\.alma-[\w-]+/g,'$&$&')
+        let css=selector.replaceAll('alma-',prefix+'-')+'{'+body+'}';
+        for(const [name,params] of [...rule.context??[]].reverse())css='@'+name+' '+params+'{'+css+'}';
+        return css;
+      }).join('\n');
+      sheets.set(key,(sheets.get(key)??'')+scope('appearance',appearance,appearance===registry.axes.appearance.default,declarations));
+    }
+  }
+  return [...sheets].map(([id,overrides])=>({id,css:'',overrides}));
+}
+
+export function profileDocument(profile:RecipeProfile, registry:Registry, selection:WebSelection) {
+  const selected=new Set(selection.selected??Object.keys(profile.components));
+  for(const id of selected)for(const child of profile.components[id]?.uses??[])selected.add(child);
+  const indices=new Map<number,number>();
+  const components=Object.fromEntries(Object.entries(profile.components).filter(([id])=>selected.has(id)).map(([id,owner])=>
+    [id,{...owner,rules:owner.rules?.map(index=>{
+      if(!indices.has(index))indices.set(index,indices.size);
+      return indices.get(index);
+    })}]));
+  const overrides=Object.fromEntries(registry.axes.appearance.contexts.map(appearance=>[appearance,Object.fromEntries(
+    Object.entries(registry.recipeOverrides?.appearances[appearance]??{}).filter(([key])=>key.startsWith(profile.profile+'.')&&selected.has(key.slice(profile.profile.length+1)))
+  )]));
+  return {...profile,components,declarations:[...indices.keys()].map(index=>profile.declarations[index]),overrides};
 }

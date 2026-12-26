@@ -3,6 +3,7 @@ import { isTokenPath, themeColorSteps } from '@alma-tokens/tokens/theme'
 import { colorPrimitiveName, sourceColorRoles, type ThemeBuilderConfig } from './domain'
 import { setPaletteSeed } from './specializedEditors'
 import type { DensityModeId } from './themeAxes'
+import {configurePlatform} from './platformContext'
 import { validateTokenBindings } from './tokenBindings'
 
 // Sparse writes into the existing editable schema. The effective document is derived.
@@ -15,6 +16,7 @@ export const fontFields = {
 type Font = Partial<Pick<ThemeBuilderConfig['typography'],keyof typeof fontFields>>
 type Bindings = Record<string,string>
 export interface ConfigurationPatch {
+  platform?:import('@alma-tokens/core-tokens/product').PlatformContext
   typography?: Font
   seeds?: Bindings
   roles?: Bindings
@@ -41,7 +43,7 @@ export function configurationRoles(core:ThemeBuilderConfig) {
 type ExistingExtensions = { roles?: Readonly<Record<string,unknown>>; tokens?: Readonly<Record<string,unknown>> }
 export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPatch,preview?:ConfigurationPatch,
   inherited?:ExistingExtensions): ThemeBuilderConfig {
-  fields(patch,['typography','seeds','roles','light','dark','density','appearance','radiusBase','extends'],'config')
+  fields(patch,['platform','typography','seeds','roles','light','dark','density','appearance','radiusBase','extends'],'config')
   const next=structuredClone(core)
   if (patch.typography!==undefined) {
     fields(patch.typography,Object.keys(fontFields),'typography')
@@ -110,6 +112,7 @@ export function applyConfiguration(core:ThemeBuilderConfig,patch:ConfigurationPa
     validateRoleBindings(overrides,mode+'.roles',name=>palettes.has(name),allowed)
     if (overrides || patch.roles) colors[mode]={...colors[mode],roles:resolveAppearanceValues(colors[mode]?.roles,patch.roles,overrides)}
   }
+  if(patch.platform!==undefined)configurePlatform(next,patch.platform)
   validateTokenBindings(next)
   return preview!==undefined ? applyConfiguration(next,preview,undefined,{
     roles:{...inherited?.roles,...extended?.roles},tokens:{...inherited?.tokens,...extended?.tokens},

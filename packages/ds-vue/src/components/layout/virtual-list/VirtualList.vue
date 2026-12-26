@@ -214,21 +214,4 @@ defineExpose<VirtualListHandle>({ scrollToKey })
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-virtual-list {
-  min-inline-size: 0;
-  min-block-size: 0;
-  &[data-external-scroll='false'] { overflow-y: auto; }
-}
-.#{$prefix}-virtual-list__content {
-  position: relative;
-  overflow-anchor: none;
-}
-.#{$prefix}-virtual-list__item {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-}
-</style>
+<style src="../../../styles/recipes/virtualList.scss" lang="scss" scoped />

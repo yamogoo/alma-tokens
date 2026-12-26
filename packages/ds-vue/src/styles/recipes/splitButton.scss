@@ -1,0 +1,21 @@
+@use "../../../../tokens/scss/prefix" as *;
+@use "./separatorTones";
+
+.#{$prefix}-split-button { display: inline-flex; min-inline-size: 0; isolation: isolate; }
+.#{$prefix}-split-button__separator {
+  // Cover both inset strokes with a single divider without blocking either target.
+  flex: none;
+  margin-inline: calc(-1 * var(--#{$prefix}-sizing-archetype-separator-default-borderwidth));
+  z-index: var(--#{$prefix}-zindex-raised);
+  pointer-events: none;
+}
+.#{$prefix}-split-button > .#{$prefix}-split-button__main[data-button-radius] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  min-inline-size: 0;
+}
+.#{$prefix}-split-button > .#{$prefix}-split-button__trigger[data-button-radius] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.#{$prefix}-split-button :focus-visible { position: relative; z-index: var(--#{$prefix}-zindex-raised); }

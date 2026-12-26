@@ -62,4 +62,4 @@ const visual = computed(() => {
   </span>
 </template>
 
-<style src="./inputStepper.scss" lang="scss" />
+<style src="../../../styles/recipes/inputStepper.scss" lang="scss" />

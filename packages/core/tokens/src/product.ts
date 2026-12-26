@@ -1,5 +1,6 @@
 import { mapValue, test, type Condition } from './binding.ts';
 
+export * from './platform.ts'
 export { controlCalibration, densityReference } from './controlCalibration.ts';
 
 export type Platform = 'desktop' | 'mobile' | 'web' | 'hmi';
@@ -146,7 +147,9 @@ export function resolvePresentation(doc: Responsive, env: Environment, threshold
 export type Pilot = 'Button' | 'Input' | 'Select';
 export type Dimension = number | string;
 export interface ProductRules {
-  version: 1;
+  version: 1 | 2;
+  platformContext?:import('./platform.ts').ResolvedPlatformContext;
+  authoredPlatform?:import('./platform.ts').PlatformContext;
   core: number; preset?: string;
   target: string; adapter: string; platform: Platform; profile: Platform; profileSource: string;
   density: Density; appearance: string;
@@ -168,10 +171,17 @@ export const required = {
     'input.fontSize','input.lineHeight','input.paddingInlineStart','input.paddingInlineEnd','label.fontSize','label.lineHeight','message.fontSize','message.lineHeight','root.borderWidth'],
   Select: ['trigger.height','trigger.fontSize','trigger.lineHeight','item.minHeight'],
 } as const;
+export function requiredProperties(name:Pilot, version:ProductRules['version']): readonly string[] {
+  if (version === 1 || name !== 'Input') return required[name]
+  return required.Input.flatMap(field => field === 'root.paddingBlock'
+    ? ['root.paddingBlockStart','root.paddingBlockEnd'] : [field])
+}
 export function resolveProduct(data: ProductRules, env: Environment, trace = false) {
-  if (data.version !== 1) throw Error('Unsupported ProductDS rules version');
+  if (data.version !== 1 && data.version !== 2) throw Error('Unsupported ProductDS rules version');
   if (!data.minimum)
     throw Error('Missing platform minimum');
+  if((data.version===2 || data.platformContext) && (env.profile && env.profile!==data.profile || env.platform && env.platform!==data.platform))
+    throw Error('Changing the ProductDS platform requires a separate build')
   const profile = env.profile ?? data.profile, platform = env.platform ?? data.platform;
   const density = env.density ?? data.density, appearance = env.appearance ?? data.appearance;
   if (!Object.hasOwn(data.profiles,profile) || !Object.hasOwn(data.minimum,platform))
@@ -184,7 +194,7 @@ export function resolveProduct(data: ProductRules, env: Environment, trace = fal
   for (const key of ['touch','pointer','hover','keyboard'] as const)
     if (env[key] !== undefined && typeof env[key] !== 'boolean') throw Error('Select.overlay invalid input ' + key);
   const unsupported = (['safeArea', 'keyboardHeight', 'reducedMotion'] as const).filter(key => env[key] !== undefined);
-  const context = { ...env, unsupported, profileVersion: source.version, preset: data.preset, profile, profileSource: env.profile ? 'runtime' : data.profileSource, platform, density,
+  const context = { ...env, unsupported, profileVersion: source.version, preset: data.preset, profile, profileSource: data.version===1 && env.profile ? 'runtime' : data.profileSource, platform, density,
     appearance, textScale: scale, target: data.target, adapter: data.adapter };
   const dependencies: Record<string, Dimension> = {};
   function read(id: string, path: string[] = []): number {
@@ -211,7 +221,7 @@ export function resolveProduct(data: ProductRules, env: Environment, trace = fal
     }
     const matches = recipe.conditions.filter(c => Object.entries(c.when).every(([key,value]) => selected[key] === value));
     const properties: Record<string, { token: string; raw: number; value: number; unit: 'px'; chain?: string[]; source?: string; overridden?: string[] }> = {};
-    for (const key of required[name]) {
+    for (const key of requiredProperties(name,data.version)) {
       const edits = matches.filter(c => c.bindings[key]);
       const token = edits.at(-1)?.bindings[key] ?? recipe.bindings[key];
       if (!token) throw Error('Missing binding ' + name + '.md.' + key);
@@ -238,7 +248,9 @@ export function resolveProduct(data: ProductRules, env: Environment, trace = fal
   const ratio = env.pixelRatio ?? 1;
   if (!(ratio > 0 && Number.isFinite(ratio))) throw Error('Invalid pixel ratio');
   if (border.raw > 0) border.value = Math.max(1, Math.floor(border.raw * ratio)) / ratio;
-  const content = i['input.lineHeight'].value + 2 * (i['root.paddingBlock'].value + border.value);
+  const padding = data.version === 1 ? 2 * i['root.paddingBlock'].value
+    : i['root.paddingBlockStart'].value + i['root.paddingBlockEnd'].value;
+  const content = i['input.lineHeight'].value + padding + 2 * border.value;
   const inputHeight = Math.max(content, i['root.minHeight'].value, i['root.height'].value);
   const presentation = overlay?.view ?? 'Popover';
   const components = {

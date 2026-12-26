@@ -16,18 +16,4 @@ defineProps<{ label?: string; icon?: IconName }>()
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-notification-content {
-  display: grid;
-  justify-items: center;
-  gap: var(--#{$prefix}-sizing-spacing-6);
-  padding-block: var(--#{$prefix}-sizing-spacing-7);
-  text-align: center;
-}
-.#{$prefix}-notification-content__icon {
-  inline-size: var(--#{$prefix}-sizing-archetype-icon-lg-size);
-  block-size: var(--#{$prefix}-sizing-archetype-icon-lg-size);
-}
-</style>
+<style src="../../../styles/recipes/notificationSheetContent.scss" lang="scss" scoped />

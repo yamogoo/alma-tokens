@@ -1,0 +1,68 @@
+@use "sass:list";
+@use "../../../../tokens/scss/prefix" as *;
+
+// Standalone Button uses the Vue profile's fixed palettes. The editor supplies
+// the same two variables from the project's own palette and appearance.
+@mixin tones($family, $base) {
+  $steps: 0 25 50 100 150 200 250 300 350 400 450 500 550 600 650 700 750 800 850 900 925 950 975 1000;
+  @if $family == ink { $steps: 50 100 200 400 500 800 900 950; }
+  $index: list.index($steps, $base);
+  & + .#{$prefix}-split-button__separator {
+    --#{$prefix}-split-button-darker: var(--#{$prefix}-color-#{$family}-#{list.nth($steps, min(list.length($steps), $index + 1))});
+    --#{$prefix}-split-button-lighter: var(--#{$prefix}-color-#{$family}-#{list.nth($steps, max(1, $index - 1))});
+  }
+}
+
+@layer alma-standalone {
+  .#{$prefix}-split-button__main {
+    &[data-intent='accent'], &[data-intent='action'] { @include tones(role-neutral, 1000); }
+    &[data-intent='neutral'] { @include tones(role-neutral, 0); }
+    &:is([data-intent='accent'], [data-intent='action'], [data-intent='neutral']):not([data-treatment='solid']) {
+      @include tones(ink, 100);
+    }
+    @each $intent, $family in (danger: palette-red, success: palette-green, warning: palette-yellow, info: role-accent) {
+      &[data-intent='#{$intent}'] {
+        @include tones($family, 500);
+        &[data-treatment='subtle'][data-prominence='low'] {
+          @if $intent == warning { @include tones($family, 50); }
+          @else { @include tones($family, 100); }
+        }
+      }
+    }
+    &[data-intent='debug'] {
+      @include tones(palette-gray, 400);
+      &[data-treatment='subtle'] { @include tones(palette-gray, 500); }
+    }
+    &[data-intent='neutralInverse'] {
+      @include tones(palette-gray, 950);
+      &[data-prominence='medium'] { @include tones(palette-gray, 925); }
+      &[data-prominence='low'] { @include tones(palette-gray, 100); }
+    }
+  }
+  @scope ([data-theme='dark']) to ([data-theme]) {
+    .#{$prefix}-split-button__main {
+      &[data-intent='accent'], &[data-intent='action'] { @include tones(ink, 200); }
+      &:is([data-intent='accent'], [data-intent='action'], [data-intent='neutral']):not([data-treatment='solid']) {
+        @include tones(ink, 800);
+      }
+      @each $intent, $family in (danger: palette-red, success: palette-green, warning: palette-yellow, info: role-accent) {
+        &[data-intent='#{$intent}'] {
+          @if $intent == danger or $intent == success {
+            &[data-treatment='solid'] { @include tones($family, 400); }
+          }
+          &[data-treatment='subtle'][data-prominence='low'] { @include tones($family, 950); }
+        }
+      }
+      &[data-intent='neutralInverse'] {
+        @include tones(palette-gray, 50);
+        &[data-prominence='medium'] { @include tones(palette-gray, 100); }
+        &[data-prominence='low'] { @include tones(palette-gray, 925); }
+      }
+    }
+  }
+}
+
+.#{$prefix}-split-button__separator {
+  &[data-tone='darker'] { background-color: var(--#{$prefix}-split-button-darker); }
+  &[data-tone='lighter'] { background-color: var(--#{$prefix}-split-button-lighter); }
+}

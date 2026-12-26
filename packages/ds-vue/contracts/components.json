@@ -2901,7 +2901,9 @@
       "models": [],
       "slots": [],
       "dependencies": {
-        "components": [],
+        "components": [
+          "Swatch"
+        ],
         "modules": [],
         "packages": []
       },
@@ -5624,6 +5626,7 @@
           "src/components/layout/layout/layoutSpacing"
         ],
         "packages": [
+          "@alma-tokens/tokens/layout",
           "@alma-tokens/tokens/prefix",
           "@ark-ui/vue/factory",
           "vue"
@@ -8562,7 +8565,9 @@
       "models": [],
       "slots": [],
       "dependencies": {
-        "components": [],
+        "components": [
+          "RangeBar"
+        ],
         "modules": [],
         "packages": []
       },
@@ -12459,130 +12464,6 @@
       },
       "tokens": [
         "--alma-sizing-spacing-2"
-      ]
-    },
-    "beamIntents": {
-      "source": "src/components/motion/beam/Beam.vue",
-      "props": {
-        "intent": {
-          "type": "unknown",
-          "required": false
-        },
-        "size": {
-          "type": "String",
-          "required": false,
-          "defaultExpression": "'md'"
-        },
-        "duration": {
-          "type": "Number",
-          "required": false
-        },
-        "paused": {
-          "type": "Boolean",
-          "required": false
-        },
-        "disabled": {
-          "type": "Boolean",
-          "required": false
-        }
-      },
-      "events": [],
-      "models": [],
-      "slots": [],
-      "dependencies": {
-        "components": [],
-        "modules": [
-          "src/composables/motion"
-        ],
-        "packages": [
-          "@alma-tokens/tokens/prefix",
-          "@ark-ui/vue/factory",
-          "vue"
-        ]
-      },
-      "tokens": [
-        "--alma-color-mask-fill",
-        "--alma-color-role-danger-500",
-        "--alma-color-role-warning-500",
-        "--alma-color-surface-accent-solid-high-default-border",
-        "--alma-color-surface-action-solid-high-default-border",
-        "--alma-color-surface-danger-solid-high-default-border",
-        "--alma-color-surface-info-solid-high-default-border",
-        "--alma-color-surface-neutral-solid-high-default-border",
-        "--alma-color-surface-neutralinverse-solid-high-default-border",
-        "--alma-color-surface-success-solid-high-default-border",
-        "--alma-color-surface-warning-solid-high-default-border",
-        "--alma-motion-pattern-decoration-loop-duration",
-        "--alma-motion-pattern-decoration-loop-easing",
-        "--alma-opacity-alpha-48",
-        "--alma-sizing-size-9",
-        "--alma-sizing-spacing-6",
-        "--alma-sizing-spacing-9",
-        "--alma-sizing-strokewidth-2",
-        "--alma-sizing-strokewidth-4",
-        "--alma-zindex-raised"
-      ]
-    },
-    "type BeamIntent": {
-      "source": "src/components/motion/beam/Beam.vue",
-      "props": {
-        "intent": {
-          "type": "unknown",
-          "required": false
-        },
-        "size": {
-          "type": "String",
-          "required": false,
-          "defaultExpression": "'md'"
-        },
-        "duration": {
-          "type": "Number",
-          "required": false
-        },
-        "paused": {
-          "type": "Boolean",
-          "required": false
-        },
-        "disabled": {
-          "type": "Boolean",
-          "required": false
-        }
-      },
-      "events": [],
-      "models": [],
-      "slots": [],
-      "dependencies": {
-        "components": [],
-        "modules": [
-          "src/composables/motion"
-        ],
-        "packages": [
-          "@alma-tokens/tokens/prefix",
-          "@ark-ui/vue/factory",
-          "vue"
-        ]
-      },
-      "tokens": [
-        "--alma-color-mask-fill",
-        "--alma-color-role-danger-500",
-        "--alma-color-role-warning-500",
-        "--alma-color-surface-accent-solid-high-default-border",
-        "--alma-color-surface-action-solid-high-default-border",
-        "--alma-color-surface-danger-solid-high-default-border",
-        "--alma-color-surface-info-solid-high-default-border",
-        "--alma-color-surface-neutral-solid-high-default-border",
-        "--alma-color-surface-neutralinverse-solid-high-default-border",
-        "--alma-color-surface-success-solid-high-default-border",
-        "--alma-color-surface-warning-solid-high-default-border",
-        "--alma-motion-pattern-decoration-loop-duration",
-        "--alma-motion-pattern-decoration-loop-easing",
-        "--alma-opacity-alpha-48",
-        "--alma-sizing-size-9",
-        "--alma-sizing-spacing-6",
-        "--alma-sizing-spacing-9",
-        "--alma-sizing-strokewidth-2",
-        "--alma-sizing-strokewidth-4",
-        "--alma-zindex-raised"
       ]
     }
   }

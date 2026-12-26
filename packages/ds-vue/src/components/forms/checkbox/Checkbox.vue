@@ -61,4 +61,4 @@ defineExpose({ input, focus: () => input.value?.focus(), blur: () => input.value
   </ark.span>
 </template>
 
-<style src="./checkbox.scss" lang="scss" />
+<style src="../../../styles/recipes/checkbox.scss" lang="scss" />

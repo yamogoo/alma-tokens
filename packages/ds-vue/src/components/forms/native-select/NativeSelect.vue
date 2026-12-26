@@ -19,16 +19,4 @@ withDefaults(defineProps<{ treatment?: InputTreatment; size?: 'md' | 'lg'; radiu
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-native-select { position: relative; }
-.#{$prefix}-native-select select { appearance: none; padding-inline-end: var(--field-height); }
-.#{$prefix}-native-select__indicator {
-  position: absolute;
-  pointer-events: none;
-  inset-inline-end: var(--#{$prefix}-sizing-spacing-5);
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-}
-</style>
+<style src="../../../styles/recipes/nativeSelect.scss" lang="scss" scoped />

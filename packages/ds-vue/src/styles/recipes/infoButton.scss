@@ -1,0 +1,5 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.info-button[data-icon-button-size='sm'] {
+  --#{$prefix}-button-icon-size: var(--#{$prefix}-sizing-size-3);
+}

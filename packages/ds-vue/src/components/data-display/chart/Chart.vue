@@ -62,14 +62,4 @@ const area = computed(() => {
   </ark.figure>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-chart { font-size: var(--#{$prefix}-typography-caption-md-fontsize); line-height: var(--#{$prefix}-typography-caption-md-lineheight); display: grid; gap: var(--#{$prefix}-sizing-spacing-5); margin: 0; }
-.#{$prefix}-chart svg { display: block; inline-size: 100%; color: var(--#{$prefix}-color-text-accent-fg); }
-.#{$prefix}-chart__axis { stroke: var(--#{$prefix}-color-separator-strong-border); }
-.#{$prefix}-chart__line { stroke: currentColor; stroke-width: var(--#{$prefix}-sizing-chart-stroke); fill: none; }
-.#{$prefix}-chart__area { fill: var(--#{$prefix}-color-message-info-bg); }
-.#{$prefix}-chart__data { display: grid; grid-template-columns: auto 1fr; gap: var(--#{$prefix}-sizing-spacing-3) var(--#{$prefix}-sizing-spacing-5); }
-.#{$prefix}-chart__data dd { margin: 0; }
-</style>
+<style src="../../../styles/recipes/chart.scss" lang="scss" scoped />

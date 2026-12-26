@@ -30,20 +30,4 @@ const { components } = useAlmaTheme()
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-group {
-  display: flex;
-  min-inline-size: 0;
-
-  &[data-orientation='vertical'] { flex-direction: column; }
-  &[data-orientation='horizontal'] { flex-direction: row; }
-  &[data-width-strategy='fill'] { inline-size: 100%; }
-  &[data-width-strategy='auto'] { inline-size: fit-content; }
-
-  @each $gap in none, sm, md, lg {
-    &[data-gap='#{$gap}'] { gap: var(--#{$prefix}-sizing-archetype-view-#{$gap}-gap); }
-  }
-}
-</style>
+<style src="../../../styles/recipes/group.scss" lang="scss" scoped />

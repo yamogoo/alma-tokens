@@ -10,18 +10,4 @@ withDefaults(defineProps<{ treatment?: 'plain' | 'subtle' | 'separator' }>(), { 
   <ark.div :class="`${dsPrefix}-marker`" :data-treatment="treatment"><Text variant="body-md" color="secondary"><slot /></Text></ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-marker { color: var(--#{$prefix}-color-text-secondary-fg); display: flex; justify-content: center; align-items: center; text-align: center; gap: var(--#{$prefix}-sizing-spacing-6); }
-.#{$prefix}-marker[data-treatment='separator']::before, .#{$prefix}-marker[data-treatment='separator']::after {
-  content: '';
-  flex: 1;
-  border-block-start: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-separator-subtle-border);
-}
-.#{$prefix}-marker[data-treatment='subtle'] > * {
-  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-separator-default-border);
-  border-radius: var(--#{$prefix}-sizing-radius-full);
-  padding: var(--#{$prefix}-sizing-spacing-2) var(--#{$prefix}-sizing-spacing-5);
-}
-</style>
+<style src="../../../styles/recipes/marker.scss" lang="scss" scoped />

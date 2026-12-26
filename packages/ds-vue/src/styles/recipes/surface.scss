@@ -1,0 +1,9 @@
+@use '../../../../tokens/scss/prefix' as *;
+[data-panel-treatment='solid'] {
+  background-color: var(--#{$prefix}-color-panel-bg);
+  border-color: var(--#{$prefix}-color-panel-border);
+}
+[data-panel-treatment='subtle'] {
+  background-color: var(--#{$prefix}-color-page-bg);
+  border-color: var(--#{$prefix}-color-panel-border);
+}

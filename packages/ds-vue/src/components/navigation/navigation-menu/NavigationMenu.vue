@@ -29,10 +29,4 @@ defineProps<{ label: string; groups: readonly NavigationGroup[] }>()
   </NavigationMenu.Root>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-navigation-menu { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
-.#{$prefix}-navigation-menu__content { display: grid; min-inline-size: max-content; }
-.#{$prefix}-navigation-menu__content[hidden] { display: none; }
-</style>
+<style src="../../../styles/recipes/navigationMenu.scss" lang="scss" scoped />

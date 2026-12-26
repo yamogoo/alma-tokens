@@ -1,0 +1,6 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-message-scroller { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
+.#{$prefix}-message-scroller__viewport { overflow: auto; overscroll-behavior: contain; }
+.#{$prefix}-message-scroller__content { display: grid; gap: var(--#{$prefix}-sizing-spacing-6); padding: var(--#{$prefix}-sizing-spacing-4); }
+.#{$prefix}-message-scroller__jump { position: absolute; inset-block-end: var(--#{$prefix}-sizing-spacing-4); justify-self: center; }

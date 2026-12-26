@@ -54,4 +54,4 @@ const instance = getCurrentInstance()
   </Button>
 </template>
 
-<style src="./iconButton.scss" lang="scss" />
+<style src="../../../styles/recipes/iconButton.scss" lang="scss" />

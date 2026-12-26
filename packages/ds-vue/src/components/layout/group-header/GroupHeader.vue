@@ -16,11 +16,4 @@ withDefaults(defineProps<{ title?: string; align?: 'start' | 'center' | 'end' | 
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-group-header { display: flex; align-items: center; gap: var(--#{$prefix}-sizing-spacing-6); color: var(--#{$prefix}-color-text-secondary-fg); }
-.#{$prefix}-group-header__rule { flex: 1; block-size: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth); background: var(--#{$prefix}-color-separator-strong-border); }
-.#{$prefix}-group-header:is([data-align='start'], [data-align='left']) .#{$prefix}-group-header__rule--start,
-.#{$prefix}-group-header:is([data-align='end'], [data-align='right']) .#{$prefix}-group-header__rule--end { display: none; }
-</style>
+<style src="../../../styles/recipes/groupHeader.scss" lang="scss" scoped />

@@ -1,0 +1,4 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-footer[data-size='md'] { padding-block: var(--#{$prefix}-sizing-spacing-7); }
+.#{$prefix}-footer[data-divider='true'] { border-block-start: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-separator-strong-border); }

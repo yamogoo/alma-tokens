@@ -1,0 +1,27 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-image {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  vertical-align: middle;
+  flex: none;
+  max-inline-size: 100%;
+  overflow: hidden;
+  background: var(--#{$prefix}-color-control-secondary-bg);
+  color: var(--#{$prefix}-color-text-secondary-fg);
+
+  @each $size in sm, md, lg {
+    &[data-size='#{$size}'] {
+      --thumbnail: var(--#{$prefix}-sizing-archetype-thumbnail-#{$size}-size);
+      border-radius: var(--#{$prefix}-sizing-archetype-thumbnail-#{$size}-radius);
+    }
+  }
+  &[data-layout='thumbnail'] { inline-size: var(--thumbnail); aspect-ratio: 1; }
+  &[data-layout='wide'] { inline-size: 100%; aspect-ratio: 16 / 9; }
+  &[data-disabled='true'] { opacity: var(--#{$prefix}-opacity-disabled); }
+  svg { position: absolute; inline-size: min(55%, var(--thumbnail)); }
+  img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  &[data-fit='contain'] img { object-fit: contain; }
+  &[data-status='loading'] img { opacity: 0; }
+}

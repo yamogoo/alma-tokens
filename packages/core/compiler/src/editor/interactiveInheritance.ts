@@ -70,7 +70,7 @@ export function configuredForegroundOverride(config:ThemeBuilderConfig,path:stri
 
 export function appearanceMapping(config:ThemeBuilderConfig,path:string,mode?:ThemeMode):SemanticAlias|undefined {
  // The generator applies mappings in order. An automatic mode passes through to the prior mapping.
- return [...config.themes.default?.bindings??[],...config.themes.componentOverrides??[]].findLast(alias=>canonicalSemanticPath(alias.id)===path&&(!mode||alias[`${mode}Origin`]!=='auto'));
+ return [...config.themes.default?.bindings??[],...config.themes.componentOverrides??[]].reverse().find(alias=>canonicalSemanticPath(alias.id)===path&&(!mode||alias[`${mode}Origin`]!=='auto'));
 }
 
 export function resetAppearanceMapping(config:ThemeBuilderConfig,path:string,mode:ThemeMode):void {

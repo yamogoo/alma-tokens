@@ -16,22 +16,4 @@ withDefaults(defineProps<{ label?: string; size?: 'sm' | 'md' | 'lg' }>(), { siz
   </ark.span>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-spinner {
-  display: inline-block;
-  inline-size: var(--size);
-  aspect-ratio: 1;
-  flex: none;
-  font-size: var(--#{$prefix}-typography-body-md-fontsize);
-  line-height: var(--#{$prefix}-typography-body-md-lineheight);
-  svg { display: block; width: 100%; height: 100%; stroke-width: var(--#{$prefix}-sizing-strokewidth-4); }
-  animation: #{$prefix}-spin var(--#{$prefix}-motion-pattern-loading-spin-duration) var(--#{$prefix}-motion-pattern-loading-spin-easing) infinite;
-}
-.#{$prefix}-spinner[data-size='sm'] { --size: var(--#{$prefix}-typography-label-sm-lineheight); }
-.#{$prefix}-spinner[data-size='md'] { --size: var(--#{$prefix}-sizing-size-4); }
-.#{$prefix}-spinner[data-size='lg'] { --size: var(--#{$prefix}-typography-label-lg-lineheight); }
-@keyframes #{$prefix}-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { .#{$prefix}-spinner { animation: none; } }
-</style>
+<style src="../../../styles/recipes/spinner.scss" lang="scss" scoped />

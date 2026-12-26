@@ -20,16 +20,4 @@ defineEmits<{ select: [item: PaletteItem] }>()
   </ark.section>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-palette-strip-item {
-  display: grid;
-  gap: var(--#{$prefix}-sizing-spacing-4);
-  min-inline-size: 0;
-  padding: var(--#{$prefix}-sizing-archetype-card-sm-padding);
-  border-radius: var(--#{$prefix}-sizing-archetype-card-sm-radius);
-}
-.#{$prefix}-palette-strip-item[data-selected='true'] { background: var(--#{$prefix}-color-panel-bg); }
-header { display: flex; justify-content: space-between; align-items: center; }
-</style>
+<style src="../../../styles/recipes/paletteStripItem.scss" lang="scss" scoped />

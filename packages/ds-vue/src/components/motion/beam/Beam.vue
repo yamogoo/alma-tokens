@@ -59,4 +59,4 @@ const style = computed<CSSProperties>(() => {
   </ark.span>
 </template>
 
-<style src="./beam.scss" lang="scss" />
+<style src="../../../styles/recipes/beam.scss" lang="scss" />

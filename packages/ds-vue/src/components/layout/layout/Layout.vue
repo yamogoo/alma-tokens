@@ -39,8 +39,4 @@ const style = computed<CSSProperties>(() => ({
 
 <template><component :is="ark[as as keyof typeof ark]" :class="`${dsPrefix}-layout`" :style="style"><slot /></component></template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-layout { min-inline-size: 0; min-block-size: 0; }
-</style>
+<style src="../../../styles/recipes/layout.scss" lang="scss" scoped />

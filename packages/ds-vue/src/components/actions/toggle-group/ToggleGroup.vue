@@ -17,9 +17,4 @@ const value = defineModel<string[]>({ default: () => [] })
   </ToggleGroup.Root>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-toggle-group { display: inline-flex; gap: var(--#{$prefix}-sizing-spacing-6); border-radius: var(--#{$prefix}-sizing-radius-control); }
-.#{$prefix}-toggle-group[data-orientation='vertical'] { flex-direction: column; }
-</style>
+<style src="../../../styles/recipes/toggleGroup.scss" lang="scss" scoped />

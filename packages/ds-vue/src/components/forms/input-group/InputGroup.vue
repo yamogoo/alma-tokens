@@ -27,22 +27,4 @@ defineExpose(inputHandle(field))
   </div>
 </template>
 
-<style lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-input-group {
-  display: flex;
-  > .#{$prefix}-input {
-    &:not(:first-child) {
-      border-start-start-radius: 0;
-      border-end-start-radius: 0;
-      border-inline-start-width: 0;
-    }
-    &:not(:last-child) {
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-    }
-    &:focus-within { z-index: var(--#{$prefix}-zindex-raised); }
-  }
-}
-</style>
+<style src="../../../styles/recipes/inputGroup.scss" lang="scss" />

@@ -197,4 +197,4 @@ defineExpose({
     <span v-if="$slots['trailing-slot']" :class="`${dsPrefix}-input__trailing-slot`"><slot name="trailing-slot" /></span>
   </component>
 </template>
-<style src="./input.scss" lang="scss" />
+<style src="../../../styles/recipes/input.scss" lang="scss" />

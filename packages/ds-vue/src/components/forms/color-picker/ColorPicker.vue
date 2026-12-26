@@ -199,4 +199,4 @@ defineExpose({ open: () => { if (!props.disabled) open.value = true }, close: ()
     </Teleport>
   </Popover.Root>
 </template>
-<style src="./colorPicker.scss" lang="scss" />
+<style src="../../../styles/recipes/colorPicker.scss" lang="scss" />

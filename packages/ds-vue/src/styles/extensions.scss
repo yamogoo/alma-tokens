@@ -1,3 +1,4 @@
+@use "./recipes/sidebar";
 @use "../../../tokens/scss/prefix" as *;
 @use "./controlRadius" as radius;
 @use "./backgroundEffects" as effects;
@@ -19,10 +20,7 @@
 .#{$prefix}-section-header p {font-size:var(--#{$prefix}-typography-caption-md-fontsize);color:var(--#{$prefix}-color-text-secondary-fg)}
 .#{$prefix}-accordion-section__header {display:flex;align-items:center;gap:var(--#{$prefix}-sizing-spacing-7)}
 .#{$prefix}-accordion-section__header>h3 {flex:1;min-width:0}
-.#{$prefix}-sidebar {@include effects.backdrop(sidebar);display:flex;flex-direction:column;gap:var(--#{$prefix}-sizing-spacing-7);padding:var(--#{$prefix}-sizing-spacing-6);min-width:0;min-height:0;--#{$prefix}-material-color: var(--#{$prefix}-color-sidebar-default-bg); background-color:var(--#{$prefix}-color-sidebar-default-bg)}
-.#{$prefix}-sidebar[data-divider='true'] {border-right:var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-separator-default-border)}
-.#{$prefix}-sidebar__main {flex:1;min-height:0;overflow:auto}
-.#{$prefix}-sidebar__bottom {flex:none}
+@include sidebar.styles;
 .#{$prefix}-main-menu {display:grid;align-content:start;gap:var(--#{$prefix}-sizing-spacing-4);min-width:0}
 .#{$prefix}-main-menu__item {width:100%;justify-content:flex-start;min-width:0}
 .#{$prefix}-main-menu__item .#{$prefix}-button__label {white-space:normal;overflow-wrap:anywhere;text-align:start}

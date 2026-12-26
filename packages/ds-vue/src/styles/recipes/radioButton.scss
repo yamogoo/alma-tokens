@@ -1,0 +1,48 @@
+@use '../../../../tokens/scss/prefix' as *;
+@use '../controlRadius' as radius;
+
+.#{$prefix}-radio-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--#{$prefix}-sizing-spacing-4);
+  cursor: pointer;
+}
+
+.#{$prefix}-radio-button[data-disabled] {
+  cursor: not-allowed;
+}
+
+.#{$prefix}-radio-button__control {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--#{$prefix}-sizing-size-4);
+  aspect-ratio: 1;
+  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-control-input-border);
+  background: var(--#{$prefix}-color-control-input-bg);
+  @include radius.control(var(--#{$prefix}-sizing-radius-full), var(--#{$prefix}-sizing-size-4));
+  &[data-radius-strategy="full"] { --#{$prefix}-control-radius-base: var(--#{$prefix}-sizing-radius-full); }
+}
+
+.#{$prefix}-radio-button__control[data-state='checked'] {
+  border-color: var(--#{$prefix}-color-control-primary-bg);
+  color: var(--#{$prefix}-color-control-primary-fg);
+  background: var(--#{$prefix}-color-control-primary-bg);
+}
+
+.#{$prefix}-radio-button__control[data-state='checked']::after {
+  content: '';
+  inline-size: var(--#{$prefix}-sizing-spacing-6);
+  aspect-ratio: 1;
+  background: currentColor;
+  border-radius: inherit;
+}
+
+.#{$prefix}-radio-button__control[data-disabled] {
+  color: var(--#{$prefix}-color-text-disabled-fg);
+}
+
+.#{$prefix}-radio-button:has(:focus-visible) .#{$prefix}-radio-button__control {
+  outline: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-focus-border);
+  outline-offset: var(--#{$prefix}-sizing-spacing-2);
+}

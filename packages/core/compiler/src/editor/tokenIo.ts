@@ -12,6 +12,7 @@ import {parseTokenJson} from "./importSafety";
 import {exportRegistryCss} from "./dtcg/css";
 import {exportRegistryTypeScript} from "./dtcg/typescript";
 import {dsPrefix} from '@alma-tokens/tokens/prefix';
+import {validateRecipeRules} from './recipeValidation'
 import {componentRecipeRecords,COMPONENT_RECIPE_EXPORT_VERSION,type ComponentRecipeDocument} from "./componentRecipes";
 import {canonicalExportConfig} from "./layoutMigration";
 import {hasRetiredNamespace} from "../layoutMigration";
@@ -54,9 +55,14 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
  const materializer=createColorMaterializer(theme.map(token=>({...token,id:appearancePath(token)})),resolved,foundations,config.opacity);
  for(const token of theme)for(const mode of ["light","dark"]as const)materializer.resolve(appearancePath(token),mode);
  assertFiniteData(config,"config");assertFiniteData(foundations,"foundations");
- const contrast=checkPaintContrast(evaluateContrast({theme,colors:resolved,foundations,opacity:config.opacity},config.themes.contrast,level),appearance),typography=generateTypography(axis.typography),themeGeometry=compositionGeometry(config);
+ const typography=generateTypography(axis.typography),themeGeometry=compositionGeometry(config);
  for (const owner of BACKGROUND_EFFECT_OWNERS) backgroundBlur(config,axis.context.appearance,owner,foundations);
  const backgroundEffects=backgroundEffectTokens(appearance);
+ const componentRecipes=includeRecipes||config.components.recipeOverrides?.appearances[appearance.id]?
+    componentRecipeRecords(config,components,theme,themeGeometry,typography,foundations,backgroundEffects):[];
+ const contrastConfig=config.components.recipeOverrides?.appearances[appearance.id]?
+    validateRecipeRules(config,appearance.id,componentRecipes,new Set([...theme.map(appearancePath),...components.map(t=>t.id),...themeGeometry.map(t=>t.id),...foundations.map(t=>t.name),...backgroundEffects.map(t=>t.id)])):config.themes.contrast;
+ const contrast=checkPaintContrast(evaluateContrast({theme,colors:resolved,foundations,opacity:config.opacity},contrastConfig,level),appearance);
  const contextChecks=contrast.filter(result=>result.mode===appearance.colorMode);
  const appearanceContext={id:axis.context.appearance,label:appearance.label,colorMode:appearance.colorMode,contrastLevel:level,checks:checkCounts(contextChecks)};
  const themeRow=(token:typeof theme[number])=>({
@@ -74,7 +80,7 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
   const geometry=Object.fromEntries(Object.entries(mapping.geometry).map(([key,path])=>[key,archetypePath(path)]));
   return {...recipe,id:'Compose'+owner[0].toUpperCase()+owner.slice(1),owner,mapping:{...mapping,surface,geometry}};
  });
- const document={appearanceContext,backgroundEffects,effects:effectCollection(config,colorRoles),contrast,contrastRegistry:contrastRegistry(theme,config.themes.contrast),semanticCoreVersion:config.themes.revision?.version??SEMANTIC_CORE_VERSION,foregroundPairingVersion:FOREGROUND_PAIRING_VERSION,componentAppearanceContractVersions:COMPONENT_APPEARANCE_CONTRACT_VERSIONS,componentGeometryContractVersions:COMPONENT_GEOMETRY_CONTRACT_VERSIONS,config,materialization:tokenMaterializationReport(theme,config),foundations:foundations.map(token=>token.kind==="opacity"?{...token,$type:"number"as const}:token),colors,colorRoles,opacity:config.opacity.map(token=>({...token,$type:"number"as const})),typography,theme:theme.map(themeRow),components,themeGeometry,componentRecipes:!includeRecipes?[]:componentRecipeRecords(config,components,theme,themeGeometry,typography,foundations,backgroundEffects),recipes,issues:[...validateCompositions(config,components,theme),...validateArchitecture(config,theme,components,foundations,alpha,resolved),...contrastIssues(contrast),...(config.migrationIssues??[])]};
+ const document={appearanceContext,backgroundEffects,effects:effectCollection(config,colorRoles),contrast,contrastRegistry:contrastRegistry(theme,contrastConfig),semanticCoreVersion:config.themes.revision?.version??SEMANTIC_CORE_VERSION,foregroundPairingVersion:FOREGROUND_PAIRING_VERSION,componentAppearanceContractVersions:COMPONENT_APPEARANCE_CONTRACT_VERSIONS,componentGeometryContractVersions:COMPONENT_GEOMETRY_CONTRACT_VERSIONS,config,materialization:tokenMaterializationReport(theme,config),foundations:foundations.map(token=>token.kind==="opacity"?{...token,$type:"number"as const}:token),colors,colorRoles,opacity:config.opacity.map(token=>({...token,$type:"number"as const})),typography,theme:theme.map(themeRow),components,themeGeometry,componentRecipes:includeRecipes?componentRecipes:[],recipes,issues:[...validateCompositions(config,components,theme),...validateArchitecture(config,theme,components,foundations,alpha,resolved),...contrastIssues(contrast),...(config.migrationIssues??[])]};
  // Validate semantic paths independently of the opaque asset payload and its binding keys.
  const editable=canonicalExportConfig(config);
  const semantic={...editable,documentVariables:undefined,assets:undefined,themes:{...editable.themes,gradients:undefined,surfaceMaterials:undefined}};

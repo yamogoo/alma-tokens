@@ -1,0 +1,19 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-calendar { inline-size: max-content; background: var(--#{$prefix}-color-canvas-bg); border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-panel-border); padding: var(--#{$prefix}-sizing-spacing-6); border-radius: var(--#{$prefix}-sizing-radius-control); }
+.#{$prefix}-calendar__heading { display: flex; align-items: center; justify-content: space-between; }
+.#{$prefix}-calendar th { color: var(--#{$prefix}-color-text-secondary-fg); font-size: var(--#{$prefix}-typography-caption-md-fontsize); font-weight: var(--#{$prefix}-typography-caption-md-fontweight); }
+.#{$prefix}-calendar__day {
+  display: grid;
+  place-items: center;
+  inline-size: var(--#{$prefix}-sizing-archetype-control-sm-height);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--#{$prefix}-sizing-radius-2);
+  cursor: pointer;
+}
+.#{$prefix}-calendar__day[data-outside-range], .#{$prefix}-calendar__day[data-disabled] { color: var(--#{$prefix}-color-text-disabled-fg); }
+.#{$prefix}-calendar__day[data-disabled] { cursor: not-allowed; }
+.#{$prefix}-calendar__day[data-today] { box-shadow: inset 0 0 0 var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) var(--#{$prefix}-color-separator-strong-border); }
+.#{$prefix}-calendar__day:is(:hover, [data-in-range]):not([data-disabled]) { background: var(--#{$prefix}-color-control-secondary-bg); }
+.#{$prefix}-calendar__day[data-selected] { background: var(--#{$prefix}-color-control-primary-bg); color: var(--#{$prefix}-color-control-primary-fg); }

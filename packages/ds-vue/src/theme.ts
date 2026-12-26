@@ -1,3 +1,4 @@
+import {compilePlatform,type PlatformContext} from '@alma-tokens/compiler'
 import { inputBindings } from './inputBindings'
 import { frostDeclarations, fontDeclarations, themeDeclarations, variable, type ThemeSettings, type ThemeExtensions, type ThemeFont } from './themeSettings.ts'
 import { materialFields, materialOwners, validateMaterials, type MaterialConfig, type MaterialOwner } from '@alma-tokens/tokens/materials'
@@ -19,6 +20,7 @@ type Defaults<C extends keyof Visual> = C extends 'Button' | 'IconButton'
   : Partial<Visual[C]>
 type Components = { readonly [C in keyof Visual]?: { readonly defaults?: Defaults<C> } }
 export interface AlmaThemeOverrides extends PaintLibrary, ThemeSettings {
+  readonly platform?:PlatformContext
   readonly controlSurface?: {
     readonly intents: readonly string[]
     readonly inputIntents?: readonly string[]
@@ -42,6 +44,7 @@ export interface AlmaDefineTheme extends Omit<AlmaThemeOverrides, 'extends'> {
 const frost = Symbol('AlmaFrost')
 const resolved = Symbol('Alma theme')
 export interface AlmaTheme {
+  readonly platform?:ReturnType<typeof compilePlatform>
   readonly name: string
   readonly gradients: NonNullable<PaintLibrary['gradients']>
   readonly assets: NonNullable<PaintLibrary['assets']>
@@ -115,7 +118,7 @@ function mergeFont(base: ThemeFont | undefined, patch: ThemeFont | undefined, pa
 }
 
 function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOverrides, useFrost = parent?.[frost] ?? false): AlmaTheme {
-  check(patch, ['controlSurface', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends', 'materials', 'materialRecipes', 'icons', 'defaults', 'components', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds'], name)
+  check(patch, ['platform', 'controlSurface', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends', 'materials', 'materialRecipes', 'icons', 'defaults', 'components', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds'], name)
   check(patch.defaults, ['control'], name + '.defaults')
   check(patch.components, Object.keys(axes), name + '.components')
   check(patch.modes, ['light', 'dark'], name + '.modes')
@@ -125,6 +128,8 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     throw Error(name + '.icons.library: expected a library name')
   }
   const base = parent?.overrides
+  const authored=patch.platform===undefined?base?.platform:freezeCopy(patch.platform)
+  const platform=patch.platform===undefined?parent?.platform:compilePlatform(authored!,dsPrefix)
   check(patch.controlSurface, ['intents', 'inputIntents', 'buttonIntents', 'prominence'], name + '.controlSurface')
   const controlSurface = patch.controlSurface ? freezeCopy({ ...base?.controlSurface, ...patch.controlSurface }) : base?.controlSurface
   if (controlSurface) {
@@ -242,7 +247,7 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     if (intent !== 'inherit' && !available.includes(intent === 'neutralInverse' ? 'neutral-inverse' : intent))
       throw Error(owner + ' default requires ControlSurface.' + intent)
   }
-  const overrides = Object.freeze({ ...(controlSurface && { controlSurface }), colors, roles, light, dark, colorProfile, font, extends: extensions, materials, materialRecipes, icons, defaults: Object.freeze({ control }), components, tokens, modes, gradients, assets, backgrounds })
+  const overrides = Object.freeze({ ...(authored && {platform:authored}), ...(controlSurface && { controlSurface }), colors, roles, light, dark, colorProfile, font, extends: extensions, materials, materialRecipes, icons, defaults: Object.freeze({ control }), components, tokens, modes, gradients, assets, backgrounds })
   validateMaterials({ materials, materialRecipes,
     components: Object.fromEntries(materialOwners.map(owner => [owner, { defaults: { material: components[owner]?.defaults?.material } }])),
     modes: {
@@ -267,11 +272,16 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     dark: scope('dark'),
   })
   return Object.freeze({
-    name, gradients, assets, icons: Object.freeze({ library: icons?.library ?? 'alma' }), components: effective, overrides, [frost]: useFrost, [resolved]: scopes,
+    name, ...(platform && {platform}), gradients, assets, icons: Object.freeze({ library: icons?.library ?? 'alma' }), components: effective, overrides, [frost]: useFrost, [resolved]: scopes,
     value(path: TokenPath, mode: Appearance = 'light', density: Density = 'default') {
       if (!isTokenPath(path)) {
         const key = variable(path)
         if (Object.hasOwn(scopes[mode], key)) return scopes[mode][key]
+      }
+      if(platform){
+        const key=variable(path)
+        const value=scopes[mode][key]??platform.scopes[density]?.[key]
+        if(value!==undefined)return value
       }
       return tokenValue(scopes[mode], path, mode, density)
     },

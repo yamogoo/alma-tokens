@@ -10,14 +10,4 @@ const surface = useMaterial('Surface', props)
 <template><component :is="ark[as as keyof typeof ark]" :class="`${dsPrefix}-card ${dsPrefix}-surface`" :data-disabled="disabled" :data-panel-treatment="treatment"><MaterialLayer v-if="surface" :surface="surface" />
     <slot/></component></template>
 
-<style lang="scss" scoped>
-@use '../../../../../tokens/scss/prefix' as *;
-[data-panel-treatment='solid'] {
-  background-color: var(--#{$prefix}-color-panel-bg);
-  border-color: var(--#{$prefix}-color-panel-border);
-}
-[data-panel-treatment='subtle'] {
-  background-color: var(--#{$prefix}-color-page-bg);
-  border-color: var(--#{$prefix}-color-panel-border);
-}
-</style>
+<style src="../../../styles/recipes/surface.scss" lang="scss" scoped />

@@ -1,0 +1,12 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-value-field { display: flex; align-items: center; min-inline-size: 0; }
+.#{$prefix}-value-field[data-size='md'] {
+  min-block-size: var(--#{$prefix}-sizing-archetype-control-md-height);
+  gap: var(--#{$prefix}-sizing-archetype-control-md-gap);
+}
+.#{$prefix}-value-field[data-inset='true'] { padding-inline: var(--#{$prefix}-sizing-archetype-control-md-paddinginline); }
+.#{$prefix}-value-field[data-prominence='low'],
+.#{$prefix}-value-field__label { color: var(--#{$prefix}-color-text-secondary-fg); }
+.#{$prefix}-value-field__content { display: grid; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.#{$prefix}-value-field__leading { display: inline-flex; }

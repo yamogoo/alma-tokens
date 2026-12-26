@@ -14,17 +14,4 @@ const style=computed<CSSProperties>(()=>Object.fromEntries(['font-family','font-
 </script>
 <template><component :is="ark[as as keyof typeof ark]" :class="`${dsPrefix}-text`" :data-disabled="disabled" :data-color="color" :style="style"><slot/></component></template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-:is(h1,h2,h3,h4,h5,h6,p).#{$prefix}-text { margin-block: 0; }
-.#{$prefix}-text[data-disabled='false'][data-color='primary'] { color: var(--#{$prefix}-color-text-primary-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='secondary'] { color: var(--#{$prefix}-color-text-secondary-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='tertiary'] { color: var(--#{$prefix}-color-text-tertiary-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='accent'] { color: var(--#{$prefix}-color-text-accent-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='error'] { color: var(--#{$prefix}-color-text-error-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='success'] { color: var(--#{$prefix}-color-text-success-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='warning'] { color: var(--#{$prefix}-color-surface-warning-transparent-low-default-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='info'] { color: var(--#{$prefix}-color-surface-info-transparent-low-default-fg); }
-.#{$prefix}-text[data-disabled='false'][data-color='inverse'] { color: var(--#{$prefix}-color-text-inverse-fg); }
-</style>
+<style src="../../../styles/recipes/text.scss" lang="scss" scoped />

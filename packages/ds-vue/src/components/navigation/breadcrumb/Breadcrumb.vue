@@ -21,10 +21,4 @@ withDefaults(defineProps<{ items: readonly BreadcrumbItem[]; label?: string }>()
   </ark.nav>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-breadcrumb, .#{$prefix}-breadcrumb li { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--#{$prefix}-sizing-spacing-5); }
-.#{$prefix}-breadcrumb { color: var(--#{$prefix}-color-text-secondary-fg); margin: 0; padding: 0; list-style: none; }
-.#{$prefix}-breadcrumb__separator { color: var(--#{$prefix}-color-text-secondary-fg); }
-</style>
+<style src="../../../styles/recipes/breadcrumb.scss" lang="scss" scoped />

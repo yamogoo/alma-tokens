@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { parse, compileScript, compileTemplate } from 'vue/compiler-sfc'
 import ts from 'typescript'
 import { axes, builtins } from '../src/contracts/visual.ts'
+import {profileRecipes,selectStyles} from './recipeProfile.mjs'
 import { componentStyles } from './componentStyles.mjs'
 import { composition, examples, catalog } from './composition.mjs'
 
@@ -31,13 +32,22 @@ if (process.argv.includes('--check')) {
 const index = read('src/index.ts')
 const files = new Map()
 for (const [, names, path] of index.matchAll(/export \{\s*([^}\n]+?)\s*\} from ['"]\.\/(components\/[^'"]+)['"]/g)) {
-  for (const name of names.split(', ')) files.set(name.replace('default as ', ''), 'src/' + path + (path.endsWith('.vue') ? '' : '.ts'))
+  for (const item of names.split(',')) {
+    const name=item.trim().replace(/^default as /,'')
+    if(/^[A-Z]\w*$/.test(name))files.set(name,'src/' + path + (path.endsWith('.vue') ? '' : '.ts'))
+  }
 }
 files.set('MenuItem', 'src/' + index.match(/import MenuItemComponent from '.\/(.+)'/)[1])
-const { usages, gaps, profile } = componentStyles()
+const { usages, gaps, profile, rules } = componentStyles()
+const triggerFile = 'src/styles/recipes/_selectTrigger.scss'
+const trigger = selectStyles(profile)
+if (process.argv.includes('--check')) {
+  if (read(triggerFile)!==trigger) throw Error('Stale Select trigger. Run pnpm components:generate.')
+} else writeFileSync(triggerFile,trigger)
 if (gaps.length) throw Error('Unresolved component styles. Run pnpm test:coverage.')
 const kebab = name => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 const components = {}
+const styleKeys=new Map()
 
 function fields(object) {
   if (object && ts.isCallExpression(object) && /^_merge(Models|Defaults)$/.test(object.expression.getText())) {
@@ -108,7 +118,7 @@ for (const [name, filename] of [...files].sort()) {
     return attr ? (attr[1] ? '{' + attr[2] + '}' : attr[2]) : 'default'
   })) : ['default']
   if (/slots\.default\b/.test(source) && !slots.includes('default')) slots.unshift('default')
-  const imports = [...source.matchAll(/^import\s+(?!type\b)([^'";]+?)\s+from\s+['"]([^'"]+)['"]/gm)]
+  const imports = [...source.replace(/<script[^>]*>/g,'\n').matchAll(/^import\s+(?!type\b)([^'";]+?)\s+from\s+['"]([^'"]+)['"]/gm)]
   const dependencies = []
   const external = []
   const modules = []
@@ -148,6 +158,7 @@ for (const [name, filename] of [...files].sort()) {
   }
   const tokens = unique([...keys.flatMap(key => profile.has(key) ? [key] : [...(usages.get(key) ?? [])]),
     ...(source.replaceAll('${dsPrefix}', 'alma').match(/--alma-[\w-]+/g) ?? []).filter(key => profile.has(key))])
+  styleKeys.set(name,keys)
   components[name] = {
     source: filename, ...api(script, name, vue), slots,
     visualAxes: axes[name], visualDefaults: builtins[name],
@@ -186,4 +197,10 @@ if (process.argv.includes('--check')) {
   mkdirSync(dirname(output), { recursive: true })
   writeFileSync(output, json)
 }
-console.log(Object.keys(components).length, 'components')
+const recipes=profileRecipes(components,styleKeys,rules)
+const recipeFile='contracts/recipes.json'
+const serialized=JSON.stringify(recipes)+'\n'
+if(process.argv.includes('--check')){
+  if(read(recipeFile)!==serialized)throw Error('Stale recipe declarations. Run pnpm components:generate.')
+} else writeFileSync(recipeFile,serialized)
+console.log(Object.keys(components).length,'components',Object.keys(recipes.components).length,'recipe consumers')

@@ -15,27 +15,4 @@ const layer = useMaterial('Surface', { get material() { return config.value.mate
     <slot />
   </div>
 </template>
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-@use "../../../styles/backgroundEffects" as effects;
-.#{$prefix}-container {
-  position: relative;
-  overflow-wrap: anywhere;
-  @each $plane in panel, modal {
-    &[data-surface='#{$plane}'] {
-      @include effects.backdrop($plane);
-      background-color: var(--#{$prefix}-color-#{$plane}-bg);
-      border-radius: var(--#{$prefix}-sizing-panel-radius);
-      color: var(--#{$prefix}-color-text-primary-fg);
-    }
-    &[data-border='#{$plane}'] {
-      border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-#{$plane}-border);
-    }
-  }
-  &[data-border='separator'] {
-    border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-separator-default-border);
-  }
-  &[data-radius='none'] { border-radius: 0; }
-  &[data-radius='full'] { border-radius: var(--#{$prefix}-sizing-radius-full); }
-}
-</style>
+<style src="../../../styles/recipes/container.scss" lang="scss" scoped />

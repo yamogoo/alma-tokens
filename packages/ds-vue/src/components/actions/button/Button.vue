@@ -103,4 +103,4 @@ const Paint = (_:unknown, {slots}:{slots:Slots}) => {
   </component>
 </template>
 
-<style src="./button.scss" lang="scss" />
+<style src="../../../styles/recipes/button.scss" lang="scss" />

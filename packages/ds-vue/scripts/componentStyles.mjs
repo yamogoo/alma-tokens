@@ -23,6 +23,7 @@ function hasLiteral(prop, value) {
 
 export function componentStyles() {
   const rows = []
+  const rules = []
   const aliases = new Map()
   const compiled = new Set()
   const usages = new Map()
@@ -34,7 +35,15 @@ export function componentStyles() {
     const css = sass.compileString(source.replace('@use "../../../tokens/scss/runtime/vueProfile";', ''), {
       url: pathToFileURL(file), logger: sass.Logger.silent,
     }).css
-    postcss.parse(css).walkDecls(({ prop, value, parent }) => {
+    const ast = postcss.parse(css)
+    ast.walkRules(rule=>{
+      const declarations=rule.nodes.filter(node=>node.type==='decl').map(node=>[node.prop,node.value+(node.important?' !important':'')])
+      if(!declarations.length)return
+      const context=[]
+      for(let node=rule.parent;node?.type==='atrule';node=node.parent)context.unshift([node.name,node.params])
+      rules.push({file,selector:rule.selector,declarations,...context.length?{context}:{}})
+    })
+    ast.walkDecls(({ prop, value, parent }) => {
       const row = { file, selector: parent.selector ?? '', prop, value, refs: refs(value), literal: hasLiteral(prop, value) }
       rows.push(row)
       if (prop.startsWith('--')) {
@@ -103,5 +112,5 @@ export function componentStyles() {
       }
     } else if (!invalid) stats.structural++
   }
-  return { stats, gaps, usages, profile }
+  return { stats, gaps, usages, profile, rules }
 }

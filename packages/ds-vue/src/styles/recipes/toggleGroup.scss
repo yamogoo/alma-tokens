@@ -1,0 +1,4 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-toggle-group { display: inline-flex; gap: var(--#{$prefix}-sizing-spacing-6); border-radius: var(--#{$prefix}-sizing-radius-control); }
+.#{$prefix}-toggle-group[data-orientation='vertical'] { flex-direction: column; }

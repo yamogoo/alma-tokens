@@ -7,6 +7,10 @@ export const spacing = {
   section: 'archetype/card/md/paddingBlock',
 } as const
 export type Space = keyof typeof spacing | 'inherit' | 'default' | 'zero' | `spacing/${number}` | number
+export const insetSources = {
+  paddingInlineStart:['left','horizontal'], paddingInlineEnd:['right','horizontal'],
+  paddingBlockStart:['top','vertical'], paddingBlockEnd:['bottom','vertical'],
+} as const
 export interface Insets {
   inset?: Space
   insetInline?: Space

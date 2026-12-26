@@ -461,7 +461,22 @@ export function generateComponentContracts(
         id: `component/${product.slug}/${token.id.replace(/^component\/[^/]+\//, "")}`,
       })),
     );
-  return revisionGeometry(config,tokens.map(token=>({...token,id:canonicalSemanticPath(token.id),semantic:resolveSemanticIdentity(token.id),reference:token.reference?canonicalSemanticPath(token.reference):undefined,density:token.density?Object.fromEntries(Object.entries(token.density).map(([mode,reference])=>[mode,canonicalSemanticPath(reference)])):undefined})));
+  const result=revisionGeometry(config,tokens.map(token=>({...token,id:canonicalSemanticPath(token.id),semantic:resolveSemanticIdentity(token.id),reference:token.reference?canonicalSemanticPath(token.reference):undefined,density:token.density?Object.fromEntries(Object.entries(token.density).map(([mode,reference])=>[mode,canonicalSemanticPath(reference)])):undefined})));
+  for(const [path,binding] of Object.entries(config.platform.context?.geometry??{})){
+    const id=path.replaceAll('.','/')
+    const token=result.find(t=>t.id===id)
+    if(!token||!id.startsWith('component/default/archetypes/')||!tokenKind(id))throw Error('Unsupported platform geometry '+path)
+    for(const density of CARD_DENSITIES){
+      const value=binding.density?.[density]??binding.reference
+      if(!value)continue
+      const ref=value.replaceAll('.','/')
+      assertBinding(id,ref)
+      if(ref.startsWith('component/')&&!ref.startsWith('component/default/archetypes/'))throw Error('Invalid geometry dependency '+value)
+      ;(token.density??={})[density]=ref
+      if(density==='default')token.reference=ref
+    }
+  }
+  return result
 }
 export interface ConcreteAppearanceBinding {slot:string;source:string;backgroundSlot?:string;contrastKind?:"text"|"nonText"}
 export function concreteAppearanceSlots(id:string,intents:readonly string[]=INPUT_INTENTS):ConcreteAppearanceBinding[]{
@@ -791,9 +806,27 @@ export function validateArchitecture(
 }
 
 /** Numeric alias traversal shared by consumer previews and composition tests. */
+export function geometryResolver(tokens:ComponentToken[],foundations:FoundationToken[]) {
+ const geometry=new Map(tokens.map(token=>[token.id,token]))
+ const primitives=new Map(foundations.map(token=>[token.name,token.value]))
+ return (identity:string,density:'default'|'compact'|'comfortable'='default')=>{
+   assertCanonicalTokenPaths([identity])
+   const seen=new Set<string>()
+   function resolve(id:string):number {
+     if(seen.has(id))throw new Error('Alias cycle at '+id)
+     if(primitives.has(id))return primitives.get(id)!
+     const token=geometry.get(id)
+     if(!token)throw new Error('Unresolved geometry '+id)
+     seen.add(id)
+     const reference=token.density?.[density]??token.reference
+     if(reference)assertBinding(id,reference)
+     const value=reference?resolve(reference):token.value
+     if(value===undefined||!Number.isFinite(value))throw new Error('Non-finite geometry '+id)
+     return value
+   }
+   return resolve(identity)
+ }
+}
 export function resolveGeometryToken(tokens:ComponentToken[],foundations:FoundationToken[],identity:string,density:"default"|"compact"|"comfortable"="default"):number {
- const geometry=new Map(tokens.map(token=>[token.id,token])),primitives=new Map(foundations.map(token=>[token.name,token.value])),seen=new Set<string>();
- const resolve=(id:string):number=>{if(seen.has(id))throw new Error(`Alias cycle at ${id}`);if(primitives.has(id))return primitives.get(id)!;const token=geometry.get(id);if(!token)throw new Error(`Unresolved geometry ${id}`);seen.add(id);const reference=token.density?.[density]??token.reference;if(reference)assertBinding(id,reference);const value=reference?resolve(reference):token.value;if(value===undefined||!Number.isFinite(value))throw new Error(`Non-finite geometry ${id}`);return value};
- assertCanonicalTokenPaths([identity]);
- return resolve(identity);
+ return geometryResolver(tokens,foundations)(identity,density)
 }

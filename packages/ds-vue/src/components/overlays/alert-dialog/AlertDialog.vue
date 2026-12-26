@@ -30,8 +30,4 @@ function close(action: 'confirm' | 'cancel') {
   </Dialog>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-alert-dialog__actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--#{$prefix}-sizing-spacing-4); margin-block-start: var(--#{$prefix}-sizing-spacing-6); }
-</style>
+<style src="../../../styles/recipes/alertDialog.scss" lang="scss" scoped />

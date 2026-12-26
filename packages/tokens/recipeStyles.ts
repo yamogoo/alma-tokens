@@ -16,7 +16,7 @@ export interface RecipeStyles {
   states: Record<string, SlotStyles>;
   /** Lowest first. Multiple active states may contribute independent properties. */
   statePriority: string[];
-  compoundVariants: Array<{ when: Selection; set: SlotStyles }>;
+  compoundVariants: Array<{ when: Selection; set: SlotStyles; locked?: true }>;
 }
 
 /** Optional visual-only patches use the recipe's conditional mapping grammar. */
@@ -25,8 +25,47 @@ export interface RecipeOverrides {
   appearances: Record<string, Record<string, RecipeStyles['compoundVariants']>>;
 }
 
+// The standalone web profile and the headless recipe share this declaration.
+// The compiler projects the historical surface identity into the selected revision.
+export function selectTrigger() {
+  const typography = (field:string) => ({token:'typography/label-md',field})
+  return {
+    base: {
+      display:'flex',width:'100%',alignItems:'center',justifyContent:'space-between',cursor:'pointer',
+      borderWidth:0,whiteSpace:'nowrap',
+      background:{token:'theme/default/models/surface/intent/neutral/treatment/solid/prominence/low/state/default/background'},
+      color:{token:'theme/default/archetypes/text/primary/foreground'},
+      fontFamily:typography('fontFamily'),fontWeight:typography('fontWeight'),fontSize:typography('fontSize'),
+      lineHeight:typography('lineHeight'),letterSpacing:typography('letterSpacing'),
+    },
+    md: {
+      height:{token:'component/default/archetypes/control/size/md/height'},
+      paddingBlock:{token:'spacing/6'}, paddingInline:{token:'spacing/6'},
+      gap:{token:'spacing/5'},borderRadius:{token:'radius/2'},
+    },
+  }
+}
+
+export const paddingEdges = {
+  paddingInline: ['paddingInlineStart','paddingInlineEnd'],
+  paddingBlock: ['paddingBlockStart','paddingBlockEnd'],
+} as const
+
+/** Expand legacy declarations within their own rule, before the selector cascade. */
+export function logicalPadding(properties: Record<string,StyleValue>): Record<string,StyleValue> {
+  const {padding, paddingInline, paddingBlock, ...sides} = properties
+  for (const axis of ['paddingInline','paddingBlock'] as const) {
+    const value = properties[axis] ?? padding
+    if (value === undefined) continue
+    for (const edge of paddingEdges[axis]) {
+      if (!Object.hasOwn(sides,edge)) sides[edge] = value
+    }
+  }
+  return sides
+}
+
 /** Reference cascade for consumers. Keep token evaluation separate from variant selection. */
-export function selectRecipeStyles(styles: RecipeStyles, selection: Selection = {}, active: string[] = []): SlotStyles {
+export function selectRecipeStyles(styles: RecipeStyles, selection: Selection = {}, active: string[] = [], trace?: (slot:string, property:string, when:Selection, source:SlotStyles)=>void): SlotStyles {
   const axes = { ...styles.defaults, ...selection };
   if (styles.variants.presentation?.primary && styles.variants.presentation?.plain && styles.variants.intent) {
     const local = inputSelection(axes.intent, selection.presentation, Object.keys(styles.variants.intent))
@@ -34,21 +73,24 @@ export function selectRecipeStyles(styles: RecipeStyles, selection: Selection = 
     Object.assign(axes, local)
   }
   const result: SlotStyles = {};
-  function apply(slots?: SlotStyles) {
-    for (const [slot, declarations] of Object.entries(slots ?? {}))
+  function apply(slots: SlotStyles|undefined, when:Selection) {
+    if(!slots)return
+    for (const [slot, declarations] of Object.entries(slots)) {
       Object.assign(result[slot] ??= {}, declarations);
+      if(trace)for(const property of Object.keys(declarations))trace(slot,property,when,slots)
+    }
   }
-  apply(styles.base);
-  apply(styles.size[axes.size]);
-  for (const [axis, choices] of Object.entries(styles.variants)) apply(choices[axes[axis]]);
+  apply(styles.base,{});
+  apply(styles.size[axes.size],{size:axes.size});
+  for (const [axis, choices] of Object.entries(styles.variants)) apply(choices[axes[axis]],{[axis]:axes[axis]});
   const states = new Set([axes.state, ...active]);
   for (const state of styles.statePriority) {
     if (!states.has(state)) continue;
     axes.state = state;
-    apply(styles.states[state]);
+    apply(styles.states[state],{state});
   }
   for (const rule of styles.compoundVariants)
-    if (Object.entries(rule.when).every(([axis, choice]) => axes[axis] === choice)) apply(rule.set);
+    if (Object.entries(rule.when).every(([axis, choice]) => axes[axis] === choice)) apply(rule.set,rule.when);
   return result;
 }
 
@@ -57,6 +99,7 @@ export function projectStyles(
   styles: RecipeStyles,
   reference: (ref: StyleReference, slot: string) => StyleReference | undefined,
   allowed: (axis: string, choice: string) => boolean = () => true,
+  declarations: (properties: Record<string,StyleValue>) => Record<string,StyleValue> = properties => properties,
 ): RecipeStyles {
   let partial = styles.partial;
   function project(value: StyleValue, slot: string): StyleValue | undefined {
@@ -74,7 +117,7 @@ export function projectStyles(
     const result: SlotStyles = {};
     for (const [slot, properties] of Object.entries(source)) {
       const mapped: SlotStyles[string] = {};
-      for (const [key, value] of Object.entries(properties)) {
+      for (const [key, value] of Object.entries(declarations(properties))) {
         const next = project(value, slot);
         if (next !== undefined) mapped[key] = next;
         else partial = true;
@@ -104,10 +147,10 @@ export function projectStyles(
   return {
     defaults, base: slots(styles.base), size, variants, states,
     statePriority: styles.statePriority.filter(state => allowed('state', state)),
-    compoundVariants: styles.compoundVariants.flatMap(({ when, set }) => {
+    compoundVariants: styles.compoundVariants.flatMap(({ when, set, locked }) => {
       if (!Object.entries(when).every(([axis, value]) => allowed(axis, value))) return [];
       const mapped = slots(set);
-      return Object.keys(mapped).length ? [{ when, set: mapped }] : [];
+      return Object.keys(mapped).length ? [{ when, set: mapped, ...(locked ? {locked} : {}) }] : [];
     }),
     ...(partial ? { partial } : {}),
   };

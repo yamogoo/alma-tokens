@@ -1,3 +1,6 @@
+import {controlPath} from '../semanticPath'
+import type {ThemeBuilderConfig} from './domain'
+type Revision=ThemeBuilderConfig['themes']['revision']
 import {controlTransition,press} from './componentStyles';
 import {assertCssTokenName} from '@alma-tokens/core-tokens/css-scopes';
 import type { TransitionProfile } from './projectInteraction';
@@ -16,14 +19,14 @@ export function projectPalettes(config:Parameters<typeof exportAppearances>[0],a
  const palettes:RuntimeModel['palettes']={};
  for(const [id,doc] of documents){
   const data=createColorMaterializer(doc.theme.map(t=>({id:t.id,light:t.light.colorRef,dark:t.dark.colorRef,lightColorValue:t.light,darkColorValue:t.dark})),[...doc.colors,...doc.colorRoles],doc.foundations,doc.opacity);
-  palettes[id]=paintPalette(data.resolve,doc.appearanceContext.colorMode);
+  palettes[id]=paintPalette(data.resolve,doc.appearanceContext.colorMode,config.themes.revision);
  }
  return palettes;
 }
-export function paintPalette(resolve:(id:string,mode:ThemeMode)=>FiniteRGBA,mode:ThemeMode){
+export function paintPalette(resolve:(id:string,mode:ThemeMode)=>FiniteRGBA,mode:ThemeMode,revision?:Revision){
  const output:Record<string,string>={};
  function add(key:string,id:string){
-   const {r,g,b,a}=resolve('theme/default/'+id,mode);
+   const {r,g,b,a}=resolve(controlPath('theme/default/'+id,revision),mode);
    output[key]='rgb('+[r,g,b].map(v=>Math.round(v*255)).join(' ')+' / '+a+')';
  }
  add('canvas-background','archetypes/canvas/background');
@@ -44,7 +47,7 @@ export function runtimeModel(project:Interaction,palettes:RuntimeModel['palettes
 
 // The component interpolates its own state weights. Changing palette or theme
 // progress never changes a weight, its transition list or its start time.
-export function projectCss(project:Interaction,id?:string,prefix='alma'){
+export function projectCss(project:Interaction,id?:string,prefix='alma',revision?:Revision){
  assertCssTokenName(prefix);
  const states=resolveStates(project,'Surface',ALMA_INTERACTION_STATES,id).shared;
  const channels=['background','foreground','border'];
@@ -66,7 +69,9 @@ export function projectCss(project:Interaction,id?:string,prefix='alma'){
   ':scope:not([data-alma-hover]){--project-can-hover:0%}',
   ':scope[data-alma-hover]{--project-can-hover:100%}',
  ];
- const node=':is([data-alma-paint="surface"],[data-button-intent="action"][data-button-treatment="solid"][data-prominence="low"]:not([data-static-state]))';
+ const intent=assertCssTokenName(revision?.intentReplacements?.action??'action')
+ const prominence=revision&&!revision.prominence?.enabled?'':'[data-prominence="low"]'
+ const node=':is([data-alma-paint="surface"],[data-button-intent="'+intent+'"][data-button-treatment="solid"]'+prominence+':not([data-static-state]))';
  const paints:Record<string,string>={};
  for(const channel of channels)paints[channel]='var(--project-default-'+channel+')';
  const selectors:Record<string,string>={selected:'[aria-pressed=true]',hover:':hover',focused:':focus-visible',pressed:':active',disabled:':is(:disabled,[aria-disabled=true])'};

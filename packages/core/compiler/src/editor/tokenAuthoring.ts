@@ -18,7 +18,7 @@ export function colorSwatchValue(value:unknown):{hex:string;alpha:number}|undefi
 export interface InspectedToken extends ReferenceCandidate {references?:Record<string,string>;opacityReferences?:Record<string,string>;values?:Record<string,unknown>;origin?:string;origins?:Record<string,string|undefined>;parentMapping?:string}
 export interface TokenInspection {path:string;mode:string;theme?:string;chain:InspectedToken[];missing?:string;cycle?:boolean;dependents:string[]}
 export interface TokenFilterItem {path:string;label?:string;statuses:EditorValueStatus[];modified?:boolean;referenced?:boolean;contrastFailure?:boolean}
-export type TokenFilter='all'|'modified'|'overridden'|'invalid'|'referenced'|'unreferenced'|'contrast';
+export type TokenFilter='all'|'inherited'|'modified'|'overridden'|'invalid'|'referenced'|'unreferenced'|'contrast';
 export function formatTokenValue(value:unknown,unit=''):string {
  if(value===undefined||value===null)return 'Unresolved';
  if(typeof value==='number'){if(!Number.isFinite(value))return 'Invalid number';if(value!==0&&Math.abs(value)<.000001)return Number(value.toPrecision(4)).toString()+unit;const text=new Intl.NumberFormat('en',{maximumFractionDigits:6,useGrouping:false}).format(value);return text+unit}
@@ -27,7 +27,7 @@ export function formatTokenValue(value:unknown,unit=''):string {
 }
 export function filterTokenItems<T extends TokenFilterItem>(items:readonly T[],query:string,filter:TokenFilter):T[]{
  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
- return items.filter(item=>terms.every(term=>`${item.path} ${formatTokenPath(item.path)} ${item.label??''}`.toLowerCase().includes(term))&&(filter==='all'||filter==='modified'&&item.modified||filter==='overridden'&&item.statuses.includes('overridden')||filter==='invalid'&&item.statuses.includes('invalid')||filter==='referenced'&&item.referenced===true||filter==='unreferenced'&&item.referenced===false||filter==='contrast'&&item.contrastFailure));
+ return items.filter(item=>terms.every(term=>`${item.path} ${formatTokenPath(item.path)} ${item.label??''}`.toLowerCase().includes(term))&&(filter==='all'||filter==='inherited'&&item.statuses.includes('inherited')||filter==='modified'&&item.modified||filter==='overridden'&&item.statuses.includes('overridden')||filter==='invalid'&&item.statuses.includes('invalid')||filter==='referenced'&&item.referenced===true||filter==='unreferenced'&&item.referenced===false||filter==='contrast'&&item.contrastFailure));
 }
 export function browseReferences(candidates:readonly ReferenceCandidate[],query:string,prefix:string,type:string){
  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean),base=prefix?prefix+'/':'',folders=new Set<string>();

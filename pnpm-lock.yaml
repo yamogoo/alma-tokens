@@ -271,6 +271,9 @@ importers:
       '@alma-tokens/colors':
         specifier: workspace:*
         version: link:../../generators/colors
+      '@alma-tokens/compiler':
+        specifier: workspace:*
+        version: link:../core/compiler
       '@alma-tokens/foundations':
         specifier: workspace:*
         version: link:../../generators/foundations

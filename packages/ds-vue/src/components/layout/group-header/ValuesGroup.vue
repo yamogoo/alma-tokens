@@ -10,10 +10,4 @@ import { dsPrefix } from '@alma-tokens/tokens/prefix'
   </ark.div>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-values-group { display: flex; align-items: flex-start; gap: var(--#{$prefix}-sizing-spacing-6); }
-.#{$prefix}-values-group__icon { display: inline-flex; flex: none; }
-.#{$prefix}-values-group__content { flex: 1; min-inline-size: 0; }
-</style>
+<style src="../../../styles/recipes/valuesGroup.scss" lang="scss" scoped />

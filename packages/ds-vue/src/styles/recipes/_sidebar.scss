@@ -1,0 +1,9 @@
+@use "../../../../tokens/scss/prefix" as *;
+@use "../backgroundEffects" as effects;
+
+@mixin styles {
+  .#{$prefix}-sidebar {@include effects.backdrop(sidebar);display:flex;flex-direction:column;gap:var(--#{$prefix}-sizing-spacing-7);padding:var(--#{$prefix}-sizing-spacing-6);min-width:0;min-height:0;--#{$prefix}-material-color: var(--#{$prefix}-color-sidebar-default-bg); background-color:var(--#{$prefix}-color-sidebar-default-bg)}
+  .#{$prefix}-sidebar[data-divider='true'] {border-right:var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-separator-default-border)}
+  .#{$prefix}-sidebar__main {flex:1;min-height:0;overflow:auto}
+  .#{$prefix}-sidebar__bottom {flex:none}
+}

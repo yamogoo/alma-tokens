@@ -115,22 +115,4 @@ watch(() => props.messages, messages => {
   </Teleport>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-action-message-provider {
-  --message-offset: var(--#{$prefix}-sizing-spacing-8);
-  position: fixed;
-  z-index: var(--#{$prefix}-zindex-toast);
-  inset-inline: var(--message-offset);
-  display: grid;
-  justify-items: end;
-  gap: var(--#{$prefix}-sizing-spacing-6);
-  pointer-events: none;
-}
-.#{$prefix}-action-message-provider[data-placement='top'] { inset-block-start: var(--message-offset); }
-.#{$prefix}-action-message-provider[data-placement='bottom'] { inset-block-end: var(--message-offset); }
-.#{$prefix}-action-message-provider[data-align='start'] { justify-items: start; }
-.#{$prefix}-action-message-provider[data-align='center'] { justify-items: center; }
-.#{$prefix}-action-message-provider > * { pointer-events: auto; inline-size: min(100%, var(--#{$prefix}-sizing-toast-width)); }
-</style>
+<style src="../../../styles/recipes/actionMessageProvider.scss" lang="scss" scoped />

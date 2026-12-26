@@ -25,6 +25,8 @@ export function themeStyles(theme: AlmaTheme, parent: AlmaTheme) {
   const scopes = themeScopes(theme)
   const outer = themeScopes(parent)
   const keys = new Set([scopes.light, scopes.dark, outer.light, outer.dark].flatMap(Object.keys))
+  const platform=theme.platform?.scopes
+  if(platform)for(const key of Object.keys(platform.default))keys.add(key)
   if (!keys.size) return ''
   // Shared scales are emitted once, including seeds without any role.
   const palettes = [...keys].filter(key => key.startsWith(prefix + 'color-palette-') &&
@@ -42,7 +44,7 @@ export function themeStyles(theme: AlmaTheme, parent: AlmaTheme) {
     const inherited = `style(${prefix}theme-mode: ${mode})`
     const explicit = `[data-theme="${mode}"]`
     const values = (names: string[], density: 'default' | 'compact' | 'comfortable' = 'default') =>
-      names.map(name => `${name}:${scope[name] ?? profileValue(name, mode, density) ?? 'initial'};`).join('')
+      names.map(name => `${name}:${scope[name] ?? platform?.[density]?.[name] ?? profileValue(name, mode, density) ?? 'initial'};`).join('')
     const buttons = surfaceButtonRules(scope)
     if (buttons) rules.push(`@container ${inherited}{${buttons}}`)
     if (colors.length) {

@@ -1,0 +1,3 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-layout { min-inline-size: 0; min-block-size: 0; }

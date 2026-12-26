@@ -65,6 +65,7 @@ export function createRuntimeAdapter(options: RuntimeOptions = {}, source?: Runt
     attribute('data-alma-window-maximized', state.maximized?.toString() ?? null)
     attribute('data-alma-window-fullscreen', state.fullscreen?.toString() ?? null)
     attribute('data-alma-window-scale-factor', state.scaleFactor?.toString() ?? null)
+    if(root?.hasAttribute('data-alma-built-platform'))return
     const profile = resolveRuntimeProfile(state, options)
     if (profile) {
       attribute('data-alma-foundation-profile', profile.id)

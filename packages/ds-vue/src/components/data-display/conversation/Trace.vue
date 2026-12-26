@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import './trace.scss'
+import '../../../styles/recipes/trace.scss'
 import { dsPrefix } from '@alma-tokens/tokens/prefix'
 
 import { TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, TraceLine, TraceTitle } from './traceParts'

@@ -21,7 +21,8 @@ export function webProduct(rules: ProductRules, env: Environment, trace = false)
   px('product-input-height', Input.height)
   px('sizing-archetype-control-md-height', Select.properties['trigger.height'].value)
   px('sizing-archetype-separator-default-borderwidth', Input.properties['root.borderWidth'].value)
-  for (const key of ['root.paddingBlock','root.paddingInlineStart','root.paddingInlineEnd','input.paddingInlineStart','input.paddingInlineEnd']) {
+  const block = rules.version === 1 ? ['root.paddingBlock'] : ['root.paddingBlockStart','root.paddingBlockEnd']
+  for (const key of [...block,'root.paddingInlineStart','root.paddingInlineEnd','input.paddingInlineStart','input.paddingInlineEnd']) {
     px('product-' + key.replace('.', '-').toLowerCase(), Input.properties[key].value)
   }
   px('product-item-height', Select.properties['item.minHeight'].value)

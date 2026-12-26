@@ -1,4 +1,5 @@
 import type { SemanticAlias, ThemeBuilderConfig, ThemeMode } from './domain'
+import {migrateRecipePadding} from './recipeStyles'
 import { appearanceReference, canonicalSemanticPath, semanticAxes, SURFACE_MODEL_ROOT } from '../semanticPath'
 import { internalSlot, inputRoot, controlRoot, treatments } from './controlSlots'
 import {inputSelection} from '@alma-tokens/tokens/recipe-facets'
@@ -143,6 +144,7 @@ export function convertPreset(legacy:ThemeBuilderConfig,origin:'new'|'migration'
   revision.convertedSlots=[...defaults.keys()]
   bindings.push(...defaults.values())
   config.themes.revision=revision
+  migrateRecipePadding(config.components.recipeOverrides)
   config.schemaVersion=50
   return config
 }

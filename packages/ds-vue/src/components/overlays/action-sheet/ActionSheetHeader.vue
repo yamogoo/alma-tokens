@@ -25,10 +25,4 @@ defineEmits<{ close: [] }>()
   </ark.header>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-action-sheet__heading { display: grid; flex: 1; min-inline-size: 0; }
-.#{$prefix}-action-sheet__title { margin: 0; }
-.#{$prefix}-action-sheet__header[data-divider='true'] { border-block-end: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-separator-strong-border); }
-</style>
+<style src="../../../styles/recipes/actionSheetHeader.scss" lang="scss" scoped />

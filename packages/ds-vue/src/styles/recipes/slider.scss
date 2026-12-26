@@ -1,0 +1,54 @@
+@use "../backgroundEffects" as effects;
+@use "../../../../tokens/scss/prefix" as *;
+@use "../controlRadius" as radius;
+
+.#{$prefix}-slider {
+  --#{$prefix}-slider-track-size: var(--#{$prefix}-sizing-spacing-4);
+  --#{$prefix}-slider-thumb-size: var(--#{$prefix}-sizing-size-3);
+  @include radius.control(var(--#{$prefix}-sizing-radius-full), var(--#{$prefix}-slider-thumb-size));
+  appearance: none;
+  color: var(--#{$prefix}-color-text-primary-fg);
+  height: var(--#{$prefix}-slider-thumb-size);
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+  &:disabled { cursor: not-allowed; }
+  &::-webkit-slider-runnable-track {
+    height: var(--#{$prefix}-slider-track-size);
+    border-radius: var(--#{$prefix}-control-radius);
+    background-color: var(--#{$prefix}-color-track-bg);
+    background-image: linear-gradient(to right, var(--#{$prefix}-color-control-primary-bg) var(--#{$prefix}-slider-progress), transparent var(--#{$prefix}-slider-progress)), var(--#{$prefix}-effect-background-track-image, none);
+    background-size: auto, var(--#{$prefix}-effect-background-track-size, auto);
+    background-repeat: no-repeat, var(--#{$prefix}-effect-background-track-repeat, no-repeat);
+    background-position: center;
+  }
+  &::-moz-range-track {
+    height: var(--#{$prefix}-slider-track-size);
+    border-radius: var(--#{$prefix}-control-radius);
+    background-color: var(--#{$prefix}-color-track-bg);
+    @include effects.layers(track);
+  }
+  &::-moz-range-progress {
+    height: var(--#{$prefix}-slider-track-size);
+    border-radius: var(--#{$prefix}-control-radius);
+    background: var(--#{$prefix}-color-control-primary-bg);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--#{$prefix}-slider-thumb-size);
+    height: var(--#{$prefix}-slider-thumb-size);
+    margin-top: calc((var(--#{$prefix}-slider-track-size) - var(--#{$prefix}-slider-thumb-size)) / 2);
+    border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-thumb-border);
+    border-radius: var(--#{$prefix}-control-radius);
+    background-color: var(--#{$prefix}-color-thumb-bg);
+    @include effects.layers(thumb);
+  }
+  &::-moz-range-thumb {
+    width: var(--#{$prefix}-slider-thumb-size);
+    height: var(--#{$prefix}-slider-thumb-size);
+    border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-thumb-border);
+    border-radius: var(--#{$prefix}-control-radius);
+    background-color: var(--#{$prefix}-color-thumb-bg);
+    @include effects.layers(thumb);
+  }
+}

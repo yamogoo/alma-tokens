@@ -7,28 +7,4 @@ withDefaults(defineProps<{ label: string; orientation?: 'horizontal' | 'vertical
 
 <template><ark.div :class="`${dsPrefix}-button-group`" role="group" :aria-label="label" :data-orientation="orientation"><slot /></ark.div></template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-button-group { display: inline-flex; isolation: isolate; }
-.#{$prefix}-button-group[data-orientation='vertical'] { flex-direction: column; }
-.#{$prefix}-button-group :deep(> .#{$prefix}-button:focus-visible) { position: relative; z-index: var(--#{$prefix}-zindex-raised); }
-.#{$prefix}-button-group[data-orientation='horizontal'] :deep(> .#{$prefix}-button:not(:first-child)) {
-  margin-inline-start: calc(-1 * var(--#{$prefix}-sizing-archetype-separator-default-borderwidth));
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-.#{$prefix}-button-group[data-orientation='horizontal'] :deep(> .#{$prefix}-button:not(:last-child)) {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-.#{$prefix}-button-group[data-orientation='vertical'] :deep(> .#{$prefix}-button:not(:first-child)) {
-  margin-block-start: calc(-1 * var(--#{$prefix}-sizing-archetype-separator-default-borderwidth));
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-.#{$prefix}-button-group[data-orientation='vertical'] :deep(> .#{$prefix}-button:not(:last-child)) {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-}
-</style>
+<style src="../../../styles/recipes/buttonGroup.scss" lang="scss" scoped />

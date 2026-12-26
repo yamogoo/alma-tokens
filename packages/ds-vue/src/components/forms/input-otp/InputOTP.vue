@@ -42,15 +42,4 @@ defineEmits<{ complete: [value: string] }>()
   </PinInput.Root>
 </template>
 
-<style lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-input-otp { display: grid; gap: var(--#{$prefix}-sizing-spacing-4); }
-.#{$prefix}-input-otp__cells > .#{$prefix}-input {
-  flex: none;
-  width: auto;
-  aspect-ratio: 1;
-  padding-inline: 0;
-  > input { width: 0; padding-inline: 0; text-align: center; }
-}
-</style>
+<style src="../../../styles/recipes/inputOTP.scss" lang="scss" />

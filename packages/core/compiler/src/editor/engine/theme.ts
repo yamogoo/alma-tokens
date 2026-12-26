@@ -1,3 +1,7 @@
+import {validateRecipeRules} from '../recipeValidation'
+import {componentRecipeRecords} from '../componentRecipes'
+import {backgroundEffectTokens} from '../backgroundEffects'
+import {resolvedPlatform} from '../platformContext'
 import {activeControlAliases} from '../recipeBindings';
 import {resolveStates} from '../projectInteraction';
 import {semanticAxes} from '../../semanticPath';
@@ -163,9 +167,14 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
         );
   function checkContrast(source: ReturnType<typeof resolveAppearance>, mode: AppearanceMode) {
     const resolvedColors = [...colors, ...colorsFor(mode)];
+    const patches=config.components.recipeOverrides?.appearances[mode.id]
+    const effects=backgroundEffectTokens(mode)
+    const recipeContrast=patches?validateRecipeRules(config,mode.id,
+      componentRecipeRecords(config,components,source,themeGeometry,typography,foundations,effects),
+      new Set([...source.map(appearancePath),...components.map(t=>t.id),...themeGeometry.map(t=>t.id),...foundations.map(t=>t.name),...effects.map(t=>t.id)])):contrastConfig
     const checks=checkPaintContrast(evaluateContrast(
       { theme: source, colors: resolvedColors, foundations, opacity: config.opacity },
-      config.themes.contrast,
+      recipeContrast,
       contrastLevel,
     ), mode);
     const project=config.settings?.interaction;
@@ -227,7 +236,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
     opacity: config.opacity,
     contract,
     platform,
-    context: axisResolution.context,
+    context: config.platform.context ? {...axisResolution.context,platformContext:resolvedPlatform(config,components,foundations)} : axisResolution.context,
   };
   const issues = [
     validateCompositions(config, components, canonicalTheme),

@@ -1,0 +1,16 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-menubar {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  gap: var(--#{$prefix}-sizing-spacing-2);
+  padding: var(--#{$prefix}-sizing-spacing-3);
+  border: var(--#{$prefix}-sizing-strokewidth-2) solid var(--#{$prefix}-color-panel-border);
+  border-radius: var(--#{$prefix}-sizing-radius-control);
+}
+.#{$prefix}-menubar :deep(.#{$prefix}-button[role='menuitem']) {
+  --#{$prefix}-button-surface-height: var(--#{$prefix}-sizing-size-5);
+  --#{$prefix}-button-surface-padding-inline: var(--#{$prefix}-sizing-spacing-6);
+  --#{$prefix}-button-surface-radius: var(--#{$prefix}-sizing-radius-small);
+}

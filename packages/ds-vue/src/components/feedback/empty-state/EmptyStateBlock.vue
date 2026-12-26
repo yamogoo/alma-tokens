@@ -36,13 +36,4 @@ defineEmits<{ action: []; 'secondary-action': [] }>()
   </ark.section>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-empty-state { border-radius: var(--#{$prefix}-sizing-radius-container); display: grid; justify-items: center; text-align: center; gap: var(--#{$prefix}-sizing-spacing-8); }
-.#{$prefix}-empty-state[data-size='md'] { padding: var(--#{$prefix}-sizing-spacing-9); }
-.#{$prefix}-empty-state[data-size='lg'] { padding: var(--#{$prefix}-sizing-size-control); }
-.#{$prefix}-empty-state h2, .#{$prefix}-empty-state p { margin: 0; }
-.#{$prefix}-empty-state__description { color: var(--#{$prefix}-color-text-secondary-fg); }
-.#{$prefix}-empty-state__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--#{$prefix}-sizing-spacing-6); }
-</style>
+<style src="../../../styles/recipes/emptyStateBlock.scss" lang="scss" scoped />

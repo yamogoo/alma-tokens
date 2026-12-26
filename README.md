@@ -184,6 +184,10 @@ Open **Geometry → Contracts** for shared sizes and spacing. **Geometry → Rec
 
 In the component inspector, open a geometry reference. **Link Token** selects another source. **Edit Token** changes a shared source and shows dependent references. **Local Override** changes the component in the selected appearance and size across densities. Check the draft preview before applying. Reset removes that local change. Older documents retain their component aliases.
 
+Open **Geometry → Recipes** to inspect the active part and state, apply a token override or reset it to its inherited source. Preview controls affect the sample only. Grouped padding writes the logical sides together and preserves independently edited sides when you ungroup them. The Vue profile maps Select trigger styles onto the Core recipe. Use `pnpm --filter @alma-tokens/ds-vue components:check` to check the generated profile.
+
+Choose one platform for each product build. **Platform → Geometry** stores local references by path and density. Reset restores inheritance. In the Core UI Kit, selecting another platform builds a temporary preview without saving a product or changing its history.
+
 ### Headless compilation
 
 Build the compiler and its workspace dependencies with `pnpm --filter @alma-tokens/compiler... build`. Use the ESM entry in a Node process without Studio or a DOM.

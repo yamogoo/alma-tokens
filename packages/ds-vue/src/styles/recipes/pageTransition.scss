@@ -1,0 +1,16 @@
+@use "../../../../tokens/scss/prefix" as *;
+
+.#{$prefix}-page-transition {
+  --page-inactive-opacity: var(--#{$prefix}-motion-parameter-navigation-inactive);
+  --page-direction: 1;
+  &:dir(rtl) { --page-direction: -1; }
+  display: grid; min-inline-size: 0; overflow: clip; }
+.#{$prefix}-page-transition > :deep(*) { grid-area: 1 / 1; min-inline-size: 0; }
+.#{$prefix}-page-enter-active,
+.#{$prefix}-page-leave-active {
+  transition: transform var(--page-duration, var(--#{$prefix}-motion-pattern-navigation-change-duration)) var(--#{$prefix}-motion-pattern-navigation-change-easing),
+    opacity var(--page-duration, var(--#{$prefix}-motion-pattern-navigation-change-duration)) var(--#{$prefix}-motion-pattern-navigation-change-easing);
+}
+.#{$prefix}-page-leave-active { pointer-events: none; }
+.#{$prefix}-page-enter-from { transform: translate(calc(var(--page-direction) * var(--page-enter-x)), var(--page-enter-y)); opacity: var(--page-inactive-opacity); }
+.#{$prefix}-page-leave-to { transform: translate(calc(-1 * var(--page-direction) * var(--page-enter-x)), calc(-1 * var(--page-enter-y))); opacity: var(--page-inactive-opacity); }

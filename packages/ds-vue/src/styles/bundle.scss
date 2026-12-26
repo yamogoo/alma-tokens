@@ -1,8 +1,8 @@
 /* Standalone stylesheet for consumers that import the CSS entrypoint. */
-@use "../components/actions/button/button";
-@use "../components/actions/icon-button/iconButton";
-@use "../components/forms/input-stepper/inputStepper";
-@use "../components/motion/beam/beam";
+@use "./recipes/button";
+@use "./recipes/iconButton";
+@use "./recipes/inputStepper";
+@use "./recipes/beam";
 @use "./index";
-@use "../components/data-display/conversation/trace";
-@use "../components/layout/resizable/resizable";
+@use "./recipes/trace";
+@use "./recipes/resizable";

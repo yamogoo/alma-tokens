@@ -29,6 +29,7 @@ const properties = new Set(`display alignItems justifyContent boxSizing cursor b
  background backgroundColor backgroundImage backgroundRepeat paddingInlineStart paddingInlineEnd insetInlineStart
  insetInlineEnd paddingBlockStart paddingBlockEnd transform border inset alignSelf rowGap transition visibility
  userSelect objectFit gridTemplateRows backdropFilter`.split(/\s+/))
+export const supportsRecipeProperty = (property: string) => properties.has(property)
 const kebab = (key: string) => assertCssTokenName(key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase())
 const quoted = (value: string) => JSON.stringify(assertCssTokenName(value))
 const native: Record<string, string> = {
@@ -49,16 +50,11 @@ export function recipeClass(id: string, prefix: string) {
   return kebab(prefix) + '-' + kebab(id === 'Progressbar' ? 'ProgressBar' : id)
 }
 
-/** Compile ordered, independent axes. All conditions have zero specificity.
- * Scope limits prevent part selectors crossing a nested instance boundary. */
-export function compileRecipe(recipe: VisualRecipe, options: WebOptions): string {
-  const { styles } = recipe
-  const name = recipeClass(recipe.id, options.prefix)
-  const root = '.' + name
+function declarationWriter(id:string,indicator:boolean,options:WebOptions) {
+  const name = recipeClass(id, options.prefix)
   const local = '--_' + name + '-'
   const params = new Set<string>()
   const keyframes = new Set<string>()
-  const rules: { selectors: string[], body: string, media?: string, parent?: string }[] = []
   const inputs: Record<string, string> = {
     parentRadius: 'var(--' + options.prefix + '-control-parent-radius, var(' + local + 'radius, 0px))',
     parentHeight: 'var(--' + options.prefix + '-control-parent-height, var(' + local + 'height, 0px))',
@@ -72,7 +68,7 @@ export function compileRecipe(recipe: VisualRecipe, options: WebOptions): string
     if (typeof value !== 'object') return assertCssFragment(String(value), true)
     if ('token' in value) {
       const ref = options.resolve(value.token, value.field)
-      if (!ref) throw Error('Missing recipe dependency ' + value.token + ' in ' + recipe.id)
+      if (!ref) throw Error('Missing recipe dependency ' + value.token + ' in ' + id)
       return assertCssFragment(ref, true)
     }
     if ('input' in value) {
@@ -101,7 +97,7 @@ export function compileRecipe(recipe: VisualRecipe, options: WebOptions): string
         // Structural CSS also uses height to draw separators and spacing strips.
         // Authoring checks overrides before they reach this lower-level compiler.
         const thickness = property === 'height' && (source === 'strokeWidth' || source === 'spacing')
-        if (expected && !thickness) assertBinding(recipe.id + '.' + slot + '.' + property, value.token, expected)
+        if (expected && !thickness) assertBinding(id + '.' + slot + '.' + property, value.token, expected)
       }
       let output = css(value)
       const api = options.overrides?.[slot + '.' + property]
@@ -132,13 +128,32 @@ export function compileRecipe(recipe: VisualRecipe, options: WebOptions): string
           put(kebab(property), output)
           if (slot === 'root' && geometry && property === 'height') put(local + 'height', output)
           if (slot === 'root' && geometry && property === 'borderRadius') put(local + 'radius', output)
-          if (slot === 'root' && property === 'borderRadius' && styles.base.indicator) put(local + 'root-radius', output)
+          if (slot === 'root' && property === 'borderRadius' && indicator) put(local + 'root-radius', output)
           if (property === 'background' && typeof value === 'object' && 'token' in value)
             for (const [key, layer] of Object.entries(options.background?.(value.token) ?? {})) put(kebab(key), layer)
       }
     }
     return [...result].map(([key, value]) => key + ':' + value).join(';')
   }
+  return {declarations,local,params,keyframes}
+}
+
+/** Adapters with their own native part selectors use the same verified declaration writer. */
+export function compileRecipePart(id:string,slot:string,source:SlotStyles[string],options:WebOptions) {
+  const writer=declarationWriter(id,false,options)
+  const body=writer.declarations(slot,source,false)
+  if(writer.keyframes.size || writer.params.size)throw Error('Dynamic declarations require the complete recipe')
+  return body
+}
+
+/** Compile ordered, independent axes. All conditions have zero specificity.
+ * Scope limits prevent part selectors crossing a nested instance boundary. */
+export function compileRecipe(recipe: VisualRecipe, options: WebOptions): string {
+  const { styles } = recipe
+  const name = recipeClass(recipe.id, options.prefix)
+  const root = '.' + name
+  const rules: { selectors: string[], body: string, media?: string, parent?: string }[] = []
+  const {declarations,local,params,keyframes}=declarationWriter(recipe.id,!!styles.base.indicator,options)
   function add(selector: string, body: string, media?: string, parent?: string) {
     if (!body) return
     const previous = rules.at(-1)

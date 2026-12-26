@@ -1,68 +1,12 @@
 import {validCurve} from './workbench/motion/rules';
 export {validCurve};
-import type { CarrierId, HmiDeviceType, PlatformId, ThemeBuilderConfig, ThemeMode, ViewingDistance } from './domain';
-import type { PlatformModeId } from './themeAxes';
+import type { ThemeBuilderConfig } from './domain'
+import {profiles,presets,createTarget,minimum,platformInputs as inputs,transitionDefaults,type Interaction,type Target} from '@alma-tokens/core-tokens/product'
+export {profiles,presets,createTarget,minimum,platformInputs as inputs,transitionDefaults,hmiSize,distanceFactor,deviceInput,
+  type Interaction,type Target,type Input,type Device,type Policy,type PresetId,type TransitionProfile} from '@alma-tokens/core-tokens/product'
 
 export const sections = ['Platforms','Accessibility','Appearance','Editor'] as const;
 export type SettingsSection = typeof sections[number];
-export const profiles = ['Pointer + Keyboard','Touch','Hybrid','Keyboard / D-pad','Rotary + Confirm','Custom'] as const;
-type Profile = typeof profiles[number];
-export type Device = 'mouse'|'pen'|'touch'|'keyboard'|'dpad'|'rotary'|'assistive';
-export interface Input {
-  device: Device;
-  optional?: boolean;
-  hover?: boolean;
-  precision?: 'fine'|'coarse';
-  navigation?: 'sequential'|'directional';
-  hold?: boolean;
-  confirm?: boolean;
-}
-export type Policy = Record<string,'on'|'off'>;
-type Unit = 'px'|'CSS px'|'pt'|'dp'|'mm';
-interface Binding {axis:PlatformModeId;carrier:CarrierId;platform:PlatformId;device?:HmiDeviceType;distance?:ViewingDistance;cm?:number}
-interface Preset {name:string;profile:Profile;context:Binding;size:number;unit:Unit}
-const mobile:Binding={axis:'mobile',carrier:'mobile',platform:'web'};
-const hmi:Binding={axis:'hmi',carrier:'hmi',platform:'web',device:'kiosk',distance:'30-50cm'};
-const web:Binding={axis:'web',carrier:'desktop',platform:'web'};
-export const presets = {
-  desktop:{name:'Desktop',profile:'Pointer + Keyboard',context:{axis:'desktop',carrier:'desktop',platform:'desktop'},size:32,unit:'px'},
-  web:{name:'Web · Adaptive',profile:'Hybrid',context:web,size:44,unit:'CSS px'},
-  mobile:{name:'Mobile · Touch',profile:'Touch',context:mobile,size:44,unit:'px'},
-  ios:{name:'iOS / iPadOS',profile:'Touch',context:{...mobile,platform:'ios'},size:44,unit:'pt'},
-  android:{name:'Android',profile:'Touch',context:{...mobile,platform:'android'},size:48,unit:'dp'},
-  kiosk:{name:'HMI · Touch',profile:'Touch',context:hmi,size:56,unit:'px'},
-  rotary:{name:'HMI · Rotary + Confirm',profile:'Rotary + Confirm',context:hmi,size:56,unit:'px'},
-  custom:{name:'Custom',profile:'Custom',context:web,size:44,unit:'CSS px'},
-} satisfies Record<string,Preset>;
-export type PresetId=keyof typeof presets;
-export interface TransitionProfile {
-  mode:'Instant'|'Blend'; duration:number; easing:string; space:'oklab'|'srgb';
-  durationRef?:string; channels:string[]; local:boolean; system:boolean;
-}
-export function transitionDefaults():TransitionProfile {
-  return {mode:'Instant',duration:280,easing:'ease-in-out',space:'oklab',channels:['Background','Text & Icons','Borders'],local:true,system:false};
-}
-export interface Target {
-  os?: 'macOS'|'Windows'|'Linux'|'iOS'|'Android';
-  id:string;name:string;enabled:boolean;preset:{id:PresetId;version:number};
-  context:Binding;profile:Profile;
-  overrides:{
-    inputs?:Input[];minimum?:{value:number;unit:Unit};states?:Policy;channels?:Policy;
-    transition?:Pick<TransitionProfile,'mode'|'duration'|'easing'>;
-    cells?:Record<string,Partial<Record<ThemeMode,string>>>;
-    opacity?:Record<string,Partial<Record<ThemeMode,string>>>;
-  };
-}
-export interface Interaction {
-  runtime?: 'Tauri 2'|'Web';
-  version:1;defaultTargetId:string;targets:Target[];states:Policy;channels:Policy;
-  output:'Shared'|'Targeted'|'Legacy';outputIds?:string[];themeTransition:TransitionProfile;
-  conflict?:{platform:number;axis:number};
-}
-export function createTarget(id:PresetId,key:string=id):Target {
-  const preset=presets[id];
-  return {id:key,name:preset.name,enabled:true,preset:{id,version:1},profile:preset.profile,context:{...preset.context},overrides:{}};
-}
 export function initialInteraction(config:ThemeBuilderConfig,legacy=false):Interaction {
   const p=config.platform,axis=config.axes?.selection.platform??p.carrier??'web';
   const id=axis==='hmi'?'kiosk':axis==='mobile'&&(p.target==='ios'||p.target==='android')?p.target:axis;
@@ -73,37 +17,6 @@ export function initialInteraction(config:ThemeBuilderConfig,legacy=false):Inter
   if(platform!==size)interaction.conflict={platform,axis:size};
   if(size!==minimum(target)?.value||legacy&&['ios','android'].includes(id))target.overrides.minimum={value:size,unit:'px'};
   return interaction;
-}
-export function deviceInput(device:Device):Input {
-  if(device==='mouse'||device==='pen')return {device,hover:device==='mouse',precision:'fine',hold:true};
-  if(device==='touch')return {device,precision:'coarse',hold:true};
-  return {device,navigation:device==='keyboard'||device==='assistive'?'sequential':'directional',hold:device!=='assistive',confirm:true};
-}
-const profileDevices:Record<Profile,Device[]>={
-  'Pointer + Keyboard':['mouse','keyboard'],Touch:['touch','assistive'],Hybrid:['touch','mouse','keyboard'],
-  'Keyboard / D-pad':['keyboard','dpad'],'Rotary + Confirm':['rotary'],Custom:[],
-};
-export function inputs(target:Target):Input[] {
-  return target.overrides.inputs??profileDevices[target.profile].map(deviceInput);
-}
-export function minimum(target:Target) {
-  if(!inputs(target).some(i=>['mouse','touch','pen'].includes(i.device)))return;
-  if(target.overrides.minimum)return target.overrides.minimum;
-  const {device,distance,cm}=target.context;
-  const preset=presets[target.preset.id];
-  if(target.context.axis!=='hmi'){
-    const touch=inputs(target).some(i=>i.device==='touch');
-    const value=touch&&preset.unit==='px'?Math.max(preset.size,presets.mobile.size):preset.size;
-    return {value,unit:preset.unit};
-  }
-  return {value:hmiSize(device??'kiosk',distance??'30-50cm',cm),unit:'px' as const};
-}
-export function distanceFactor(distance:ViewingDistance,cm=100) {
-  return distance==='custom'?Math.min(1.6,Math.max(.9,Math.sqrt(Math.max(20,cm)/50))):
-    {'30-50cm':1,'50-80cm':1.0625,'1-1.5m':1.125,'2-3m':1.25,'3m+':1.4}[distance];
-}
-export function hmiSize(device:HmiDeviceType,distance:ViewingDistance,cm?:number){
-  return Math.max(48,Math.round(({watch:44,kiosk:48,automotive:56,tv:64})[device]*distanceFactor(distance,cm)));
 }
 export function sizeLabel(target:Target){
   const size=minimum(target);

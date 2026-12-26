@@ -24,19 +24,4 @@ defineProps<{ name: string; description?: string; href?: string; previewSrc?: st
   </ark.article>
 </template>
 
-<style scoped lang="scss">
-@use "../../../../../tokens/scss/prefix" as *;
-
-.#{$prefix}-attachment {
-  display: flex;
-  align-items: center;
-  min-inline-size: 0;
-  border: var(--#{$prefix}-sizing-archetype-separator-default-borderwidth) solid var(--#{$prefix}-color-panel-border);
-  background: var(--#{$prefix}-color-panel-bg);
-}
-.#{$prefix}-attachment[data-size='md'] { gap: var(--#{$prefix}-sizing-spacing-6); padding: var(--#{$prefix}-sizing-spacing-6); border-radius: var(--#{$prefix}-sizing-radius-floating); }
-.#{$prefix}-attachment__thumbnail { flex: none; inline-size: var(--#{$prefix}-sizing-archetype-control-lg-height); aspect-ratio: 1; object-fit: cover; border-radius: var(--#{$prefix}-sizing-radius-2); }
-.#{$prefix}-attachment__glyph { padding: var(--#{$prefix}-sizing-spacing-4); color: var(--#{$prefix}-color-text-secondary-fg); }
-.#{$prefix}-attachment__details { display: grid; flex: 1; min-inline-size: 0; gap: var(--#{$prefix}-sizing-spacing-2); overflow-wrap: anywhere; }
-.#{$prefix}-attachment__actions { display: flex; flex-wrap: wrap; gap: var(--#{$prefix}-sizing-spacing-2); }
-</style>
+<style src="../../../styles/recipes/attachment.scss" lang="scss" scoped />

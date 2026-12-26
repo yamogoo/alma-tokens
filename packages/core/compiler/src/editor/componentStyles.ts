@@ -1,6 +1,7 @@
 import {inputPresentations,buttonDefaults,inputDefaults,groupDefaults,iconDefaults,inputAxes,groupAxes,insets} from '@alma-tokens/tokens/recipe-facets';
 import { COLOR_TREATMENTS, CONTROL_SIZES, ICON_SIZES, PROMINENCES, SURFACE_INTENTS, SURFACE_MODEL_ROOT } from '../semanticPath';
 import {internalSlot} from './controlSlots';
+import {selectTrigger} from './recipeStyles';
 import type { RecipeStyles, SlotStyles, StyleReference, StyleValue } from './recipeStyles';
 
 const ref = (token: string): StyleReference => ({ token });
@@ -244,14 +245,14 @@ function segmented(domain?: ControlDomain): RecipeStyles {
 }
 
 function list(select: boolean): RecipeStyles {
+  const trigger = selectTrigger();
   const panel = select ? 'content' : 'root';
   const inset = select ? space(2) : composed('popover/inset');
   const itemRadius = control('lg', 'radius');
   const styles = recipe({
     ...(select ? {
       root: { minWidth: 0 }, label: { position: 'absolute', overflow: 'hidden', clipPath: 'inset(50%)' },
-      trigger: { display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer',
-        borderWidth: 0, whiteSpace: 'nowrap', background: surface('neutral', 'solid', 'default'), color: text('primary'), ...font('label-md') },
+      trigger: trigger.base,
       indicator: { ...inline, flex: 'none' },
     } : {}),
     [panel]: { display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'auto',
@@ -265,8 +266,7 @@ function list(select: boolean): RecipeStyles {
     leading: side, trailing: side, itemLabel: { flex: 1, minWidth: 0, overflowWrap: 'anywhere' },
     meta: { color: text('secondary'), ...font('caption-md', ['fontSize']), whiteSpace: 'nowrap' },
   }, { md: {
-    ...(select ? { label: square('1px'), trigger: { height: control('md', 'height'), paddingBlock: space(6),
-      paddingInline: space(6), gap: space(5), borderRadius: radius(2) } } : {}),
+    ...(select ? { label: square('1px'), trigger: trigger.md } : {}),
     [panel]: { padding: inset, borderWidth: stroke, gap: composed('popover/gap'),
       borderRadius: calc('max', composed('popover/radius'), calc('add', itemRadius, inset)) },
     item: { minHeight: control('md', 'height'), paddingInline: control('md', 'paddingInline'), paddingBlock: 0, gap: space(7), borderRadius: itemRadius },

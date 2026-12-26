@@ -198,4 +198,4 @@ function bindRoot(element: unknown) {
 </script>
 
 
-<style src="./surfaces.scss" lang="scss" />
+<style src="../../../styles/recipes/surfaces.scss" lang="scss" />
