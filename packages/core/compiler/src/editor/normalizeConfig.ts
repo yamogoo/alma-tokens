@@ -1,3 +1,4 @@
+import {intentDefinitions} from './intentPolicy'
 import {migrateTypography} from './typographyMigration'
 import {gradientsOf,migrateGradients} from './gradientRegistry'
 import {ensureOutline} from './outline'
@@ -92,6 +93,10 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
  if(interaction!==undefined){
   validateInteraction(interaction);
   delete input.settings!.interaction;
+ }
+ if(input.themes.revision && input.themes.default){
+   for(const field of ['archetypes','controlSurface','cardSurface','intents','states','channels','treatments'])
+     if(Object.hasOwn(input.themes.default,field))throw Error('Closed Default structure '+field)
  }
  migrateKeyColors(input);
  migrateThemeModules(input);
@@ -310,6 +315,10 @@ export function normalizeConfig(value:ThemeBuilderConfig,options:{preserveFounda
   generateColorRoles(canonical.colors);
  if(canonical.themes.revision)migrateRecipePadding(canonical.components.recipeOverrides);
  ensureOutline(canonical)
+ if(canonical.themes.extended.archetypes!==undefined){
+   intentDefinitions(canonical,'controlSurface')
+   intentDefinitions(canonical,'cardSurface')
+ }
  validateTokenBindings(canonical);
  return canonical;
 

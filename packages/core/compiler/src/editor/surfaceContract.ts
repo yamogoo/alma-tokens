@@ -16,11 +16,16 @@ export function surfaceContracts(config:ThemeBuilderConfig){
   const shared={treatments:COLOR_TREATMENTS,states:config.themes.states,
     backgroundSources:['color','gradient'],border:borderContracts(revision)}
   const intents=(owner:'cardSurface'|'controlSurface')=>intentDefinitions(config,owner).filter(row=>row.active).map(row=>row.name)
+  const extensions=(owner:'cardSurface'|'controlSurface')=>config.themes.extended.archetypes?.[owner]?.length?{
+    extensionPolicy:{operations:['add','override'],adjustable:['roleRef','bindings'],structure:'closed',source:'themes.extended.archetypes'},
+    intentSources:intentDefinitions(config,owner).filter(d=>d.active).map(({name,id,operation,sourceId,roleRef,chain,bindings,pattern})=>
+      ({name,id,operation:operation??'system',sourceId,roleRef,chain,bindings,pattern}))
+  }:{}
   return {
-    controlSurface:{...shared,root:CONTROL_SURFACE_ROOT,axes:surfaceAxes('controlSurface',revision),
+    controlSurface:{...shared,...extensions('controlSurface'),root:CONTROL_SURFACE_ROOT,axes:surfaceAxes('controlSurface',revision),
       channels:['background','foreground','border','effect'],intents:intents('controlSurface'),
       prominence:{...capability,supported:true,values:activeLevels(revision),transition:'reviewProminence',requiresChangeSet:true}},
-    cardSurface:{...shared,root:CARD_SURFACE_ROOT,axes:surfaceAxes('cardSurface',revision),
+    cardSurface:{...shared,...extensions('cardSurface'),root:CARD_SURFACE_ROOT,axes:surfaceAxes('cardSurface',revision),
       channels:['background','foreground','border'],intents:intents('cardSurface'),
       materials:['none',...Object.keys(presets(config.themes.surfaceMaterials??{}))],
       recipes:{Card:{states:['default'],materialOwner:'Surface'},InteractiveCard:{states:config.themes.states,materialOwner:'Surface'}}}

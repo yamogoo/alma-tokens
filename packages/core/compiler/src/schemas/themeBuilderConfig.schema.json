@@ -5506,13 +5506,13 @@
           }
         },
         "statePattern": {
-          "$ref": "#/$defs/model331"
+          "$ref": "#/$defs/model336"
         },
         "stateOverrides": {
           "$ref": "#/$defs/model279"
         },
         "stateApplications": {
-          "$ref": "#/$defs/model336"
+          "$ref": "#/$defs/model341"
         },
         "strictContrast": {
           "enum": [
@@ -5537,7 +5537,7 @@
           "description": "Legacy configuration input; migrated to strictContrast."
         },
         "transparency": {
-          "$ref": "#/$defs/model337"
+          "$ref": "#/$defs/model342"
         }
       },
       "additionalProperties": false,
@@ -8397,14 +8397,17 @@
     "model324": {
       "type": "object",
       "properties": {
+        "archetypes": {
+          "$ref": "#/$defs/model325"
+        },
         "organization": {
-          "$ref": "#/$defs/model325",
+          "$ref": "#/$defs/model330",
           "description": "Editor organization only. Membership never changes a token's exported identity."
         },
         "roles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/model328"
+            "$ref": "#/$defs/model333"
           }
         }
       },
@@ -8416,13 +8419,138 @@
     "model325": {
       "type": "object",
       "properties": {
+        "controlSurface": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/model326"
+                  },
+                  {
+                    "$ref": "#/$defs/model328"
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/model326"
+                  },
+                  {
+                    "$ref": "#/$defs/model329"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "cardSurface": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/model326"
+                  },
+                  {
+                    "$ref": "#/$defs/model328"
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/model326"
+                  },
+                  {
+                    "$ref": "#/$defs/model329"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "model326": {
+      "type": "object",
+      "properties": {
+        "roleRef": {
+          "type": "string"
+        },
+        "bindings": {
+          "$ref": "#/$defs/model327",
+          "description": "Per mode, then treatment.channel. Only role IDs may be bound here."
+        }
+      },
+      "additionalProperties": false
+    },
+    "model327": {
+      "type": "object",
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/model8"
+        },
+        "dark": {
+          "$ref": "#/$defs/model8"
+        }
+      },
+      "additionalProperties": false
+    },
+    "model328": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "add"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "id",
+        "name",
+        "base"
+      ]
+    },
+    "model329": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "override"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "id"
+      ]
+    },
+    "model330": {
+      "type": "object",
+      "properties": {
         "version": {
           "const": 1
         },
         "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/model326"
+            "$ref": "#/$defs/model331"
           }
         }
       },
@@ -8432,7 +8560,7 @@
         "sections"
       ]
     },
-    "model326": {
+    "model331": {
       "type": "object",
       "properties": {
         "id": {
@@ -8444,7 +8572,7 @@
         "groups": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/model327"
+            "$ref": "#/$defs/model332"
           }
         }
       },
@@ -8455,7 +8583,7 @@
         "groups"
       ]
     },
-    "model327": {
+    "model332": {
       "type": "object",
       "properties": {
         "id": {
@@ -8478,7 +8606,7 @@
         "tokens"
       ]
     },
-    "model328": {
+    "model333": {
       "type": "object",
       "properties": {
         "id": {
@@ -8514,7 +8642,7 @@
           "const": "alma-default"
         },
         "values": {
-          "$ref": "#/$defs/model329"
+          "$ref": "#/$defs/model334"
         }
       },
       "additionalProperties": false,
@@ -8528,22 +8656,22 @@
         "values"
       ]
     },
-    "model329": {
+    "model334": {
       "type": "object",
       "properties": {
         "background": {
-          "$ref": "#/$defs/model330"
+          "$ref": "#/$defs/model335"
         },
         "foreground": {
-          "$ref": "#/$defs/model330"
+          "$ref": "#/$defs/model335"
         },
         "border": {
-          "$ref": "#/$defs/model330"
+          "$ref": "#/$defs/model335"
         }
       },
       "additionalProperties": false
     },
-    "model330": {
+    "model335": {
       "type": "object",
       "properties": {
         "light": {
@@ -8565,7 +8693,7 @@
         "dark"
       ]
     },
-    "model331": {
+    "model336": {
       "type": "object",
       "properties": {
         "strategy": {
@@ -8592,11 +8720,11 @@
           "description": "Independent palette offsets from Default, shared by all Surface variants."
         },
         "channelToneOffsets": {
-          "$ref": "#/$defs/model332",
+          "$ref": "#/$defs/model337",
           "description": "Overrides of the shared state pattern for individual color channels."
         },
         "treatmentPatterns": {
-          "$ref": "#/$defs/model333",
+          "$ref": "#/$defs/model338",
           "description": "Independent Surface state generation for each treatment. Unset entries inherit the previous shared pattern."
         }
       },
@@ -8608,7 +8736,7 @@
         "disabledOpacity"
       ]
     },
-    "model332": {
+    "model337": {
       "type": "object",
       "properties": {
         "foreground": {
@@ -8620,25 +8748,25 @@
       },
       "additionalProperties": false
     },
-    "model333": {
+    "model338": {
       "type": "object",
       "properties": {
         "solid": {
-          "$ref": "#/$defs/model334"
+          "$ref": "#/$defs/model339"
         },
         "subtle": {
-          "$ref": "#/$defs/model334"
+          "$ref": "#/$defs/model339"
         },
         "transparent": {
-          "$ref": "#/$defs/model334"
+          "$ref": "#/$defs/model339"
         },
         "outline": {
-          "$ref": "#/$defs/model334"
+          "$ref": "#/$defs/model339"
         }
       },
       "additionalProperties": false
     },
-    "model334": {
+    "model339": {
       "type": "object",
       "properties": {
         "strategy": {
@@ -8649,10 +8777,10 @@
           ]
         },
         "toneOffsets": {
-          "$ref": "#/$defs/model335"
+          "$ref": "#/$defs/model340"
         },
         "channelToneOffsets": {
-          "$ref": "#/$defs/model332"
+          "$ref": "#/$defs/model337"
         },
         "borderToneOffset": {
           "type": "number",
@@ -8665,7 +8793,7 @@
         "toneOffsets"
       ]
     },
-    "model335": {
+    "model340": {
       "type": "object",
       "properties": {
         "hover": {
@@ -8693,7 +8821,7 @@
         "disabled"
       ]
     },
-    "model336": {
+    "model341": {
       "type": "object",
       "properties": {},
       "additionalProperties": {
@@ -8703,7 +8831,7 @@
         ]
       }
     },
-    "model337": {
+    "model342": {
       "type": "object",
       "properties": {
         "preset": {
@@ -8716,10 +8844,10 @@
           ]
         },
         "categoryRules": {
-          "$ref": "#/$defs/model338"
+          "$ref": "#/$defs/model343"
         },
         "overrides": {
-          "$ref": "#/$defs/model340"
+          "$ref": "#/$defs/model345"
         }
       },
       "additionalProperties": false,
@@ -8729,14 +8857,14 @@
         "overrides"
       ]
     },
-    "model338": {
+    "model343": {
       "type": "object",
       "properties": {},
       "additionalProperties": {
-        "$ref": "#/$defs/model339"
+        "$ref": "#/$defs/model344"
       }
     },
-    "model339": {
+    "model344": {
       "type": "object",
       "properties": {
         "light": {
@@ -8770,14 +8898,14 @@
       },
       "additionalProperties": false
     },
-    "model340": {
+    "model345": {
       "type": "object",
       "properties": {},
       "additionalProperties": {
-        "$ref": "#/$defs/model341"
+        "$ref": "#/$defs/model346"
       }
     },
-    "model341": {
+    "model346": {
       "type": "object",
       "properties": {
         "light": {

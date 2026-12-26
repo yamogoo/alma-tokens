@@ -1,3 +1,4 @@
+import {mergeIntents} from './archetypeExtensions'
 import {cleanRolePath} from './colorRole'
 import { moveScaleStep } from '@alma-tokens/colors'
 import { buttonDefaults, inputDefaults } from '@alma-tokens/tokens/recipe-facets'
@@ -38,7 +39,7 @@ export function surfaceAxes(owner:IntentOwner, revision:ThemeRevision) {
   return revision.prominence?.enabled?['intent','treatment','prominence','state']:['intent','treatment','state']
 }
 
-export function intentDefinitions(config:ThemeBuilderConfig,owner:IntentOwner, inherited?:IntentPolicy) {
+export function systemIntents(config:ThemeBuilderConfig,owner:IntentOwner, inherited?:IntentPolicy) {
   const revision=config.themes.revision
   const local=revision?.generation?.[owner]
   const roles=new Map<string,string>()
@@ -68,6 +69,10 @@ export function intentDefinitions(config:ThemeBuilderConfig,owner:IntentOwner, i
       {...definition,id:roleRef+':inverse',name:inverseName,base:roleRef,active:rule.enabled && rule.generateInverse,pattern:'inverse' as const},
     ]
   })
+}
+
+export function intentDefinitions(config:ThemeBuilderConfig,owner:IntentOwner,inherited?:IntentPolicy){
+  return mergeIntents(config,owner,systemIntents(config,owner,inherited))
 }
 
 export function effectiveIntents(definitions:ReturnType<typeof intentDefinitions>, ui:IntentSelection, product?:IntentSelection, optional=false) {

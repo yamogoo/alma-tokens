@@ -21,6 +21,7 @@ type Defaults<C extends keyof Visual> = C extends 'Button' | 'IconButton'
 type Components = { readonly [C in keyof Visual]?: { readonly defaults?: Defaults<C> } }
 export interface AlmaThemeOverrides extends PaintLibrary, ThemeSettings {
   readonly platform?:PlatformContext
+  readonly cardSurface?: {readonly intents:readonly string[]}
   readonly controlSurface?: {
     readonly separator?: 'semantic'|'surface'
     readonly intents: readonly string[]
@@ -119,7 +120,7 @@ function mergeFont(base: ThemeFont | undefined, patch: ThemeFont | undefined, pa
 }
 
 function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOverrides, useFrost = parent?.[frost] ?? false): AlmaTheme {
-  check(patch, ['platform', 'controlSurface', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends', 'materials', 'materialRecipes', 'icons', 'defaults', 'components', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds'], name)
+  check(patch, ['platform', 'cardSurface', 'controlSurface', 'colors', 'roles', 'light', 'dark', 'colorProfile', 'font', 'extends', 'materials', 'materialRecipes', 'icons', 'defaults', 'components', 'tokens', 'modes', 'gradients', 'assets', 'backgrounds'], name)
   check(patch.defaults, ['control'], name + '.defaults')
   check(patch.components, Object.keys(axes), name + '.components')
   check(patch.modes, ['light', 'dark'], name + '.modes')
@@ -131,6 +132,14 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
   const base = parent?.overrides
   const authored=patch.platform===undefined?base?.platform:freezeCopy(patch.platform)
   const platform=patch.platform===undefined?parent?.platform:compilePlatform(authored!,dsPrefix)
+  check(patch.cardSurface,['intents'],name+'.cardSurface')
+  const cardSurface=patch.cardSurface?freezeCopy(patch.cardSurface):base?.cardSurface
+  if(cardSurface){
+    const ids=cardSurface.intents
+    if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||
+      ids.some(id=>typeof id!=='string'||!/^[a-z][a-z0-9-]*$/.test(id)||base?.cardSurface&&!base.cardSurface.intents.includes(id)))
+      throw Error('Invalid CardSurface intents')
+  }
   check(patch.controlSurface, ['intents', 'inputIntents', 'buttonIntents', 'prominence', 'separator'], name + '.controlSurface')
   const controlSurface = patch.controlSurface ? freezeCopy({ ...base?.controlSurface, ...patch.controlSurface }) : base?.controlSurface
   if (controlSurface) {
@@ -250,7 +259,7 @@ function resolve(name: string, parent: AlmaTheme | undefined, patch: AlmaThemeOv
     if (intent !== 'inherit' && !available.includes(intent === 'neutralInverse' ? 'neutral-inverse' : intent))
       throw Error(owner + ' default requires ControlSurface.' + intent)
   }
-  const overrides = Object.freeze({ ...(authored && {platform:authored}), ...(controlSurface && { controlSurface }), colors, roles, light, dark, colorProfile, font, extends: extensions, materials, materialRecipes, icons, defaults: Object.freeze({ control }), components, tokens, modes, gradients, assets, backgrounds })
+  const overrides = Object.freeze({ ...(authored && {platform:authored}), ...(controlSurface && { controlSurface }), ...(cardSurface && {cardSurface}), colors, roles, light, dark, colorProfile, font, extends: extensions, materials, materialRecipes, icons, defaults: Object.freeze({ control }), components, tokens, modes, gradients, assets, backgrounds })
   validateMaterials({ materials, materialRecipes,
     components: Object.fromEntries(materialOwners.map(owner => [owner, { defaults: { material: components[owner]?.defaults?.material } }])),
     modes: {

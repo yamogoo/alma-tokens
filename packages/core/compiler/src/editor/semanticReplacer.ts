@@ -1,6 +1,6 @@
 import {gradientsOf} from './gradientRegistry'
 import { cleanRolePath, NO_COLOR_ROLE } from './colorRole'
-import { intentDefinitions } from './intentPolicy'
+import { systemIntents as intentDefinitions } from './intentPolicy'
 import { stableJson } from './dtcg/graph'
 import { exportAppearances } from './tokenIo'
 import { metaColorPath } from './keyColorReference'

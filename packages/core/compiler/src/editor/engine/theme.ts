@@ -5,7 +5,7 @@ import {validateRecipeRules} from '../recipeValidation'
 import {componentRecipeRecords} from '../componentRecipes'
 import {backgroundEffectTokens} from '../backgroundEffects'
 import {resolvedPlatform} from '../platformContext'
-import {activeControlAliases} from '../recipeBindings';
+import {activeControlAliases,extensionInputs} from '../recipeBindings';
 import {resolveStates} from '../projectInteraction';
 import {semanticAxes} from '../../semanticPath';
 import { planContrastResets } from '../validationOverrides';
@@ -57,6 +57,7 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
     throw new Error('Unknown preview appearance.');
   }
   if(config.themes.revision)validateBackgrounds(config)
+ const inputs=extensionInputs(config)
   const strictMode = getStrictContrastMode(config.themes);
   const contrastLevel = contrastLevelFor(strictMode);
   const { strictContrastTarget, contrast: contrastConfig } = config.themes;
@@ -96,21 +97,21 @@ export function buildTheme(config: ThemeBuilderConfig, previewAppearance: string
     const defaultTheme = resolveTheme(
       activeControlAliases(config,aliases),
       palette,
-      config.themes.statePattern,
-      config.themes.stateOverrides,
-      config.themes.states,
-      config.themes.transparency,
+      inputs.statePattern,
+      inputs.stateOverrides,
+      inputs.states,
+      inputs.transparency,
       config.foundations.alphaSteps,
       config.platform.controlsBorderContrast,
-      config.themes.stateApplications,
+      inputs.stateApplications,
       config.opacity,
       {
         strict,
         strictContrastTarget,
         contrast: contrastConfig,
         foundations,
-        baseColors: config.themes.surfaceBases,
-        surfaceModel: config.themes.surfaceModel, revision: config.themes.revision,
+        baseColors: inputs.surfaceBases,
+        surfaceModel: inputs.surfaceModel, inverseNames:inputs.inverseNames,revision: config.themes.revision,
       },
     );
     return [

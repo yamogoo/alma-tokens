@@ -10,7 +10,7 @@ export function useCardSurface(props:{intent?:string;treatment?:CardTreatment},i
   return computed(()=>{
     if(!theme.value.overrides.controlSurface&&(!props.intent||interactive)&&props.treatment!=='transparent')return
     const intent=props.intent??'neutral',treatment=props.treatment??'solid'
-    if(!/^[a-z][a-z0-9-]*$/.test(intent))throw Error('Invalid CardSurface Intent')
+    if(!/^[a-z][a-z0-9-]*$/.test(intent)||theme.value.overrides.cardSurface&&!theme.value.overrides.cardSurface.intents.includes(intent))throw Error('Invalid CardSurface Intent')
     const result:Record<string,string>={}
     for(const state of interactive?['default','hover','pressed','focused','selected','disabled']:['default']){
       const root='--'+dsPrefix+'-color-cardsurface-'+intent+'-'+treatment+'-'+state+'-'

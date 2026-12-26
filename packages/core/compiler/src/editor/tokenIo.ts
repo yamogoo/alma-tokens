@@ -1,7 +1,7 @@
 import {semanticFields,validateThemeOverrides,validateThemeParity,requireParity,type SemanticField} from './themeParity'
 import {sourceAppearance} from './gradientRegistry'
 import {archetypeName,archetypePath} from './archetypeRevision';
-import {activeControlAliases} from './recipeBindings';
+import {activeControlAliases,extensionInputs} from './recipeBindings';
 import { formatTokenPath } from '@alma-tokens/core-tokens';
 import {effectCollection} from './metaEffects';
 import { validateTokenBindings } from './tokenBindings';
@@ -49,12 +49,13 @@ function appearanceDocuments(config:ThemeBuilderConfig, includeContrast:boolean,
  if(config.themes.revision)requireParity(validateThemeOverrides(config,allThemeAliases({...config,products:[]})))
  validateTokenBindings(config);
  validateBackgrounds(config);
+ const inputs=extensionInputs(config)
  const strictMode=getStrictContrastMode(config.themes),strict=strictMode==='off'?false:strictMode;
  const foundations=generateFoundations(config.foundations),colors=generateColors(config.colors),colorRoles=generateColorRoles(config.colors,colors,axes.appearance[axes.selection.appearance]?.colorMode),resolved=[...colors,...colorRoles],axis=resolveThemeAxes(config,axes,allThemeAliases({...config,products:[]}));
  validateThemeColors(config,colorRoles,colors);
  const appearance=sourceAppearance(config,axes.appearance[axis.context.appearance]!),level=contrastLevelFor(strictMode);
  const pairing={strict,strictContrastTarget:config.themes.strictContrastTarget,contrast:config.themes.contrast};
- const base=resolveTheme(activeControlAliases(config,axis.aliases),resolved,config.themes.statePattern,config.themes.stateOverrides,config.themes.states,config.themes.transparency,config.foundations.alphaSteps,config.platform.controlsBorderContrast,config.themes.stateApplications,config.opacity,{...pairing,foundations,baseColors:config.themes.surfaceBases,surfaceModel:config.themes.surfaceModel,revision:config.themes.revision}),brands=resolveBrandThemes(config.products,resolved,base,config.foundations.alphaSteps,config.opacity),theme=resolveAppearanceContrast({theme:applyBackgroundAppearance(generateConcreteTheme(config,[...base,...brands],resolved),appearance,foundations,resolved,config.opacity,config.themes.revision),colors:resolved,foundations,opacity:config.opacity},pairing,config),contract=densityContractTokens(generateThemeContract(config),axis.dimensions),components=generateComponentContracts(config,contract),alpha=generateAlphaColors([...base,...brands],resolved);
+ const base=resolveTheme(activeControlAliases(config,axis.aliases),resolved,inputs.statePattern,inputs.stateOverrides,inputs.states,inputs.transparency,config.foundations.alphaSteps,config.platform.controlsBorderContrast,inputs.stateApplications,config.opacity,{...pairing,foundations,baseColors:inputs.surfaceBases,surfaceModel:inputs.surfaceModel,inverseNames:inputs.inverseNames,revision:config.themes.revision}),brands=resolveBrandThemes(config.products,resolved,base,config.foundations.alphaSteps,config.opacity),theme=resolveAppearanceContrast({theme:applyBackgroundAppearance(generateConcreteTheme(config,[...base,...brands],resolved),appearance,foundations,resolved,config.opacity,config.themes.revision),colors:resolved,foundations,opacity:config.opacity},pairing,config),contract=densityContractTokens(generateThemeContract(config),axis.dimensions),components=generateComponentContracts(config,contract),alpha=generateAlphaColors([...base,...brands],resolved);
  const materializer=createColorMaterializer(theme.map(token=>({...token,id:appearancePath(token)})),resolved,foundations,config.opacity);
  for(const token of theme)for(const mode of ["light","dark"]as const)materializer.resolve(appearancePath(token),mode);
  assertFiniteData(config,"config");assertFiniteData(foundations,"foundations");

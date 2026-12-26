@@ -466,6 +466,7 @@ export interface ExtensionSection {
   groups: ExtensionGroup[];
 }
 export interface ThemeExtensions {
+  archetypes?:import('./archetypeExtensions').ArchetypeExtensions;
   /** Editor organization only. Membership never changes a token's exported identity. */
   organization?: { version: 1; sections: ExtensionSection[] };
   roles: ExtendedSemanticRole[];
@@ -2826,7 +2827,7 @@ export function resolveTheme(
   opacity: SemanticOpacityToken[] = createSemanticOpacity(
     alphaSteps.includes(38) ? 38 : 40,
   ),
-  pairing: ForegroundResolutionOptions & {revision?:ThemeBuilderConfig["themes"]["revision"];surfaceModel?:SurfaceModelConfig;foundations?:FoundationToken[];baseColors?:InteractiveBaseColors} = {},
+  pairing: ForegroundResolutionOptions & {inverseNames?:string[];revision?:ThemeBuilderConfig["themes"]["revision"];surfaceModel?:SurfaceModelConfig;foundations?:FoundationToken[];baseColors?:InteractiveBaseColors} = {},
 ): ResolvedAlias[] {
   const surfaceModel=pairing.surfaceModel??defaultSurfaceModel(),lowBased=surfaceModel.version===3;
   const isSurface=(path:string)=>canonicalSemanticPath(path).startsWith(ALMA_SURFACE_MODEL_ROOT+'/');
@@ -2899,7 +2900,7 @@ export function resolveTheme(
     model(baseEntries(stateApplications)),
     opacity,
     pairing.baseColors?{...pairing.baseColors,branches:baseEntries(pairing.baseColors.branches),offsets:baseEntries(pairing.baseColors.offsets??{})}:undefined,
-    colors, pairing.revision,
+    colors, pairing.revision,pairing.inverseNames,
   );
   const canonical:ResolvedAlias[] = serializeTokenGraph(result, true).map((alias) => ({
     ...alias,
@@ -2959,6 +2960,7 @@ function resolveThemeModel(
   baseColors?: InteractiveBaseColors,
   bindingColors: ColorToken[] = colors,
   revision?: ThemeBuilderConfig["themes"]["revision"],
+  inverseNames?:string[],
 ): ResolvedAlias[] {
   const paletteKey=colors,signature=JSON.stringify(colors),cached=interactiveShiftCaches.get(paletteKey);
   const shiftCache=cached?.signature===signature?cached.values:new Map<string,ColorToken|undefined>();
@@ -3163,7 +3165,7 @@ function resolveThemeModel(
         const amounts = root === ALMA_SURFACE_MODEL_ROOT
           ? {default:0,...effectiveSurfaceStateTones(statePattern,transparency,channel.role as SurfaceStateChannel,treatment as ColorTreatment)}
           : legacyAmounts;
-        const inverse=!!revision && tone.endsWith('-inverse')
+        const inverse=!!revision && (tone.endsWith('-inverse')||inverseNames?.includes(tone))
         const pattern=revision?.generation?.patterns?.[inverse?'inverse':'default']
         const direction=pattern?.direction ?? (inverse?'reverse':'forward')
         const stateValues = configuredStates.map(id => ({ id, amount: alphaStates ? 0 : stateShift(pattern,channel.role as SurfaceStateChannel,id,amounts[id]) }));

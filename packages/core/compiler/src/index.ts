@@ -1,6 +1,7 @@
 export {typographyRoles,legacyTypographyBindings,type SemanticTypographyId} from '@alma-tokens/typography'
 export * from './editor/semanticReplacer'
 export * from './editor/intentPolicy'
+export type {IntentPatch,IntentExtension,ArchetypeExtensions,EffectiveIntent} from './editor/archetypeExtensions'
 export { newThemeRevision, previewThemeMigration } from './editor/themeMigration'
 export { themeTypography, type ThemeGeometry } from './editor/themeGeometry'
 export { defaultConfig, generateFoundations, generateThemeContract, type ThemeBuilderConfig } from './editor/domain'
@@ -28,3 +29,4 @@ export {borderPattern,borderPath,borderContracts,derivedBorders,type BorderEmpha
 export {surfaceContracts,activeLevels,CARD_SURFACE_ROOT} from './editor/surfaceContract'
 export {reviewProminence} from './editor/prominenceTransition'
 export {validateThemeParity,type ThemeSchema,type SemanticField} from './editor/themeParity'
+export {reviewExtensions} from './editor/extensionReview'

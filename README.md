@@ -235,6 +235,8 @@ Core 45 uses typography scale 1. The generator option `createTypographyConfig('a
 
 Light defines the default implementation. All modes and UI themes share the revision’s token identifiers and types. Edit the shared role to change its identity. Remove a local override to inherit the value again. Check dependencies and Theme Contract Parity before exporting.
 
+Use **Themes → Extends → Archetypes** to add an Intent or override a system Intent. Pick an active base in the same archetype and an existing color role. The editor stores only authored fields in `themes.extended.archetypes`. Use `reviewExtensions({ config, products }, 'cardSurface', entries)` for an atomic review. Include dependent ProductDS layers to check references before removing a definition. A conflict leaves the project unchanged. The effective inventory drives procedural recipes. Explicit component restrictions still apply.
+
 ### Studio projects
 
 Studio is a separate checkout under `apps/`. Open **Version history** to name the current revision or create a ProductDS. Use the sidebar to open Core or a product. ProductDS revisions pin an exact Core revision. Review a Core update before applying it. Restoring a revision preserves later history. Versions and embedded assets live in the local project or browser draft. Clearing site data removes that history.
